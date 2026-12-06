@@ -1,43 +1,42 @@
-func_ov061_02149a40 kind:function(arm,size=0x124) addr:0x02149a40
-func_ov061_02149b64 kind:function(arm,size=0x510) addr:0x02149b64
-func_ov061_0214a074 kind:function(arm,size=0x234) addr:0x0214a074
-func_ov061_0214a2a8 kind:function(arm,size=0x74) addr:0x0214a2a8
-func_ov061_0214a31c kind:function(arm,size=0x94) addr:0x0214a31c
-func_ov061_0214a3b0 kind:function(arm,size=0x23c) addr:0x0214a3b0
-func_ov061_0214a5ec kind:function(arm,size=0xd8) addr:0x0214a5ec
-func_ov061_0214a6c4 kind:function(arm,size=0xd4) addr:0x0214a6c4
-func_ov061_0214a798 kind:function(arm,size=0xdc) addr:0x0214a798
-data_ov061_0214a874 kind:data(any) addr:0x0214a874
-gStr_P_ov061 kind:data(any) addr:0x0214a88c
+_ZN14TestNg143Scene12StartLoadingEv kind:function(arm,size=0x124) addr:0x02149a40
+_ZN14TestNg143Scene4InitEv kind:function(arm,size=0x510) addr:0x02149b64
+_ZN14TestNg143Scene6UpdateEv kind:function(arm,size=0x234) addr:0x0214a074
+_ZN14TestNg143Scene4DrawEv kind:function(arm,size=0x74) addr:0x0214a2a8
+_ZN14TestNg143Scene4ExitEv kind:function(arm,size=0x94) addr:0x0214a31c
+_ZN14TestNg143Scene7SetStepEi kind:function(arm,size=0x23c) addr:0x0214a3b0
+_ZN14TestNg143Scene5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a5ec
+_ZN14TestNg143SceneD1Ev kind:function(arm,size=0xd4) addr:0x0214a6c4
+_ZN14TestNg143SceneD0Ev kind:function(arm,size=0xdc) addr:0x0214a798
+sActorAngle kind:data(any) addr:0x0214a874 local
+sActorPosition kind:data(any) addr:0x0214a878 local
+sCheekShadowOffset kind:data(any) addr:0x0214a880 local
+sTouchTarget kind:data(any) addr:0x0214a88c local
+sCameraTarget kind:data(any) addr:0x0214a898 local
+sCameraPosition kind:data(any) addr:0x0214a8a4 local
 _ZTV14TestNg143Scene kind:data(any) addr:0x0214a8c0
-gStr_Mdl_Ica_ica_mii_mini_contents2_LZ_bin_ov061 kind:data(any) addr:0x0214a8e4
-gStr_TBM_ov061 kind:data(any) addr:0x0214a90c
-gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov061 kind:data(any) addr:0x0214a910
-gStr_SFL_ov061 kind:data(any) addr:0x0214a930
-data_ov061_0214a934 kind:data(any) addr:0x0214a934
-data_ov061_0214a948 kind:data(any) addr:0x0214a948 ambiguous
-gStr_M02_ov061 kind:data(any) addr:0x0214a950
-data_ov061_0214a954 kind:data(any) addr:0x0214a954
-data_ov061_0214a968 kind:data(any) addr:0x0214a968 ambiguous
-gStr_M03_ov061 kind:data(any) addr:0x0214a974
-data_ov061_0214a978 kind:data(any) addr:0x0214a978
-data_ov061_0214a988 kind:data(any) addr:0x0214a988 ambiguous
-gStr_SBG_ov061 kind:data(any) addr:0x0214a994
-data_ov061_0214a998 kind:data(any) addr:0x0214a998
-data_ov061_0214a9ac kind:data(any) addr:0x0214a9ac ambiguous
-gStr_M02_Obj_down_nsc_ov061 kind:data(any) addr:0x0214a9b4
-gStr_M02_Obj_down_ncg_ov061 kind:data(any) addr:0x0214a9c8
-gStr_M02_Obj_down_ncl_ov061 kind:data(any) addr:0x0214a9dc
-gStr_M03_cheek_shadow_c0_imd_ov061 kind:data(any) addr:0x0214a9f0
-data_ov061_0214aa0c kind:data(any) addr:0x0214aa0c
-data_ov061_0214aa28 kind:data(any) addr:0x0214aa28 ambiguous
-gStr_SFL_caption_ncg_ov061 kind:data(any) addr:0x0214aa30
-gStr_SFL_caption_nsc_ov061 kind:data(any) addr:0x0214aa44
-gStr_SBG_BG_up_ncl_ov061 kind:data(any) addr:0x0214aa58
-gStr_SBG_BG_up_nsc_ov061 kind:data(any) addr:0x0214aa68
-gStr_SBG_BG_up_ncg_ov061 kind:data(any) addr:0x0214aa78
-gStr_TBM_ov061_2 kind:data(any) addr:0x0214aa88
-gStr_SFL_ov061_2 kind:data(any) addr:0x0214aa8c
-gStr_M02_ov061_2 kind:data(any) addr:0x0214aa90
-gStr_M03_ov061_2 kind:data(any) addr:0x0214aa94
-gStr_SBG_ov061_2 kind:data(any) addr:0x0214aa98
+@14511 kind:data(any) addr:0x0214a8e4 local
+@14512 kind:data(any) addr:0x0214a90c local
+@14513 kind:data(any) addr:0x0214a910 local
+@14514 kind:data(any) addr:0x0214a930 local
+@14515 kind:data(any) addr:0x0214a934 local
+@14516 kind:data(any) addr:0x0214a950 local
+@14517 kind:data(any) addr:0x0214a954 local
+@14518 kind:data(any) addr:0x0214a974 local
+@14519 kind:data(any) addr:0x0214a978 local
+@14520 kind:data(any) addr:0x0214a994 local
+@14521 kind:data(any) addr:0x0214a998 local
+@14537 kind:data(any) addr:0x0214a9b4 local
+@14538 kind:data(any) addr:0x0214a9c8 local
+@14539 kind:data(any) addr:0x0214a9dc local
+@14540 kind:data(any) addr:0x0214a9f0 local
+@14541 kind:data(any) addr:0x0214aa0c local
+@14542 kind:data(any) addr:0x0214aa30 local
+@14543 kind:data(any) addr:0x0214aa44 local
+@14544 kind:data(any) addr:0x0214aa58 local
+@14545 kind:data(any) addr:0x0214aa68 local
+@14546 kind:data(any) addr:0x0214aa78 local
+@14598 kind:data(any) addr:0x0214aa88 local
+@14599 kind:data(any) addr:0x0214aa8c local
+@14600 kind:data(any) addr:0x0214aa90 local
+@14601 kind:data(any) addr:0x0214aa94 local
+@14602 kind:data(any) addr:0x0214aa98 local

@@ -18,6 +18,12 @@ struct ScreenRect {
     /* 0xC */ int height;
 };
 
+struct ScreenCircle {
+    int x;
+    int y;
+    int radius;
+};
+
 // A point in 20.12 fixed point, with a constructor.
 struct FxVec2 : public NNSG2dFVec2 {
     FxVec2() {}
@@ -97,6 +103,7 @@ void Sprite_SetFrame(Sprite *sprite, int frame);
 void Sprite_SetPlaying(Sprite *sprite, BOOL playing);
 // Whether the point is inside the rectangle.
 BOOL ScreenRect_Contains(const ScreenRect *rect, const ScreenPoint *point);
+BOOL ScreenCircle_Contains(const ScreenCircle *circle, const ScreenPoint *point);
 }
 
 #endif // SPRITE_H
