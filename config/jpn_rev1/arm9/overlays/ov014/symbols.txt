@@ -1,31 +1,30 @@
-func_ov014_02149a40 kind:function(arm,size=0xb0) addr:0x02149a40
-func_ov014_02149af0 kind:function(arm,size=0x2c4) addr:0x02149af0
-func_ov014_02149db4 kind:function(arm,size=0x210) addr:0x02149db4
-func_ov014_02149fc4 kind:function(arm,size=0x2c) addr:0x02149fc4
-func_ov014_02149ff0 kind:function(arm,size=0x34) addr:0x02149ff0
-func_ov014_0214a024 kind:function(arm,size=0x58) addr:0x0214a024
-func_ov014_0214a07c kind:function(arm,size=0x18) addr:0x0214a07c
-func_ov014_0214a094 kind:function(arm,size=0x4c) addr:0x0214a094
-func_ov014_0214a0e0 kind:function(arm,size=0x20) addr:0x0214a0e0
-func_ov014_0214a100 kind:function(arm,size=0x38) addr:0x0214a100
-func_ov014_0214a138 kind:function(arm,size=0x40) addr:0x0214a138
-data_ov014_0214a178 kind:data(any) addr:0x0214a178
-data_ov014_0214a184 kind:data(any) addr:0x0214a184
-data_ov014_0214a190 kind:data(any) addr:0x0214a190
-data_ov014_0214a194 kind:data(any) addr:0x0214a194 ambiguous
-data_ov014_0214a19c kind:data(any) addr:0x0214a19c
-data_ov014_0214a1a8 kind:data(any) addr:0x0214a1a8
-data_ov014_0214a1b4 kind:data(any) addr:0x0214a1b4
-data_ov014_0214a1cc kind:data(any) addr:0x0214a1cc
-gStr_CommercialAt_ov014 kind:data(any) addr:0x0214a1e4
-data_ov014_0214a1fc kind:data(any) addr:0x0214a1fc
+_ZN13TestNg50Scene12StartLoadingEv kind:function(arm,size=0xb0) addr:0x02149a40
+_ZN13TestNg50Scene4InitEv kind:function(arm,size=0x2c4) addr:0x02149af0
+_ZN13TestNg50Scene6UpdateEv kind:function(arm,size=0x210) addr:0x02149db4
+_ZN13TestNg50Scene4DrawEv kind:function(arm,size=0x2c) addr:0x02149fc4
+_ZN13TestNg50Scene4ExitEv kind:function(arm,size=0x34) addr:0x02149ff0
+_ZN11TouchMarker4InitEiii kind:function(arm,size=0x58) addr:0x0214a024
+_ZN11TouchMarker4DrawEv kind:function(arm,size=0x18) addr:0x0214a07c
+_ZN11TouchMarker11SetPositionEii kind:function(arm,size=0x4c) addr:0x0214a094
+_ZN11TouchMarker11SetPositionE11ScreenPoint kind:function(arm,size=0x20) addr:0x0214a0e0
+_ZN13TestNg50SceneD1Ev kind:function(arm,size=0x38) addr:0x0214a100
+_ZN13TestNg50SceneD0Ev kind:function(arm,size=0x40) addr:0x0214a138
+sTouchOffset kind:data(any) addr:0x0214a178 local
+sTouchCircle kind:data(any) addr:0x0214a184 local
+sMusicTracks kind:data(any) addr:0x0214a190 local
+sMusicPlayers kind:data(any) addr:0x0214a19c local
+sTapSounds kind:data(any) addr:0x0214a1a8 local
+sMiddleFace kind:data(any) addr:0x0214a1b4 local
+sRightFace kind:data(any) addr:0x0214a1cc local
+sFaceHitPoints kind:data(any) addr:0x0214a1e4 local
+sLeftFace kind:data(any) addr:0x0214a1fc local
 _ZTV13TestNg50Scene kind:data(any) addr:0x0214a220
-gStr_M00_ov014 kind:data(any) addr:0x0214a244
-gStr_Scn_Scene_SceneTestNg50_LZ_bin kind:data(any) addr:0x0214a248
-gStr_M00_Obj_down_nce_ov014 kind:data(any) addr:0x0214a268
-gStr_M00_Obj_down_ncg_ov014 kind:data(any) addr:0x0214a27c
-gStr_M00_Obj_down_ncl_ov014 kind:data(any) addr:0x0214a290
-gStr_M00_BG_down_nsc_ov014 kind:data(any) addr:0x0214a2a4
-gStr_M00_BG_down_ncg_ov014 kind:data(any) addr:0x0214a2b8
-gStr_M00_BG_down_ncl_ov014 kind:data(any) addr:0x0214a2cc
-gStr_M00_ov014_2 kind:data(any) addr:0x0214a2e0
+@14368 kind:data(any) addr:0x0214a244 local
+@14369 kind:data(any) addr:0x0214a248 local
+@14388 kind:data(any) addr:0x0214a268 local
+@14389 kind:data(any) addr:0x0214a27c local
+@14390 kind:data(any) addr:0x0214a290 local
+@14391 kind:data(any) addr:0x0214a2a4 local
+@14392 kind:data(any) addr:0x0214a2b8 local
+@14393 kind:data(any) addr:0x0214a2cc local
+@14455 kind:data(any) addr:0x0214a2e0 local

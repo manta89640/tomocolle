@@ -3,3 +3,9 @@
     .ctor       start:0x0214a214 end:0x0214a214 kind:rodata align:4
     .data       start:0x0214a220 end:0x0214a300 kind:data align:32
     .bss        start:0x0214a300 end:0x0214a300 kind:bss align:32
+
+src/overlays/ov014/TestNg50Scene.cpp:
+    complete
+    .text       start:0x02149a40 end:0x0214a178
+    .rodata     start:0x0214a178 end:0x0214a214
+    .data       start:0x0214a220 end:0x0214a300
