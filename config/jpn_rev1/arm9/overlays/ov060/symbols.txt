@@ -1,37 +1,35 @@
-func_ov060_02149a40 kind:function(arm,size=0xf8) addr:0x02149a40
-func_ov060_02149b38 kind:function(arm,size=0x40c) addr:0x02149b38
-func_ov060_02149f44 kind:function(arm,size=0x1cc) addr:0x02149f44
-func_ov060_0214a110 kind:function(arm,size=0x50) addr:0x0214a110
-func_ov060_0214a160 kind:function(arm,size=0x84) addr:0x0214a160
-func_ov060_0214a1e4 kind:function(arm,size=0x108) addr:0x0214a1e4
-func_ov060_0214a2ec kind:function(arm,size=0xd8) addr:0x0214a2ec
-func_ov060_0214a3c4 kind:function(arm,size=0xd4) addr:0x0214a3c4
-func_ov060_0214a498 kind:function(arm,size=0xdc) addr:0x0214a498
-data_ov060_0214a574 kind:data(any) addr:0x0214a574
-data_ov060_0214a588 kind:data(any) addr:0x0214a588 ambiguous
+_ZN7SceneB712StartLoadingEv kind:function(arm,size=0xf8) addr:0x02149a40
+_ZN7SceneB74InitEv kind:function(arm,size=0x40c) addr:0x02149b38
+_ZN7SceneB76UpdateEv kind:function(arm,size=0x1cc) addr:0x02149f44
+_ZN7SceneB74DrawEv kind:function(arm,size=0x50) addr:0x0214a110
+_ZN7SceneB74ExitEv kind:function(arm,size=0x84) addr:0x0214a160
+_ZN7SceneB77SetStepEi kind:function(arm,size=0x108) addr:0x0214a1e4
+_ZN7SceneB75SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a2ec
+_ZN7SceneB7D1Ev kind:function(arm,size=0xd4) addr:0x0214a3c4
+_ZN7SceneB7D0Ev kind:function(arm,size=0xdc) addr:0x0214a498
+sActorAngle kind:data(any) addr:0x0214a574 local
+sActorPosition kind:data(any) addr:0x0214a578 local
+sCameraPosition kind:data(any) addr:0x0214a580 local
+sCameraTarget kind:data(any) addr:0x0214a58c local
+sCheekShadowOffset kind:data(any) addr:0x0214a598 local
 _ZTV7SceneB7 kind:data(any) addr:0x0214a5c0
-data_ov060_0214a5d4 kind:data(any) addr:0x0214a5d4 ambiguous
-data_ov060_0214a5e4 kind:data(any) addr:0x0214a5e4
-data_ov060_0214a5e8 kind:data(any) addr:0x0214a5e8 ambiguous
-gStr_TBM_ov060 kind:data(any) addr:0x0214a60c
-gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov060 kind:data(any) addr:0x0214a610
-gStr_SFL_ov060 kind:data(any) addr:0x0214a630
-data_ov060_0214a634 kind:data(any) addr:0x0214a634
-data_ov060_0214a648 kind:data(any) addr:0x0214a648 ambiguous
-gStr_M03_ov060 kind:data(any) addr:0x0214a650
-gStr_Mdl_Misc_fureai_3D_LZ_bin kind:data(any) addr:0x0214a654
-gStr_SBG_ov060 kind:data(any) addr:0x0214a670
-data_ov060_0214a674 kind:data(any) addr:0x0214a674
-data_ov060_0214a688 kind:data(any) addr:0x0214a688 ambiguous
-gStr_M03_cheek_shadow_c0_imd_ov060 kind:data(any) addr:0x0214a690
-gStr_TBM_tmd_minicontents_msg_JP_bmg_ov060 kind:data(any) addr:0x0214a6ac
-gStr_SFL_caption_ncg_ov060 kind:data(any) addr:0x0214a6d0
-data_ov060_0214a6e4 kind:data(any) addr:0x0214a6e4
-data_ov060_0214a6ec kind:data(any) addr:0x0214a6ec ambiguous
-gStr_SBG_BG_up_ncl_ov060 kind:data(any) addr:0x0214a6f8
-gStr_SBG_BG_up_nsc_ov060 kind:data(any) addr:0x0214a708
-gStr_SBG_BG_up_ncg_ov060 kind:data(any) addr:0x0214a718
-gStr_TBM_ov060_2 kind:data(any) addr:0x0214a728
-gStr_SFL_ov060_2 kind:data(any) addr:0x0214a72c
-gStr_M03_ov060_2 kind:data(any) addr:0x0214a730
-gStr_SBG_ov060_2 kind:data(any) addr:0x0214a734
+@14431 kind:data(any) addr:0x0214a5e4 local
+@14432 kind:data(any) addr:0x0214a60c local
+@14433 kind:data(any) addr:0x0214a610 local
+@14434 kind:data(any) addr:0x0214a630 local
+@14435 kind:data(any) addr:0x0214a634 local
+@14436 kind:data(any) addr:0x0214a650 local
+@14437 kind:data(any) addr:0x0214a654 local
+@14438 kind:data(any) addr:0x0214a670 local
+@14439 kind:data(any) addr:0x0214a674 local
+@14448 kind:data(any) addr:0x0214a690 local
+@14449 kind:data(any) addr:0x0214a6ac local
+@14450 kind:data(any) addr:0x0214a6d0 local
+@14451 kind:data(any) addr:0x0214a6e4 local
+@14452 kind:data(any) addr:0x0214a6f8 local
+@14453 kind:data(any) addr:0x0214a708 local
+@14454 kind:data(any) addr:0x0214a718 local
+@14483 kind:data(any) addr:0x0214a728 local
+@14484 kind:data(any) addr:0x0214a72c local
+@14485 kind:data(any) addr:0x0214a730 local
+@14486 kind:data(any) addr:0x0214a734 local
