@@ -56,7 +56,7 @@ struct SavedCharacter {
     /* 0x21C */ s64 mLongActEnd;         // A time in seconds; 0x7FFFFFFFFFFFFFFF for none
     /* 0x224 */ u8 mLongActState;
     /* 0x225 */ u8 mLongActPartner;      // mIndex of the character it is doing it with
-    /* 0x226 */ u8 mTroubleId;       // Row and table of data_02114d78 for the time it is out
+    /* 0x226 */ u8 mTroubleId;       // Row and table of gTroubleInfoTables for the time it is out
     /* 0x227 */ u8 mTroubleCategory;
     /* 0x228 */ s64 mTroubleStart;
     /* 0x230 */ s64 mTroubleEnd;
@@ -113,7 +113,7 @@ extern MATHRandContext16 gRandom;
 extern const EventInfo gEventTable[];    // By event
 extern const s8 data_020f8ca8[];           // By month: an adjustment in hours
 extern const u8 data_020f8f5c[];           // By number of residents
-extern const OutingEntry *const data_02114d78[];
+extern const OutingEntry *const gTroubleInfoTables[];
 extern const s8 *const data_021135a0[];    // By relation: changes of affinity
 extern const ItemInfo gGoodsTable[];
 s64 Clock_GetSeconds(GameClock *clock);
@@ -314,9 +314,9 @@ void LimitEventTimes(s64 now) {
         u8 row = GameData_GetCharacterTroubleId(&gGameData, i);
         u32 minutes;
         if (SavedCharacter::IsTroubleStateActive(GameData_GetCharacterTroubleState(&gGameData, i))) {
-            minutes = data_02114d78[table][row].mMinutes;
+            minutes = gTroubleInfoTables[table][row].mMinutes;
         } else {
-            minutes = data_02114d78[table][row].mMinutes2;
+            minutes = gTroubleInfoTables[table][row].mMinutes2;
         }
         s64 limit = now + (u64)minutes * 60;
         if (limit < away) {
@@ -393,9 +393,9 @@ void ShiftEventTimes(s64 now) {
             }
             u32 seconds;
             if (character.IsInTrouble()) {
-                seconds = data_02114d78[character.mTroubleCategory][character.mTroubleId].mMinutes * 60;
+                seconds = gTroubleInfoTables[character.mTroubleCategory][character.mTroubleId].mMinutes * 60;
             } else {
-                seconds = data_02114d78[character.mTroubleCategory][character.mTroubleId].mMinutes2 * 60;
+                seconds = gTroubleInfoTables[character.mTroubleCategory][character.mTroubleId].mMinutes2 * 60;
             }
             s64 limit = now + seconds;
             if (limit < away || otherConsole) {
@@ -700,7 +700,7 @@ void EncounterJudge::StartOuting(SavedCharacter *first, SavedCharacter *second, 
     first->ClearTrouble();
     first->SetTrouble(1, category, id);
     first->mTroubleTarget = second->mIndex;
-    int minutes = data_02114d78[first->mTroubleCategory][first->mTroubleId].mMinutes;
+    int minutes = gTroubleInfoTables[first->mTroubleCategory][first->mTroubleId].mMinutes;
     int least = (minutes * 3) >> 2;
     int length = least + Rand(minutes - least) + 1;
     s64 away = now + length * 60;

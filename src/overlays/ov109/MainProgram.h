@@ -79,7 +79,6 @@ void ResourceSet_SetArchive(void *resourceSet, u32 resType, void *archive);
 
 
 extern "C" {
-void func_02024234(ScreenControl *screens, int planes, int a);
 void ScreenControl_SetBlendBrightness(ScreenControl *screens, int planes, int a);
 void ScreenControl_ClearBlend(ScreenControl *screens, int planes);
 void DestroyMainFrameHeap(void);

@@ -145,7 +145,7 @@ int GameData_GetCharacterEvent(GameData *game, int character);
 u8 GameData_GetCharacterTroubleState(GameData *game, int character);
 int GameData_GetCharacterTroubleCategory(GameData *game, int character);
 int GameData_GetCharacterTroubleId(GameData *game, int character);
-extern const Unknown02114d78Entry *const data_02114d78[];
+extern const Unknown02114d78Entry *const gTroubleInfoTables[];
 
 // --- The clock ---
 // The current time with the game's offset applied, as seconds and as date and time

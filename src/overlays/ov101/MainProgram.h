@@ -45,12 +45,14 @@ struct TroubleInfo {
     /* 0x8 */ u32 mUnknown8;
 }; // 0xC
 extern "C" {
-extern const TroubleInfo *data_02114d78[];
+extern const TroubleInfo *gTroubleInfoTables[];
 }
 
 // The kind of the character's trouble
-static inline int GetTroubleKind(int category, int id) {
-    return data_02114d78[category][id].mKind;
+static inline int GetTroubleKind(const SavedCharacter *character) {
+    int id = character->mTroubleId;
+    int category = character->mTroubleCategory;
+    return gTroubleInfoTables[category][id].mKind;
 }
 
 // What the touch scene (overlay 75) leaves after gSceneMemory: the answers of its talk page (the first of

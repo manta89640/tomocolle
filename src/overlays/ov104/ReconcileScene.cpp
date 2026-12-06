@@ -285,7 +285,7 @@ void ReconcileScene::Finish() {
 }
 
 static inline int GetTroubleKind(SavedCharacter *character) {
-    return data_02114d78[character->mTroubleCategory][character->mTroubleId].mKind;
+    return gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].mKind;
 }
 
 // Lovers and spouses who made up are that again, and the trouble of the second ends (kind 11) or goes (kind 9 for
@@ -347,7 +347,7 @@ void ReconcileScene::ApplyOutcome(BOOL madeUp) {
     mCharacters[1].mTroubleState = 1;
     mCharacters[1].mTroubleTarget = mCharacters[0].mIndex;
     mCharacters[1].mTroubleEnd =
-        now + data_02114d78[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].mMinutes * 60;
+        now + gTroubleInfoTables[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].mMinutes * 60;
     mCharacters[1].mMood = 3;
     mCharacters[1].ResetTroubleProgress();
     mCharacters[1].mSatisfyMeter = 0;

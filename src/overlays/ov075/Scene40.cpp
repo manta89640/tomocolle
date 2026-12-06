@@ -170,7 +170,7 @@ static const Scene40MessageSequence::Entry sMessageEntries[21] = {
     {20, 0, 182, 30, 0, 0, 21},
 };
 
-// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index data_02114d78), as src/character/SavedCharacter.cpp
+// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index gTroubleInfoTables), as src/character/SavedCharacter.cpp
 // has it
 struct TroubleInfo {
     u32 kind : 8;
@@ -182,11 +182,11 @@ struct TroubleInfo {
     u32 hasTarget : 4;        // Not 0: about a character or an item, which StartTrouble chooses (mTroubleTarget)
     u32 flags;                // Food troubles: the kinds of food; clothes troubles: the kinds of clothes
 }; // 0xC
-extern "C" const TroubleInfo *const data_02114d78[];
+extern "C" const TroubleInfo *const gTroubleInfoTables[];
 
 // The trouble the character has
 static inline const TroubleInfo *GetTrouble(SavedCharacter *character) {
-    return &data_02114d78[character->mTroubleCategory][character->mTroubleId];
+    return &gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId];
 }
 
 static inline BOOL IsInTroubleOfKind(SavedCharacter *character, int kind) {
@@ -1714,14 +1714,14 @@ void Scene40Pages::HideMenu(BOOL hide) {
 BOOL Scene40Pages::IsWishedGoods(SavedCharacter *character, Scene40Gift *gift) {
     BOOL wished = FALSE;
     if (character->IsInTrouble() &&
-        data_02114d78[character->mTroubleCategory][character->mTroubleId].kind == 1) {
-        if (data_02114d78[character->mTroubleCategory][character->mTroubleId].hasTarget) {
+        gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].kind == 1) {
+        if (gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].hasTarget) {
             if (gift->mItem.InventoryItem::mId == character->mTroubleTarget) {
                 wished = TRUE;
             }
         } else {
             u32 flags = GetGoodsInfo(gift->mItem.InventoryItem::mId)->mFlags;
-            u32 wanted = data_02114d78[character->mTroubleCategory][character->mTroubleId].flags;
+            u32 wanted = gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].flags;
             u32 asked = flags & wanted;
             u32 missing = ~flags & wanted;
             if (asked != 0 && missing == 0) {
@@ -1738,14 +1738,14 @@ BOOL Scene40Pages::IsWishedGoods(SavedCharacter *character, Scene40Gift *gift) {
 BOOL Scene40Pages::IsWishedClothes(SavedCharacter *character, Scene40Gift *gift) {
     BOOL wished = FALSE;
     Scene40Character *visited = mCharacter;
-    if (visited->IsInTrouble() && data_02114d78[visited->mTroubleCategory][visited->mTroubleId].kind == 3) {
-        if (data_02114d78[character->mTroubleCategory][character->mTroubleId].hasTarget) {
+    if (visited->IsInTrouble() && gTroubleInfoTables[visited->mTroubleCategory][visited->mTroubleId].kind == 3) {
+        if (gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].hasTarget) {
             if (gift->mItem.InventoryItem::mId == character->mTroubleTarget) {
                 wished = TRUE;
             }
         } else {
             u32 styles = GetClothesInfo(gift->mItem.InventoryItem::mId)->mStyles;
-            u32 wanted = data_02114d78[mCharacter->mTroubleCategory][mCharacter->mTroubleId].flags;
+            u32 wanted = gTroubleInfoTables[mCharacter->mTroubleCategory][mCharacter->mTroubleId].flags;
             u32 asked = styles & wanted;
             u32 missing = ~styles & wanted;
             if (asked != 0 && missing == 0) {
@@ -2458,7 +2458,7 @@ void Scene40TouchPage::UpdatePress() {
             gSoundManager.StartSeqArc(1, 26, 10);
             int category = mCharacter->mTroubleCategory;
             if (category == 0 || category == 1 || category == 2 || category == 8 ||
-                (data_02114d78[category][mCharacter->mTroubleId].kind == 11 && mCharacter->mTroubleId != 1 &&
+                (gTroubleInfoTables[category][mCharacter->mTroubleId].kind == 11 && mCharacter->mTroubleId != 1 &&
                  mCharacter->mTroubleId != 4)) {
                 StartCall();
             }
@@ -5901,7 +5901,7 @@ void Scene40ChoiceList::SetChoices(int set) {
 
 // The answers to a trouble: the set of its kind; set 10 has answers of the trouble's own
 void Scene40ChoiceList::SetChoicesForTrouble(int category, int id) {
-    mTroubleKind = data_02114d78[category][id].kind;
+    mTroubleKind = gTroubleInfoTables[category][id].kind;
     mSet = sTroubleChoiceSets[mTroubleKind];
     mCount = sChoiceSets[mSet].mCount;
     if (mSet == 10) {
@@ -6956,7 +6956,7 @@ void Scene40ProfilePage::FindRelations() {
 // of kind 9 or 10
 u32 Scene40ProfilePage::GetRelationMessage(int group, int index) {
     if ((group == 0 || group == 2) && mCharacter->IsInTrouble()) {
-        switch (data_02114d78[mCharacter->mTroubleCategory][mCharacter->mTroubleId].kind) {
+        switch (gTroubleInfoTables[mCharacter->mTroubleCategory][mCharacter->mTroubleId].kind) {
         case 9:
         case 10:
             return sRelationMessages[group][6];
@@ -10164,7 +10164,7 @@ void Scene40Character::UpdateStates86ToB2() {
         if (mUnknown2ED0) {
             mUnknown2ED0 = FALSE;
             SetState(0);
-        } else if (IsInTrouble() && data_02114d78[mTroubleCategory][mTroubleId].kind == 18) {
+        } else if (IsInTrouble() && gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 18) {
             SetState(0xAC);
         }
         if (mUnknown2ED8) {
@@ -10178,7 +10178,7 @@ void Scene40Character::UpdateStates86ToB2() {
         if (!IsInTrouble()) {
             return;
         }
-        if (data_02114d78[mTroubleCategory][mTroubleId].kind != 6) {
+        if (gTroubleInfoTables[mTroubleCategory][mTroubleId].kind != 6) {
             return;
         }
         GoToWedding();
@@ -11696,7 +11696,7 @@ void Scene40Character::SetUnknown23CFromFullness(s64 now) {
     if (!IsInTrouble()) {
         return;
     }
-    if (data_02114d78[mTroubleCategory][mTroubleId].kind != 1) {
+    if (gTroubleInfoTables[mTroubleCategory][mTroubleId].kind != 1) {
         return;
     }
     if (GetFullness(now) <= 0) {
@@ -11743,7 +11743,7 @@ void Scene40Character::ClearMoodIfTroubleOfCategory4OrKind8() {
         return;
     }
     if ((IsInTrouble() && mTroubleCategory == 4) ||
-        (IsInTrouble() && data_02114d78[mTroubleCategory][mTroubleId].kind == 8)) {
+        (IsInTrouble() && gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 8)) {
         mMood = 0;
     }
 }
@@ -11755,7 +11755,7 @@ void Scene40Character::ClearMoodIfTroubleOfKind8() {
     if (!IsInTrouble()) {
         return;
     }
-    if (data_02114d78[mTroubleCategory][mTroubleId].kind == 8) {
+    if (gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 8) {
         mMood = 0;
     }
 }

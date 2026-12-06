@@ -164,7 +164,7 @@ void ModelResources_BeginDraw(void *resources);
 void DestroyMainFrameHeap(void);
 extern ScreenControl gScreenControl;
 extern ScreenLoader gScreenLoader;
-void func_02024234(ScreenControl *screens, int planes, int a);
+void ScreenControl_SetWindows(ScreenControl *screens, int planes, int windows);
 void ScreenControl_SetBlendBrightness(ScreenControl *screens, int planes, int a);
 void ScreenControl_ClearBlend(ScreenControl *screens, int planes);
 void ScreenLoader_SetScrollX(ScreenLoader *loader, int plane, int offset);
@@ -691,7 +691,7 @@ void MiiEditScene::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, "KBD");
     ArchiveManager_Unmount(&gArchiveManager, "TBM");
     ArchiveManager_Unmount(&gArchiveManager, "T02");
-    func_02024234(&gScreenControl, 0x3F00, 0);
+    ScreenControl_SetWindows(&gScreenControl, 0x3F00, 0);
     ScreenControl_SetBlendBrightness(&gScreenControl, 0x3F00, 0);
     ScreenControl_ClearBlend(&gScreenControl, 0x3F00);
     ScreenLoader_SetScrollX(&gScreenLoader, 4, 0);

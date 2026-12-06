@@ -35,7 +35,7 @@ struct Light {
     /* 0x8 */ u8 mUnknown8[4];
 }; // 0xC
 
-// What the main program's table of troubles and outings (data_02114d78, by category and id) has for one
+// What the main program's table of troubles and outings (gTroubleInfoTables, by category and id) has for one
 struct TroubleInfo {
     /* 0x0 */ u32 mKind : 8;
     /*     */ u32 mMinutes : 16; // How long it lasts
@@ -64,7 +64,7 @@ extern Renderer3d gVramManagerWork;
 extern GameClock *gGameClock;
 extern MATHRandContext16 gRandom;
 extern u8 gSceneScratch[100]; // What a scene leaves for the next, beside gSceneMemory
-extern const TroubleInfo *const data_02114d78[];
+extern const TroubleInfo *const gTroubleInfoTables[];
 extern const int gPersonalityKinds[];          // Each personality's kind, 0 to 3
 extern const s16 gStandAnimations[4][5];      // Animation ids, by kind and mood: standing
 extern const s16 gWalkAnimations[4][5];       // and walking

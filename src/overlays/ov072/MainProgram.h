@@ -300,7 +300,7 @@ struct Unknown02114d78Entry {
     int mUnknown4;
     int mUnknown8;
 };
-extern const Unknown02114d78Entry *const data_02114d78[];
+extern const Unknown02114d78Entry *const gTroubleInfoTables[];
 
 // --- The island ---
 

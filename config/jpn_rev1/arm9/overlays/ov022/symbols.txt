@@ -1,18 +1,20 @@
-func_ov022_02149a40 kind:function(arm,size=0x68) addr:0x02149a40
-func_ov022_02149aa8 kind:function(arm,size=0x17c) addr:0x02149aa8
-func_ov022_02149c24 kind:function(arm,size=0xd0) addr:0x02149c24
-func_ov022_02149cf4 kind:function(arm,size=0x14) addr:0x02149cf4
-func_ov022_02149d08 kind:function(arm,size=0x14) addr:0x02149d08
-func_ov022_02149d1c kind:function(arm,size=0x224) addr:0x02149d1c
-func_ov022_02149f40 kind:function(arm,size=0x38) addr:0x02149f40
-func_ov022_02149f78 kind:function(arm,size=0x40) addr:0x02149f78
-data_ov022_02149fb8 kind:data(any) addr:0x02149fb8
-data_ov022_02149fd4 kind:data(any) addr:0x02149fd4
+_ZN7Scene4512StartLoadingEv kind:function(arm,size=0x68) addr:0x02149a40
+_ZN7Scene454InitEv kind:function(arm,size=0x17c) addr:0x02149aa8
+_ZN7Scene456UpdateEv kind:function(arm,size=0xd0) addr:0x02149c24
+_ZN7Scene454DrawEv kind:function(arm,size=0x14) addr:0x02149cf4
+_ZN7Scene454ExitEv kind:function(arm,size=0x14) addr:0x02149d08
+_ZN7Scene4513SetSpeechStepEi kind:function(arm,size=0x224) addr:0x02149d1c
+_ZN7Scene45D1Ev kind:function(arm,size=0x38) addr:0x02149f40
+_ZN7Scene45D0Ev kind:function(arm,size=0x40) addr:0x02149f78
+sCharacterAngles kind:data(any) addr:0x02149fb8 local
+sCameraPosition kind:data(any) addr:0x02149fbc local
+sCameraTarget kind:data(any) addr:0x02149fc8 local
+sCharacterPositions kind:data(any) addr:0x02149fd4 local
 _ZTV7Scene45 kind:data(any) addr:0x0214a000
-gStr_Mdl_Ica_body_ICA_OLD_LZ_bin_ov022 kind:data(any) addr:0x0214a024
-gText_Comma_ov022 kind:data(any) addr:0x0214a040
-gText_Tomoushimasu kind:data(any) addr:0x0214a050
-gText_EtoFullStop kind:data(any) addr:0x0214a060
-gText_SanQuestion kind:data(any) addr:0x0214a068
-gText_ChiGaiMasuComma kind:data(any) addr:0x0214a070
-data_ov022_0214a07c kind:data(any) addr:0x0214a07c
+@14150 kind:data(any) addr:0x0214a024 local
+@14190 kind:data(any) addr:0x0214a040 local
+@14191 kind:data(any) addr:0x0214a050 local
+@14192 kind:data(any) addr:0x0214a060 local
+@14193 kind:data(any) addr:0x0214a068 local
+@14194 kind:data(any) addr:0x0214a070 local
+@14195 kind:data(any) addr:0x0214a07c local

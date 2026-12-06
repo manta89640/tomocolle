@@ -317,7 +317,7 @@ void DivorceScene::Separate() {
     mCharacters[1].mTroubleState = 1;
     mCharacters[1].mTroubleTarget = mCharacters[0].mIndex;
     mCharacters[1].mTroubleEnd =
-        now + data_02114d78[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].mMinutes * 60;
+        now + gTroubleInfoTables[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].mMinutes * 60;
     mCharacters[1].mMood = 3;
     mCharacters[1].ResetTroubleProgress();
     mCharacters[1].mSatisfyMeter = 0;

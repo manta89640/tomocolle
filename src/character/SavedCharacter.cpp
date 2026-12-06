@@ -176,7 +176,7 @@ struct LongActInfo {
     u32 unk29 : 3;
 };
 
-// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index data_02114d78)
+// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index gTroubleInfoTables)
 struct TroubleInfo {
     u32 kind : 8;
     u32 minutes : 16;         // How long it lasts at most
@@ -187,7 +187,7 @@ struct TroubleInfo {
     u32 hasTarget : 4;        // Not 0: about a character or an item, which StartTrouble chooses (mTroubleTarget)
     u32 flags;                // Food troubles: the kinds of food; clothes troubles: the kinds of clothes
 }; // 0xC
-extern TroubleInfo *data_02114d78[];
+extern TroubleInfo *gTroubleInfoTables[];
 extern const u8 gStr_Parenthesis_2[]; // The starting progress of each trouble of category 0
 extern const u8 data_020f8d8c[10];
 extern const u32 gStr_LessThan_2[10];  // The number of troubles of each category
@@ -1466,7 +1466,7 @@ bool SavedCharacter::IsTroubleStateActive(int state) {
 
 BOOL SavedCharacter::IsInTroubleWithoutMood() {
     BOOL inTrouble = IsInTrouble() & 1;
-    return inTrouble & (data_02114d78[mTroubleCategory][mTroubleId].mood == 0);
+    return inTrouble & (gTroubleInfoTables[mTroubleCategory][mTroubleId].mood == 0);
 }
 
 void SavedCharacter::SetTrouble(u8 state, u8 category, u8 id) {
@@ -1477,7 +1477,7 @@ void SavedCharacter::SetTrouble(u8 state, u8 category, u8 id) {
 
 BOOL SavedCharacter::IsProgressingTrouble() {
     BOOL result = FALSE;
-    if (data_02114d78[mTroubleCategory][mTroubleId].kind == 11) {
+    if (gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 11) {
         int state = mTroubleState;
         BOOL active = state == 1 || state == 2 || state == 4;
         if (active) {
@@ -1488,7 +1488,7 @@ BOOL SavedCharacter::IsProgressingTrouble() {
 }
 
 BOOL SavedCharacter::IsProgressingTroubleInState2() {
-    return data_02114d78[mTroubleCategory][mTroubleId].kind == 11 && mTroubleState == 2;
+    return gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 11 && mTroubleState == 2;
 }
 
 void SavedCharacter::ResetTroubleProgress() {
@@ -1549,7 +1549,7 @@ BOOL SavedCharacter::IsTroubleProgressFull(s64 now) {
 BOOL SavedCharacter::IsTroubleOfCategory34OrKind20() {
     if (mTroubleState != 0) {
         u8 category = mTroubleCategory;
-        if (category == 3 || category == 4 || data_02114d78[category][mTroubleId].kind == 20) {
+        if (category == 3 || category == 4 || gTroubleInfoTables[category][mTroubleId].kind == 20) {
             return TRUE;
         }
     }
@@ -1562,7 +1562,7 @@ BOOL SavedCharacter::IsInFightOrSeparationTrouble() {
     }
     u8 category = mTroubleCategory;
     if (category == 3) {
-        switch (data_02114d78[category][mTroubleId].kind) {
+        switch (gTroubleInfoTables[category][mTroubleId].kind) {
         case 8:
         case 9:
         case 10:
@@ -1582,7 +1582,7 @@ BOOL SavedCharacter::IsTroubleOfCategory34OrKind18() {
     case 4:
         return TRUE;
     }
-    switch (data_02114d78[category][mTroubleId].kind) {
+    switch (gTroubleInfoTables[category][mTroubleId].kind) {
     case 18:
         return TRUE;
     }
@@ -1624,7 +1624,7 @@ inline int SavedCharacter::GetDaysBetween(RTCDate from, RTCDate to) {
 }
 
 inline void SavedCharacter::FinishTroubleUnsolved() {
-    mTroubleEnd += data_02114d78[mTroubleCategory][mTroubleId].cooldownMinutes * 60;
+    mTroubleEnd += gTroubleInfoTables[mTroubleCategory][mTroubleId].cooldownMinutes * 60;
     mTroubleState = 5;
 }
 
@@ -1632,7 +1632,7 @@ inline void SavedCharacter::StartTroubleWith(int category, int id, SavedCharacte
     ClearTrouble();
     SetTrouble(1, category, id);
     mTroubleTarget = other->mIndex;
-    mTroubleEnd = now + data_02114d78[mTroubleCategory][mTroubleId].minutes * 60;
+    mTroubleEnd = now + gTroubleInfoTables[mTroubleCategory][mTroubleId].minutes * 60;
     mMood = 0;
 }
 
@@ -1643,7 +1643,7 @@ inline void SavedCharacter::StartHeartbreak(int id, SavedCharacter *other, s64 n
     mTroubleId = id;
     mTroubleState = 1;
     mTroubleTarget = other->mIndex;
-    mTroubleEnd = now + data_02114d78[mTroubleCategory][mTroubleId].minutes * 60;
+    mTroubleEnd = now + gTroubleInfoTables[mTroubleCategory][mTroubleId].minutes * 60;
     mMood = 3;
     ResetTroubleProgress();
     mSatisfyMeter = 0;
@@ -1657,8 +1657,8 @@ inline void SavedCharacter::BeginTrouble(int category, int id, u16 target, s64 n
     mTroubleCategory = category;
     mTroubleTarget = target;
     mTroubleEnd = now + GetTroubleDuration(shortened);
-    SetTroubleMood(data_02114d78[mTroubleCategory][mTroubleId].mood);
-    int mood = data_02114d78[mTroubleCategory][mTroubleId].mood;
+    SetTroubleMood(gTroubleInfoTables[mTroubleCategory][mTroubleId].mood);
+    int mood = gTroubleInfoTables[mTroubleCategory][mTroubleId].mood;
     switch (mood) {
     case 2:
     case 3:
@@ -1673,7 +1673,7 @@ inline void SavedCharacter::BeginTrouble(int category, int id, u16 target, s64 n
 // When the trouble's time is over: one still open fails (FailTrouble), one that was solved or failed is cleared
 void SavedCharacter::ExpireTrouble(s64 now, SavedCharacter *partner) {
     BOOL changed = FALSE;
-    switch (data_02114d78[mTroubleCategory][mTroubleId].mood) {
+    switch (gTroubleInfoTables[mTroubleCategory][mTroubleId].mood) {
     case 0:
     case 1:
     case 2:
@@ -1724,7 +1724,7 @@ void SavedCharacter::FailTrouble(s64 now, SavedCharacter *target) {
         GameData_ReadCharacter(&gGameData, index, target);
         other.mIndex = index;
     }
-    const TroubleInfo *info = &data_02114d78[mTroubleCategory][mTroubleId];
+    const TroubleInfo *info = &gTroubleInfoTables[mTroubleCategory][mTroubleId];
     switch (info->kind) {
     case 1:
         EatRandomFood();
@@ -1795,13 +1795,13 @@ void SavedCharacter::BreakUp(s64 now, SavedCharacter *other) {
     other->SetRelation(mIndex, RELATION_EX_LOVERS, 100);
     FinishTroubleUnsolved();
     if (!other->IsTroubleOfCategory34OrKind20() || other->mTroubleCategory == 4 ||
-        data_02114d78[other->mTroubleCategory][other->mTroubleId].kind == 4) {
+        gTroubleInfoTables[other->mTroubleCategory][other->mTroubleId].kind == 4) {
         if (!IsLongActPaired()) {
             other->StartHeartbreak(1, this, now);
             return;
         }
     }
-    if (data_02114d78[other->mTroubleCategory][other->mTroubleId].kind == 9) {
+    if (gTroubleInfoTables[other->mTroubleCategory][other->mTroubleId].kind == 9) {
         other->ClearTrouble();
     }
 }
@@ -1812,13 +1812,13 @@ void SavedCharacter::Divorce(s64 now, SavedCharacter *other) {
     other->SetRelation(mIndex, RELATION_DIVORCED, 100);
     FinishTroubleUnsolved();
     if (!other->IsTroubleOfCategory34OrKind20() || other->mTroubleCategory == 4 ||
-        data_02114d78[other->mTroubleCategory][other->mTroubleId].kind == 4) {
+        gTroubleInfoTables[other->mTroubleCategory][other->mTroubleId].kind == 4) {
         if (!IsLongActPaired()) {
             other->StartHeartbreak(2, this, now);
             return;
         }
     }
-    if (data_02114d78[other->mTroubleCategory][other->mTroubleId].kind == 10) {
+    if (gTroubleInfoTables[other->mTroubleCategory][other->mTroubleId].kind == 10) {
         other->ClearTrouble();
     }
 }
@@ -2011,7 +2011,7 @@ int SavedCharacter::GetTroubleCategoryWeight(int category) {
 }
 
 static inline const TroubleInfo *GetTroubleInfo(int category, int id) {
-    return &data_02114d78[category][id];
+    return &gTroubleInfoTables[category][id];
 }
 
 int SavedCharacter::ChooseTrouble(int category) {
@@ -2037,7 +2037,7 @@ int SavedCharacter::ChooseTrouble(int category) {
 
 void SavedCharacter::EndTrouble(s64 now) {
     mTroubleState = 4;
-    mTroubleEnd = now + data_02114d78[mTroubleCategory][mTroubleId].cooldownMinutes * 60;
+    mTroubleEnd = now + gTroubleInfoTables[mTroubleCategory][mTroubleId].cooldownMinutes * 60;
     mMood = 0;
     if (!IsLongActPaired()) {
         mLongActEnd = now;
@@ -2065,7 +2065,7 @@ BOOL SavedCharacter::StartRandomTrouble(s64 now, int force, SavedCharacter *part
 
 BOOL SavedCharacter::StartTrouble(int category, int id, s64 now, BOOL shortened, SavedCharacter *partner,
                                   BOOL allowFight) {
-    const TroubleInfo *info = &data_02114d78[category][id];
+    const TroubleInfo *info = &gTroubleInfoTables[category][id];
     if (info->hasTarget == 0) {
         int kind = info->kind;
         if (kind == 1) {
@@ -2077,12 +2077,12 @@ BOOL SavedCharacter::StartTrouble(int category, int id, s64 now, BOOL shortened,
                 return FALSE;
             }
             if (MiiData_GetSex(this) == 0) {
-                u32 flags = data_02114d78[category][id].flags;
+                u32 flags = gTroubleInfoTables[category][id].flags;
                 if (flags & 0x40 || flags & 0x80 || flags & 0x1000) {
                     return FALSE;
                 }
             }
-            u32 flags = data_02114d78[category][id].flags;
+            u32 flags = gTroubleInfoTables[category][id].flags;
             if (flags & 1) {
                 RTCDate date;
                 RTCTime time;
@@ -2191,7 +2191,7 @@ BOOL SavedCharacter::StartTrouble(int category, int id, s64 now, BOOL shortened,
 
 // How long a new trouble lasts: from a half (or, shortened, a quarter) of its table time to all of it, at random
 s64 SavedCharacter::GetTroubleDuration(BOOL shortened) {
-    int seconds = data_02114d78[mTroubleCategory][mTroubleId].minutes * 60;
+    int seconds = gTroubleInfoTables[mTroubleCategory][mTroubleId].minutes * 60;
     if (shortened) {
         return (u16)MATH_Rand16(&gRandom, seconds - (seconds >> 2)) + (seconds >> 2);
     }

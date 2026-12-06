@@ -28,6 +28,7 @@ struct ScreenControl {
 
 extern "C" {
 extern ScreenControl gScreenControl;
+void ScreenControl_SetWindows(ScreenControl *screens, int planes, int windows);
 }
 
 #endif // SCREENCONTROL_H

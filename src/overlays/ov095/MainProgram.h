@@ -19,7 +19,6 @@ extern "C" {
 void ScreenControl_SetBlendAlpha(ScreenControl *screens, int a, int b, int c, int d);
 BOOL ScreenControl_BlendFadeIn(ScreenControl *screens, int planes, int level);
 BOOL ScreenControl_BlendFadeOut(ScreenControl *screens, int planes, int level);
-void func_02024234(ScreenControl *screens, int planes, int a);
 void ScreenControl_SetBlendBrightness(ScreenControl *screens, int planes, int a);
 void ScreenControl_ClearBlend(ScreenControl *screens, int planes);
 void ScreenLoader_SetScrollX(ScreenLoader *loader, int plane, int x);

@@ -76,7 +76,7 @@ public:
     /* 0x00000 */ AnimModel mModels[2];
     /* 0x001C0 */ AnimModel mModel1C0;
     /* 0x002A0 */ AnimModel mModel2A0;
-    /* 0x00380 */ AnimModel mModels380[3];
+    /* 0x00380 */ AnimModel mDigitModels[3];
     /* 0x00620 */ AnimModel mModel620;
     /* 0x00700 */ Camera *mCamera;
     /* 0x00704 */ int mMode;
@@ -87,8 +87,8 @@ public:
     /* 0x1C59C */ int mFirstSex;  // MiiData_GetSex: 0 for a man
     /* 0x1C5A0 */ int mSecondSex;
     /* 0x1C5A4 */ int mAffinity;  // 0 to 100
-    /* 0x1C5A8 */ BOOL mUnknown1C5A8;
-    /* 0x1C5AC */ int mUnknown1C5AC;
+    /* 0x1C5A8 */ BOOL mSwapResultNames;
+    /* 0x1C5AC */ int mScoreDifferenceGroup;
     /* 0x1C5B0 */ MessageFile mMessageFiles[1];
     /* 0x1C5C8 */ MessageText mTexts[5];
     /* 0x1E378 */ Sprite mSprites[5];

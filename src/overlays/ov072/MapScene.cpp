@@ -1634,7 +1634,7 @@ int MapScene::GetWindowTexture(int resident) {
     u8 unknown = GameData_GetCharacterTroubleState(&gGameData, resident);
     int row = GameData_GetCharacterTroubleCategory(&gGameData, resident);
     int column = GameData_GetCharacterTroubleId(&gGameData, resident);
-    int kind = data_02114d78[row][column].mUnknown0;
+    int kind = gTroubleInfoTables[row][column].mUnknown0;
     if (SavedCharacter::IsAwayState(event)) {
         return 3;
     }

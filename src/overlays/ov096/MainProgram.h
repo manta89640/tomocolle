@@ -79,7 +79,7 @@ struct EventInfo {
     /*     */ u32 mUnknown4Bits28 : 4;
     /* 0x8 */ u32 mUnknown8;
 }; // 0xC
-extern const EventInfo *data_02114d78[];
+extern const EventInfo *gTroubleInfoTables[];
 
 void Camera_Reset(Camera *camera);
 void Camera_UpdateEye(Camera *camera);
@@ -105,7 +105,7 @@ s64 Clock_GetSeconds(void *clock);
 
 // How long a character's honeymoon lasts
 inline u32 GetHoneymoonMinutes(SavedCharacter *character) {
-    return data_02114d78[character->mTroubleCategory][character->mTroubleId].mMinutes;
+    return gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].mMinutes;
 }
 
 

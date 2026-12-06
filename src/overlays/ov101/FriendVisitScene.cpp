@@ -2,29 +2,29 @@
 #include "MainProgram.h"
 
 // The touch screen's four buttons, which the scene sets up and disables
-static const ScreenPoint sUnusedPoint = {128, 25};
-static const FloorPos sDoorInside = {0, -0x4800};      // Where the visitor stops once in
-static const ScreenPoint sButtonPosition = {18, 13};
-static const FloorPos sMeetingPoint = {0, -0x2000};    // Where the visitor goes to talk
-static const ScreenPoint sButton161A8Position = {242, 13};
-static const ScreenPoint sButtonSize = {32, 22};
 static const ScreenPoint sButton15FC0Size = {32, 22};
 static const ScreenPoint sButton160B4Size = {32, 22};
+static const ScreenPoint sButtonPosition = {18, 13};
 static const ScreenPoint sButton15FC0Position = {18, 37};
 static const ScreenPoint sButton160B4Position = {18, 61};
+static const FloorPos sMeetingPoint = {0, -0x2000};    // Where the visitor goes to talk
+static const ScreenPoint sUnusedPoint = {128, 25};
 static const ScreenPoint sButton161A8Size = {24, 22};
+static const FloorPos sDoorInside = {0, -0x4800};      // Where the visitor stops once in
+static const ScreenPoint sButton161A8Position = {242, 13};
+static const ScreenPoint sButtonSize = {32, 22};
 
-static const VecFx32 sCameraPosition = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sCameraStartPosition = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sCameraStartTarget = {0, 0x1999, 0};
-static const VecFx32 sCameraTarget = {0, 0x1999, 0};
-static const VecFx32 sCameraPositionFromTouch = {-0xAED8, 0x41D0, -0x87A7};
 static const VecFx32 sCameraTargetFromTouch = {0, 0x1999, 0};
 static const VecFx32 sVisitorStart = {0, 0, -0x8000}; // Behind the door
-static const VecFx32 sCameraPositionVisit = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sVisitorStartSetOff = {0, 0, -0x8000};
 static const VecFx32 sVisitorStartVisit = {0, 0, -0x8000};
+static const VecFx32 sCameraPosition = {0x87A7, 0x41D0, 0xAED8};
+static const VecFx32 sCameraTarget = {0, 0x1999, 0};
+static const VecFx32 sCameraPositionVisit = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sCameraTargetVisit = {0, 0x1999, 0};
+static const VecFx32 sCameraPositionFromTouch = {-0xAED8, 0x41D0, -0x87A7};
 static const VecFx32 sLightDirections[2] = {{0x640, -0x258, -0xFA0}, {0, -0xFA0, 0x5DC}};
 
 static inline s16 StandAnimationOf(int kind) {
@@ -593,7 +593,7 @@ BOOL FriendVisitScene::DrawFriendship(FriendVisitCharacter *host, FriendVisitCha
         mMannerMatched = TRUE;
         chance += 30;
     }
-    int kind = GetTroubleKind(visitor->mTroubleCategory, visitor->mTroubleId);
+    int kind = GetTroubleKind(visitor);
     if (kind == 11) {
         chance += 20;
     }
@@ -628,7 +628,7 @@ void FriendVisitScene::ApplyOutcome(BOOL friends) {
         if (!mCharacters[1].IsInTrouble()) {
             return;
         }
-        int kind = GetTroubleKind(mCharacters[1].mTroubleCategory, mCharacters[1].mTroubleId);
+        int kind = GetTroubleKind(&mCharacters[1]);
         if (kind == 11) {
             mCharacters[1].EndTrouble(Clock_GetSeconds(gGameClock));
         } else if (kind == 4 && mCharacters[1].mTroubleTarget == mCharacters[0].mIndex) {

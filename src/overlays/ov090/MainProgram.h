@@ -56,7 +56,7 @@ struct ScreenLoader;
 struct CharLoader;
 struct Renderer3d;
 
-// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index data_02114d78), as src/character/SavedCharacter.cpp
+// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index gTroubleInfoTables), as src/character/SavedCharacter.cpp
 // has it
 struct TroubleInfo {
     u32 kind : 8;
@@ -70,7 +70,7 @@ struct TroubleInfo {
 }; // 0xC
 
 extern "C" {
-extern const TroubleInfo *const data_02114d78[];
+extern const TroubleInfo *const gTroubleInfoTables[];
 extern Camera gCamera;
 extern Light gLights[];
 extern Light gLight1; // gLights[1]

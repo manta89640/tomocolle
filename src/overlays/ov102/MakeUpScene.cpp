@@ -13,23 +13,23 @@ struct PixelPoint {
 };
 
 // The file's constants. Their order decides where the compiler puts them.
-static const PixelPoint data_ov102_0214cd64 = {0x80, 0x19};
-static const PixelPoint sButton3Position = {0xF2, 0x0D};
+static const PixelPoint sButton0Size = {0x20, 0x16};
 static const PixelPoint sButton2Size = {0x20, 0x16};
 static const PixelPoint sButton3Size = {0x18, 0x16};
+static const PixelPoint sUnusedPoint = {0x80, 0x19};
 static const FloorPos sWalkUpTarget = {0, -0x2000};
 static const PixelPoint sButton0Position = {0x12, 0x0D};
-static const PixelPoint sButton0Size = {0x20, 0x16};
-static const FloorPos sComeInTarget = {0, -0x4800};
-static const PixelPoint sButton2Position = {0x12, 0x3D};
-static const PixelPoint sButton1Size = {0x20, 0x16};
+static const PixelPoint sButton3Position = {0xF2, 0x0D};
 static const PixelPoint sButton1Position = {0x12, 0x25};
+static const PixelPoint sButton1Size = {0x20, 0x16};
+static const PixelPoint sButton2Position = {0x12, 0x3D};
+static const FloorPos sComeInTarget = {0, -0x4800};
+static const VecFx32 sCameraStartPosition = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sCameraResetPosition = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sSecondStartPosition = {0, 0, -0x8000};
-static const VecFx32 sSecondResetPosition = {0, 0, -0x8000};
 static const VecFx32 sCameraResetTarget = {0, 0x1999, 0};
-static const VecFx32 sCameraStartPosition = {0x87A7, 0x41D0, 0xAED8};
 static const VecFx32 sCameraStartTarget = {0, 0x1999, 0};
+static const VecFx32 sSecondResetPosition = {0, 0, -0x8000};
 static const VecFx32 sLightDirections[2] = {{0x640, -0x258, -0xFA0}, {0, -0xFA0, 0x5DC}};
 
 // The SDK's MATH_Rand16 on the game's generator
@@ -550,12 +550,12 @@ void MakeUpScene::ApplyResult(BOOL madeUp) {
     s64 now = Clock_GetSeconds(gGameClock);
     if (mCharacters[0].mTroubleCategory == 3 && mCharacters[0].mTroubleId == 4) {
         mCharacters[0].mTroubleEnd =
-            now + data_02114d78[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].cooldownMinutes * 60;
+            now + gTroubleInfoTables[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].cooldownMinutes * 60;
         mCharacters[0].mTroubleState = 3;
     }
     if (mCharacters[1].mTroubleCategory == 3 && mCharacters[1].mTroubleId == 4) {
         mCharacters[1].mTroubleEnd =
-            now + data_02114d78[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].cooldownMinutes * 60;
+            now + gTroubleInfoTables[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].cooldownMinutes * 60;
         mCharacters[1].mTroubleState = 3;
     }
     if (madeUp) {
@@ -597,7 +597,7 @@ void MakeUpScene::ApplyResult(BOOL madeUp) {
         mCharacters[0].mTroubleState = 1;
         mCharacters[0].mTroubleTarget = mCharacters[1].mIndex;
         mCharacters[0].mTroubleEnd =
-            time + data_02114d78[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].minutes * 60;
+            time + gTroubleInfoTables[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].minutes * 60;
         mCharacters[0].mMood = 0;
         break;
     }
@@ -609,7 +609,7 @@ void MakeUpScene::ApplyResult(BOOL madeUp) {
         mCharacters[0].mTroubleState = 1;
         mCharacters[0].mTroubleTarget = mCharacters[1].mIndex;
         mCharacters[0].mTroubleEnd =
-            time + data_02114d78[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].minutes * 60;
+            time + gTroubleInfoTables[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].minutes * 60;
         mCharacters[0].mMood = 0;
         break;
     }
@@ -1032,8 +1032,8 @@ void MakeUpLights::SetColor(u16 color) {
     }
 }
 
-// Not in the ROM: the link left it out, as nothing calls it. Something of this file read data_ov102_0214cd64, or it
+// Not in the ROM: the link left it out, as nothing calls it. Something of this file read sUnusedPoint, or it
 // would not be in the ROM; what it did with it is not known, and this stands in for it.
 extern "C" const PixelPoint *Ov102_UnusedData(void) {
-    return &data_ov102_0214cd64;
+    return &sUnusedPoint;
 }

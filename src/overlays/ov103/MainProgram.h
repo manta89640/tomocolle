@@ -52,7 +52,7 @@ struct Light {
     /* 0x8 */ u8 mUnknown8[4];
 }; // 0xC
 
-// What the trouble tables (data_02114d78, by category and id) say of a trouble, as far as is used here (as
+// What the trouble tables (gTroubleInfoTables, by category and id) say of a trouble, as far as is used here (as
 // src/resident/ResidentLife.cpp has it)
 struct TroubleInfo {
     /* 0x0 */ u32 mKind : 8;
@@ -80,7 +80,7 @@ extern CharLoader gVramTransferQueue;
 extern Renderer3d gVramManagerWork;
 extern void *gGameClock;
 extern MATHRandContext16 gRandom;
-extern const TroubleInfo *const data_02114d78[];
+extern const TroubleInfo *const gTroubleInfoTables[];
 extern const int gPersonalityKinds[16];  // By mPersonality: the row of the two tables below
 extern const s16 gStandAnimations[4][5]; // Animation ids, by that row and by mood: standing
 extern const s16 gWalkAnimations[4][5];  // The same: walking
@@ -113,15 +113,15 @@ void func_0207b138(void *manager);                                // Updates
 }
 
 static inline const TroubleInfo *GetTroubleInfo(int category, int id) {
-    return &data_02114d78[category][id];
+    return &gTroubleInfoTables[category][id];
 }
 
 static inline int GetTroubleKind(int category, int id) {
-    return data_02114d78[category][id].mKind;
+    return gTroubleInfoTables[category][id].mKind;
 }
 
 static inline int ToTroubleKind(int category, int id) {
-    id = data_02114d78[category][id].mKind;
+    id = gTroubleInfoTables[category][id].mKind;
     return id;
 }
 

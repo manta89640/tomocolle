@@ -38,19 +38,19 @@ _ZN17FriendVisitLights6UpdateEv kind:function(arm,size=0xc4) addr:0x0214cd84
 _ZN17FriendVisitLights8SetColorEt kind:function(arm,size=0x20) addr:0x0214ce48
 _ZN16FriendVisitSceneD1Ev kind:function(arm,size=0xa8) addr:0x0214ce68
 _ZN16FriendVisitSceneD0Ev kind:function(arm,size=0xb0) addr:0x0214cf10
-data_ov101_0214cfc0 kind:data(any) addr:0x0214cfc0
-data_ov101_0214d018 kind:data(any) addr:0x0214d018
-data_ov101_0214d024 kind:data(any) addr:0x0214d024
-data_ov101_0214d030 kind:data(any) addr:0x0214d030
-data_ov101_0214d03c kind:data(any) addr:0x0214d03c
-data_ov101_0214d048 kind:data(any) addr:0x0214d048
-data_ov101_0214d054 kind:data(any) addr:0x0214d054
-data_ov101_0214d060 kind:data(any) addr:0x0214d060
-data_ov101_0214d06c kind:data(any) addr:0x0214d06c
-data_ov101_0214d078 kind:data(any) addr:0x0214d078
-data_ov101_0214d084 kind:data(any) addr:0x0214d084
-data_ov101_0214d090 kind:data(any) addr:0x0214d090
-data_ov101_0214d09c kind:data(any) addr:0x0214d09c
+sUnusedPoint kind:data(any) addr:0x0214cfc0 local
+sCameraPosition kind:data(any) addr:0x0214d018 local
+sCameraStartPosition kind:data(any) addr:0x0214d024 local
+sCameraStartTarget kind:data(any) addr:0x0214d030 local
+sCameraTarget kind:data(any) addr:0x0214d03c local
+sCameraPositionFromTouch kind:data(any) addr:0x0214d048 local
+sCameraTargetFromTouch kind:data(any) addr:0x0214d054 local
+sVisitorStart kind:data(any) addr:0x0214d060 local
+sCameraPositionVisit kind:data(any) addr:0x0214d06c local
+sVisitorStartSetOff kind:data(any) addr:0x0214d078 local
+sVisitorStartVisit kind:data(any) addr:0x0214d084 local
+sCameraTargetVisit kind:data(any) addr:0x0214d090 local
+sLightDirections kind:data(any) addr:0x0214d09c local
 _ZTV16FriendVisitScene kind:data(any) addr:0x0214d0c0
 gStr_3H0_ov101 kind:data(any) addr:0x0214d0e4
 gStr_3H1_ov101 kind:data(any) addr:0x0214d0e8

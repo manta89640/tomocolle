@@ -1243,7 +1243,7 @@ void RomanceScene::DecideAnswer(BOOL *rejected, BOOL *outright) {
         int half = meter / 2;
         int chance = mCharacters[1].GetPersonalityPairValue(mCharacters[0].mPersonality, mCharacters[1].mPersonality) / 5 - 10 +
                      half * half / 100;
-        int kind = data_02114d78[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].kind;
+        int kind = gTroubleInfoTables[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].kind;
         if (kind == 11) {
             chance += 20;
         }
@@ -1283,7 +1283,7 @@ void RomanceScene::EndPartnerships() {
                 mCharacters[i].SetRelation(partner.mIndex, RELATION_EX_LOVERS, 100);
                 BOOL heartbreak = TRUE;
                 if (partner.IsInTrouble()) {
-                    int kind = data_02114d78[partner.mTroubleCategory][partner.mTroubleId].kind;
+                    int kind = gTroubleInfoTables[partner.mTroubleCategory][partner.mTroubleId].kind;
                     if ((kind == 7 || kind == 8) && partner.mTroubleTarget != mCharacters[i].mIndex) {
                         heartbreak = FALSE;
                     }
@@ -1294,7 +1294,7 @@ void RomanceScene::EndPartnerships() {
                     partner.mTroubleId = 1;
                     partner.mTroubleState = 1;
                     partner.mTroubleTarget = mCharacters[i].mIndex;
-                    partner.mTroubleEnd = now + data_02114d78[4][1].minutes * 60;
+                    partner.mTroubleEnd = now + gTroubleInfoTables[4][1].minutes * 60;
                     partner.mMood = 3;
                     partner.ResetTroubleProgress();
                     partner.mSatisfyMeter = 0;
@@ -1333,7 +1333,7 @@ void RomanceScene::ApplyAnswer(int rejected) {
             mCharacters[1].AddUnknown296(1);
             BOOL happy = TRUE;
             if (mCharacters[1].IsInTrouble()) {
-                const TroubleInfo *trouble = &data_02114d78[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId];
+                const TroubleInfo *trouble = &gTroubleInfoTables[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId];
                 if (trouble->mood != 0) {
                     happy = FALSE;
                 }

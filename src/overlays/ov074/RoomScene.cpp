@@ -10876,7 +10876,7 @@ struct Unknown02114d78Entry {
     int mUnknown4;
     int mUnknown8;
 };
-extern const Unknown02114d78Entry *const data_02114d78[];
+extern const Unknown02114d78Entry *const gTroubleInfoTables[];
 
 // The time-of-day tracker
 
@@ -12205,7 +12205,7 @@ int ApartmentFront::GetWindowKind(int room) {
     int unknown1 = GameData_GetCharacterEvent(&gGameData, character);
     u8 unknown2 = GameData_GetCharacterTroubleState(&gGameData, character);
     int unknown3 = GameData_GetCharacterTroubleCategory(&gGameData, character);
-    int unknown4 = data_02114d78[unknown3][GameData_GetCharacterTroubleId(&gGameData, character)].mUnknown0;
+    int unknown4 = gTroubleInfoTables[unknown3][GameData_GetCharacterTroubleId(&gGameData, character)].mUnknown0;
     if (SavedCharacter::IsAwayState(unknown1)) {
         return WINDOW_2;
     }

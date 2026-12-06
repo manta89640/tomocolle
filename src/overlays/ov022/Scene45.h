@@ -7,12 +7,8 @@
 #include "character/SceneCharacter.h"
 #include "voice/TtsPlayer.h"
 
-// Overlay 22, scene 0x45 (not decompiled). The scene factory (CreateScene) loads overlay 22 and allocates 0x1BBEC
-// bytes; the constructor is the main program's (0x0204378C, src/scene/SceneManager.cpp), which stores the overlay's
-// virtual table (0x0214A000). The members are as the constructor constructs them, by their classes; what lies between
-// is not known. The scene's StartLoading mounts "Mdl/Ica/body_ICA_OLD_LZ.bin".
-//
-// The name is the scene id: nothing names this class, and no name of it survives in the ROM.
+#include "../../scene/SceneCast.h"
+
 class Scene45 : public Scene {
 public:
     Scene45(int sceneId);
@@ -23,10 +19,17 @@ public:
     virtual void Draw();
     virtual void Exit();
 
+    void SetSpeechStep(int step);
+
     /* 0x00010 */ SceneCharacter mCharacters[2];
-    /* 0x05640 */ u8 mUnknown05640[0x1C4C];
+    /* 0x05640 */ SceneCast mCast;
+    /* 0x071FC */ int mSpeechStep;
+    /* 0x07200 */ int mUnknown07200;
+    /* 0x07204 */ int mCorrectionCount;
+    /* 0x07208 */ char mSpeechText[130];
     /* 0x0728C */ TtsPlayer mTtsPlayer;
-    /* 0x1BBD0 */ u8 mUnknown1BBD0[0x1C];
+    /* 0x1BBD0 */ BOOL mSpeechStarted;
+    /* 0x1BBD4 */ u8 mUnknown1BBD4[0x18];
 }; // 0x1BBEC
 
 #endif // OV022_SCENE45_H

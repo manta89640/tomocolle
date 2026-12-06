@@ -29,11 +29,11 @@ void MakeNumberText(wchar_t *text, int number);
 // The button at the lower screen's top right ("Scn/Scene/ReturnBtn_LZ.bin"), which asks for a scene when pressed.
 class ReturnButton : public SpriteButton {
 public:
-    static void MountArchive();
+    void MountArchive();
     void Init(int sceneId, int plane, int resource);
     void Update();
     void Draw();
-    static void UnmountArchive();
+    void UnmountArchive();
 
     /* 0x0F4 */ int mSceneId;  // Asked for when pressed, -1 for none
     /* 0x0F8 */ BOOL mHeld;    // It is being touched

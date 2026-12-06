@@ -2539,7 +2539,7 @@ void TushinScene::Exit() {
         ArchiveManager_Unmount(&gArchiveManager, model->mArchiveName);
         ModelResources_ReleaseModel(gModelResources, i);
     }
-    func_02024234(&gScreenControl, 0x3F00, 0);
+    ScreenControl_SetWindows(&gScreenControl, 0x3F00, 0);
     ScreenControl_SetBlendBrightness(&gScreenControl, 0x3F00, 0);
     ScreenControl_ClearBlend(&gScreenControl, 0x3F00);
     DestroyMainFrameHeap();

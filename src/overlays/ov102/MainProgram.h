@@ -46,7 +46,7 @@ struct Light {
     /* 0x8 */ u8 mUnknown8[4];
 }; // 0xC
 
-// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index data_02114d78): a STAND-IN of
+// A trouble (CharacterRecord::mTroubleCategory and mTroubleId index gTroubleInfoTables): a STAND-IN of
 // src/character/SavedCharacter.cpp's
 struct TroubleInfo {
     u32 kind : 8;
@@ -79,7 +79,7 @@ extern Renderer3d gVramManagerWork;
 extern GameClock *gGameClock;
 extern MATHRandContext16 gRandom;
 extern u8 gSceneScratch[100];          // What a scene leaves for the next: here whether the two made up
-extern TroubleInfo *data_02114d78[];
+extern TroubleInfo *gTroubleInfoTables[];
 extern const int gPersonalityKinds[16];   // By mPersonality: the row of the two tables below
 extern const s16 gStandAnimations[4][5]; // Animation ids, by that row and by mMood: standing
 extern const s16 gWalkAnimations[4][5];  // The same: walking

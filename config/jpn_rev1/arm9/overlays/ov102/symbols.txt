@@ -32,14 +32,14 @@ _ZN12MakeUpLights6UpdateEv kind:function(arm,size=0xc4) addr:0x0214cb30
 _ZN12MakeUpLights8SetColorEt kind:function(arm,size=0x20) addr:0x0214cbf4
 _ZN11MakeUpSceneD1Ev kind:function(arm,size=0xa4) addr:0x0214cc14
 _ZN11MakeUpSceneD0Ev kind:function(arm,size=0xac) addr:0x0214ccb8
-data_ov102_0214cd64 kind:data(any) addr:0x0214cd64
-data_ov102_0214cdbc kind:data(any) addr:0x0214cdbc
-data_ov102_0214cdc8 kind:data(any) addr:0x0214cdc8
-data_ov102_0214cdd4 kind:data(any) addr:0x0214cdd4
-data_ov102_0214cde0 kind:data(any) addr:0x0214cde0
-data_ov102_0214cdec kind:data(any) addr:0x0214cdec
-data_ov102_0214cdf8 kind:data(any) addr:0x0214cdf8
-data_ov102_0214ce04 kind:data(any) addr:0x0214ce04
+sUnusedPoint kind:data(any) addr:0x0214cd64 local
+sCameraResetPosition kind:data(any) addr:0x0214cdbc local
+sSecondStartPosition kind:data(any) addr:0x0214cdc8 local
+sSecondResetPosition kind:data(any) addr:0x0214cdd4 local
+sCameraResetTarget kind:data(any) addr:0x0214cde0 local
+sCameraStartPosition kind:data(any) addr:0x0214cdec local
+sCameraStartTarget kind:data(any) addr:0x0214cdf8 local
+sLightDirections kind:data(any) addr:0x0214ce04 local
 _ZTV11MakeUpScene kind:data(any) addr:0x0214ce20
 gStr_3H0_ov102 kind:data(any) addr:0x0214ce44
 gStr_3H1_ov102 kind:data(any) addr:0x0214ce48
