@@ -3,3 +3,9 @@
     .ctor       start:0x0214a838 end:0x0214a838 kind:rodata align:4
     .data       start:0x0214a840 end:0x0214a980 kind:data align:32
     .bss        start:0x0214a980 end:0x0214a980 kind:bss align:32
+
+src/overlays/ov024/Scene4C.cpp:
+    complete
+    .text       start:0x02149a40 end:0x0214a804
+    .rodata     start:0x0214a804 end:0x0214a838
+    .data       start:0x0214a840 end:0x0214a980
