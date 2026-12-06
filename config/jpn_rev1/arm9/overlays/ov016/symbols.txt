@@ -1,27 +1,29 @@
-func_ov016_02149a40 kind:function(arm,size=0x128) addr:0x02149a40
-func_ov016_02149b68 kind:function(arm,size=0x3d8) addr:0x02149b68
-func_ov016_02149f40 kind:function(arm,size=0x10c) addr:0x02149f40
-func_ov016_0214a04c kind:function(arm,size=0x58) addr:0x0214a04c
-func_ov016_0214a0a4 kind:function(arm,size=0x84) addr:0x0214a0a4
-func_ov016_0214a128 kind:function(arm,size=0xfc) addr:0x0214a128
-func_ov016_0214a224 kind:function(arm,size=0x74) addr:0x0214a224
-func_ov016_0214a298 kind:function(arm,size=0xec) addr:0x0214a298
-func_ov016_0214a384 kind:function(arm,size=0xf4) addr:0x0214a384
-data_ov016_0214a478 kind:data(any) addr:0x0214a478
-data_ov016_0214a4a8 kind:data(any) addr:0x0214a4a8 ambiguous
-data_ov016_0214a4c0 kind:data(any) addr:0x0214a4c0
-gStr_P01_ov016 kind:data(any) addr:0x0214a4cc
-gStr_P01_stomach_imd kind:data(any) addr:0x0214a4d0
-gStr_Mdl_Misc_stomach_3D_LZ_bin kind:data(any) addr:0x0214a4e4
+_ZN7Scene3B12StartLoadingEv kind:function(arm,size=0x128) addr:0x02149a40
+_ZN7Scene3B4InitEv kind:function(arm,size=0x3d8) addr:0x02149b68
+_ZN7Scene3B6UpdateEv kind:function(arm,size=0x10c) addr:0x02149f40
+_ZN7Scene3B4DrawEv kind:function(arm,size=0x58) addr:0x0214a04c
+_ZN7Scene3B4ExitEv kind:function(arm,size=0x84) addr:0x0214a0a4
+_ZN7Scene3B7SetStepEi kind:function(arm,size=0xfc) addr:0x0214a128
+_ZN7Scene3B21UpdateStomachPositionEv kind:function(arm,size=0x74) addr:0x0214a224
+_ZN7Scene3BD1Ev kind:function(arm,size=0xec) addr:0x0214a298
+_ZN7Scene3BD0Ev kind:function(arm,size=0xf4) addr:0x0214a384
+sActorPosition kind:data(any) addr:0x0214a478 local
+sFoodOffset kind:data(any) addr:0x0214a480 local
+sCameraTarget kind:data(any) addr:0x0214a48c local
+sStomachOffset kind:data(any) addr:0x0214a498 local
+sCameraPosition kind:data(any) addr:0x0214a4a4 local
+sStomachArchivePath kind:data(any) addr:0x0214a4c0 local
+sStomachModelPath kind:data(any) addr:0x0214a4c4 local
+sStomachArchiveName kind:data(any) addr:0x0214a4c8 local
+@14232 kind:data(any) addr:0x0214a4cc local
+@14233 kind:data(any) addr:0x0214a4d0 local
+@14234 kind:data(any) addr:0x0214a4e4 local
 _ZTV7Scene3B kind:data(any) addr:0x0214a500
-data_ov016_0214a504 kind:data(any) addr:0x0214a504 ambiguous
-gStr_Mdl_Ica_body_ICA_OLD_LZ_bin_ov016 kind:data(any) addr:0x0214a524
-gStr_3IM_ov016 kind:data(any) addr:0x0214a540
-gStr_SBG_ov016 kind:data(any) addr:0x0214a544
-gStr_Scn_Scene_SceneBG_LZ_bin_ov016 kind:data(any) addr:0x0214a548
-data_ov016_0214a564 kind:data(any) addr:0x0214a564
-data_ov016_0214a568 kind:data(any) addr:0x0214a568 ambiguous
-gStr_SBG_BG_up_nsc_ov016 kind:data(any) addr:0x0214a574
-data_ov016_0214a584 kind:data(any) addr:0x0214a584
-data_ov016_0214a588 kind:data(any) addr:0x0214a588 ambiguous
-gStr_SBG_ov016_2 kind:data(any) addr:0x0214a594
+@14450 kind:data(any) addr:0x0214a524 local
+@14451 kind:data(any) addr:0x0214a540 local
+@14452 kind:data(any) addr:0x0214a544 local
+@14453 kind:data(any) addr:0x0214a548 local
+@14468 kind:data(any) addr:0x0214a564 local
+@14469 kind:data(any) addr:0x0214a574 local
+@14470 kind:data(any) addr:0x0214a584 local
+@14491 kind:data(any) addr:0x0214a594 local
