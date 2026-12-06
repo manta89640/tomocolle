@@ -1,25 +1,26 @@
-func_ov048_02149a40 kind:function(arm,size=0xcc) addr:0x02149a40
-func_ov048_02149b0c kind:function(arm,size=0x4d4) addr:0x02149b0c
-func_ov048_02149fe0 kind:function(arm,size=0x238) addr:0x02149fe0
-func_ov048_0214a218 kind:function(arm,size=0x58) addr:0x0214a218
-func_ov048_0214a270 kind:function(arm,size=0x70) addr:0x0214a270
-func_ov048_0214a2e0 kind:function(arm,size=0x3c) addr:0x0214a2e0
-func_ov048_0214a31c kind:function(arm,size=0xf8) addr:0x0214a31c
-func_ov048_0214a414 kind:function(arm,size=0x100) addr:0x0214a414
-gStr__ov048 kind:data(any) addr:0x0214a518
+_ZN7Scene8B12StartLoadingEv kind:function(arm,size=0xcc) addr:0x02149a40
+_ZN7Scene8B4InitEv kind:function(arm,size=0x4d4) addr:0x02149b0c
+_ZN7Scene8B6UpdateEv kind:function(arm,size=0x238) addr:0x02149fe0
+_ZN7Scene8B4DrawEv kind:function(arm,size=0x58) addr:0x0214a218
+_ZN7Scene8B4ExitEv kind:function(arm,size=0x70) addr:0x0214a270
+_ZN7Scene8B7SetStepEi kind:function(arm,size=0x3c) addr:0x0214a2e0
+_ZN7Scene8BD1Ev kind:function(arm,size=0xf8) addr:0x0214a31c
+_ZN7Scene8BD0Ev kind:function(arm,size=0x100) addr:0x0214a414
+sFutonTransitionFrames kind:data(any) addr:0x0214a514
+sSnoreSounds kind:data(any) addr:0x0214a518
 _ZTV7Scene8B kind:data(any) addr:0x0214a540
-data_ov048_0214a564 kind:data(any) addr:0x0214a564
+gStr_Mdl_Ica_ica_mii_mini_contents_LZ_bin_ov048 kind:data(any) addr:0x0214a564
 data_ov048_0214a568 kind:data(any) addr:0x0214a568 ambiguous
 data_ov048_0214a588 kind:data(any) addr:0x0214a588 ambiguous
 gStr_4HT_ov048 kind:data(any) addr:0x0214a58c
 gStr_Mdl_Misc_futon_3D_LZ_bin kind:data(any) addr:0x0214a590
 data_ov048_0214a5a8 kind:data(any) addr:0x0214a5a8 ambiguous
 gStr_5HT_ov048 kind:data(any) addr:0x0214a5ac
-data_ov048_0214a5b0 kind:data(any) addr:0x0214a5b0
+gStr_Mdl_Misc_futon_shadow_3D_LZ_bin kind:data(any) addr:0x0214a5b0
 data_ov048_0214a5c8 kind:data(any) addr:0x0214a5c8 ambiguous
-data_ov048_0214a5d0 kind:data(any) addr:0x0214a5d0
+gStr_4HT_futon_imd kind:data(any) addr:0x0214a5d0
 data_ov048_0214a5d4 kind:data(any) addr:0x0214a5d4 ambiguous
-data_ov048_0214a5e0 kind:data(any) addr:0x0214a5e0
+gStr_5HT_shadow_imd kind:data(any) addr:0x0214a5e0
 data_ov048_0214a5e8 kind:data(any) addr:0x0214a5e8 ambiguous
 gStr_5HT_shadow_ica kind:data(any) addr:0x0214a5f0
 gStr_4HT_ov048_2 kind:data(any) addr:0x0214a600
