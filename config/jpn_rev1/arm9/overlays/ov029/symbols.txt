@@ -1,22 +1,20 @@
-func_ov029_02149a40 kind:function(arm,size=0x158) addr:0x02149a40
-func_ov029_02149b98 kind:function(arm,size=0x4b8) addr:0x02149b98
-func_ov029_0214a050 kind:function(arm,size=0x150) addr:0x0214a050
-func_ov029_0214a1a0 kind:function(arm,size=0x44) addr:0x0214a1a0
-func_ov029_0214a1e4 kind:function(arm,size=0x7c) addr:0x0214a1e4
-func_ov029_0214a260 kind:function(arm,size=0x1d4) addr:0x0214a260
-func_ov029_0214a434 kind:function(arm,size=0x114) addr:0x0214a434
-func_ov029_0214a548 kind:function(arm,size=0x90) addr:0x0214a548
-func_ov029_0214a5d8 kind:function(arm,size=0x98) addr:0x0214a5d8
-data_ov029_0214a670 kind:data(any) addr:0x0214a670
-data_ov029_0214a674 kind:data(any) addr:0x0214a674
-data_ov029_0214a688 kind:data(any) addr:0x0214a688 ambiguous
-data_ov029_0214a68c kind:data(any) addr:0x0214a68c
-data_ov029_0214a6a4 kind:data(any) addr:0x0214a6a4
-data_ov029_0214a6b4 kind:data(any) addr:0x0214a6b4
-gText_CombiningSemiVoicedAsterisk kind:data(any) addr:0x0214a6e0
+_ZN7Scene5112StartLoadingEv kind:function(arm,size=0x158) addr:0x02149a40
+_ZN7Scene514InitEv kind:function(arm,size=0x4b8) addr:0x02149b98
+_ZN7Scene516UpdateEv kind:function(arm,size=0x150) addr:0x0214a050
+_ZN7Scene514DrawEv kind:function(arm,size=0x44) addr:0x0214a1a0
+_ZN7Scene514ExitEv kind:function(arm,size=0x7c) addr:0x0214a1e4
+_ZN7Scene517SetStepEi kind:function(arm,size=0x1d4) addr:0x0214a260
+_ZN7Scene515SpeakEimi kind:function(arm,size=0x114) addr:0x0214a434
+_ZN7Scene51D1Ev kind:function(arm,size=0x90) addr:0x0214a548
+_ZN7Scene51D0Ev kind:function(arm,size=0x98) addr:0x0214a5d8
+sActorAngles kind:data(any) addr:0x0214a670 local
+sSecondLightDirection kind:data(any) addr:0x0214a674 local
+sFirstLightDirection kind:data(any) addr:0x0214a68c local
+sActorPositions kind:data(any) addr:0x0214a6a4 local
+sReturnSounds kind:data(any) addr:0x0214a6b4 local
+sBeachLightColors kind:data(any) addr:0x0214a6e0 local
 _ZTV7Scene51 kind:data(any) addr:0x0214a6e4
-data_ov029_0214a708 kind:data(any) addr:0x0214a708
-data_ov029_0214a718 kind:data(any) addr:0x0214a718 ambiguous
+gStr_Mdl_Ica_ica_mii_mini_contents_LZ_bin_ov029 kind:data(any) addr:0x0214a708
 gStr_RM0_ov029 kind:data(any) addr:0x0214a730
 gStr_Mdl_Misc_beach_3D_LZ_bin kind:data(any) addr:0x0214a734
 gStr_TBM_ov029 kind:data(any) addr:0x0214a750
@@ -24,8 +22,7 @@ gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov029 kind:data(any) addr:0x0214a754
 gStr_SFL_ov029 kind:data(any) addr:0x0214a774
 gStr_Scn_Scene_NgCaption_LZ_bin_ov029 kind:data(any) addr:0x0214a778
 gStr_RM0_beach_imd kind:data(any) addr:0x0214a794
-data_ov029_0214a7a4 kind:data(any) addr:0x0214a7a4
-data_ov029_0214a7a8 kind:data(any) addr:0x0214a7a8 ambiguous
+gStr_RM0_beach_ita kind:data(any) addr:0x0214a7a4
 gStr_RM0_beach_ica kind:data(any) addr:0x0214a7b4
 gStr_RM0_beach_ima kind:data(any) addr:0x0214a7c4
 gStr_TBM_tmd_minicontents_msg_JP_bmg_ov029 kind:data(any) addr:0x0214a7d4
