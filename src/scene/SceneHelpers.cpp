@@ -468,26 +468,26 @@ void ReturnButton::UnmountArchive() {
 // --- SceneRoom ---
 
 void SceneRoom::Load(u16 style) {
-    mStyle = style;
-    Mount("CO0", 0);
-    MountAll("RM", 0);
+    mRoom.mId = style;
+    mRoom.Mount("CO0", 0);
+    mRoom.MountAll("RM", 0);
 }
 
 void SceneRoom::Init(int slot, int slot2, BOOL doorTurned) {
     mState = 0;
     mFrame = 0;
-    Room::Load(slot);
-    LoadParts(slot2);
-    mParts.SetState(0);
+    mRoom.Load(slot);
+    mRoom.LoadParts(slot2);
+    mRoom.SetState(0);
     if (doorTurned) {
-        mParts.mDoor.mRotY = 0x8000;
+        mRoom.mDoor.mModel.mRotY = 0x8000;
     }
 }
 
-void SceneRoom::Update() {
+void SceneRoom::Draw() {
     switch (mState) {
     case 0:
-        Room::Update();
+        mRoom.Update();
         if (++mFrame >= 2) {
             mState = 1;
         }
@@ -495,11 +495,11 @@ void SceneRoom::Update() {
     case 1:
         break;
     }
-    mParts.Draw();
+    mRoom.Draw();
 }
 
-void SceneRoom::Draw() {
-    ReleaseAll();
+void SceneRoom::Release() {
+    mRoom.ReleaseAll();
 }
 
 // Hides parts of the room: 0 those the style gives 0 or less, 1 those it gives 0 or more, 2 all; 3 sets the
@@ -507,30 +507,30 @@ void SceneRoom::Draw() {
 // The z of a piece of the style's furniture. The index is a u32: with an int, the compiler strength-reduces the
 // piece's address in ShowParts' loop, where the original computes it from the counter at each use.
 static inline s16 GetPieceZ(u16 style, u32 i) {
-    return gInteriorTable[style].mParts[i].mUnknown8;
+    return gInteriorTable[style].mPieces[i].mZ;
 }
 
 void SceneRoom::ShowParts(int mode) {
     for (int i = 0; i < 6; i++) {
-        if (mParts.mParts[i].mUnknown000 < 0) {
+        if (mRoom.mParts[i].mResourceId < 0) {
             continue;
         }
         switch (mode) {
         case 0:
-            if (GetPieceZ(mStyle, i) <= 0) {
-                mParts.mParts[i].mModel.mVisible = FALSE;
+            if (GetPieceZ(mRoom.mId, i) <= 0) {
+                mRoom.mParts[i].mModel.mVisible = FALSE;
             }
             break;
         case 1:
-            if (GetPieceZ(mStyle, i) >= 0) {
-                mParts.mParts[i].mModel.mVisible = FALSE;
+            if (GetPieceZ(mRoom.mId, i) >= 0) {
+                mRoom.mParts[i].mModel.mVisible = FALSE;
             }
             break;
         case 2:
-            mParts.mParts[i].mModel.mVisible = FALSE;
+            mRoom.mParts[i].mModel.mVisible = FALSE;
             break;
         case 3:
-            mParts.SetState(2);
+            mRoom.SetState(2);
             break;
         }
     }

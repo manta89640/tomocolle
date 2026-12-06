@@ -53,7 +53,7 @@ void TestNg149Scene::Init() {
     gScreenControl.Set(0x1103);
 
     GetReturnButton(mButtons)->Init(0x40, 0x1000, 10);
-    mMessageFiles[0].Open("TBM:tmd_minicontents_msg_JP.bmg");
+    mMessageFiles[0].Open("TBM:/tmd_minicontents_msg_JP.bmg");
     int message = 0x79C + MATH_Rand16(&gRandom, 50) * 2;
     PhotoCaptions *captions = reinterpret_cast<PhotoCaptions *>(gSceneScratch);
     MI_CpuClear16(captions->mFirst, sizeof(captions->mFirst));
