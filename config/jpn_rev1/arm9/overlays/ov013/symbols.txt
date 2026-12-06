@@ -1,32 +1,32 @@
-func_ov013_02149a40 kind:function(arm,size=0xf8) addr:0x02149a40
-func_ov013_02149b38 kind:function(arm,size=0x3e4) addr:0x02149b38
-func_ov013_02149f1c kind:function(arm,size=0x23c) addr:0x02149f1c
-func_ov013_0214a158 kind:function(arm,size=0x48) addr:0x0214a158
-func_ov013_0214a1a0 kind:function(arm,size=0x58) addr:0x0214a1a0
-func_ov013_0214a1f8 kind:function(arm,size=0xe4) addr:0x0214a1f8
-func_ov013_0214a2dc kind:function(arm,size=0xdc) addr:0x0214a2dc
-func_ov013_0214a3b8 kind:function(arm,size=0x54) addr:0x0214a3b8
-func_ov013_0214a40c kind:function(arm,size=0x5c) addr:0x0214a40c
-data_ov013_0214a468 kind:data(any) addr:0x0214a468
-data_ov013_0214a4c0 kind:data(any) addr:0x0214a4c0
+_ZN13TestNg48Scene12StartLoadingEv kind:function(arm,size=0xf8) addr:0x02149a40
+_ZN13TestNg48Scene4InitEv kind:function(arm,size=0x3e4) addr:0x02149b38
+_ZN13TestNg48Scene6UpdateEv kind:function(arm,size=0x23c) addr:0x02149f1c
+_ZN13TestNg48Scene4DrawEv kind:function(arm,size=0x48) addr:0x0214a158
+_ZN13TestNg48Scene4ExitEv kind:function(arm,size=0x58) addr:0x0214a1a0
+_ZN13TestNg48Scene20UpdateEffectPositionEv kind:function(arm,size=0xe4) addr:0x0214a1f8
+_ZN13TestNg48Scene5SpeakEimi kind:function(arm,size=0xdc) addr:0x0214a2dc
+_ZN13TestNg48SceneD1Ev kind:function(arm,size=0x54) addr:0x0214a3b8
+_ZN13TestNg48SceneD0Ev kind:function(arm,size=0x5c) addr:0x0214a40c
+sSceneSetup kind:data(any) addr:0x0214a468
+sNg48LightColors kind:data(any) addr:0x0214a4c0
 _ZTV13TestNg48Scene kind:data(any) addr:0x0214a4c4
-data_ov013_0214a4e8 kind:data(any) addr:0x0214a4e8
+gStr_Mdl_Ica_ica_mii_mini_contents_LZ_bin_ov013 kind:data(any) addr:0x0214a4e8
 data_ov013_0214a504 kind:data(any) addr:0x0214a504 ambiguous
 data_ov013_0214a508 kind:data(any) addr:0x0214a508 ambiguous
 gStr_M00_ov013 kind:data(any) addr:0x0214a510
 gStr_Scn_Scene_SceneTestNg48_LZ_bin kind:data(any) addr:0x0214a514
 gStr_TBM_ov013 kind:data(any) addr:0x0214a534
-data_ov013_0214a538 kind:data(any) addr:0x0214a538
+gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov013 kind:data(any) addr:0x0214a538
 data_ov013_0214a548 kind:data(any) addr:0x0214a548 ambiguous
 gStr_SFL_ov013 kind:data(any) addr:0x0214a558
-data_ov013_0214a55c kind:data(any) addr:0x0214a55c
+gStr_Scn_Scene_NgCaption_LZ_bin_ov013 kind:data(any) addr:0x0214a55c
 data_ov013_0214a568 kind:data(any) addr:0x0214a568 ambiguous
 gStr_M00_Obj_down_nsc_ov013 kind:data(any) addr:0x0214a578
 data_ov013_0214a588 kind:data(any) addr:0x0214a588 ambiguous
 gStr_M00_Obj_down_ncg_ov013 kind:data(any) addr:0x0214a58c
-data_ov013_0214a5a0 kind:data(any) addr:0x0214a5a0
+gStr_M00_Obj_down_ncl_ov013 kind:data(any) addr:0x0214a5a0
 data_ov013_0214a5a8 kind:data(any) addr:0x0214a5a8 ambiguous
-data_ov013_0214a5b4 kind:data(any) addr:0x0214a5b4
+gStr_TBM_tmd_minicontents_msg_JP_bmg_ov013 kind:data(any) addr:0x0214a5b4
 data_ov013_0214a5c8 kind:data(any) addr:0x0214a5c8 ambiguous
 data_ov013_0214a5d4 kind:data(any) addr:0x0214a5d4 ambiguous
 gStr_SFL_caption_ncg_ov013 kind:data(any) addr:0x0214a5d8
