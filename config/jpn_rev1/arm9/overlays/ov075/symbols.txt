@@ -535,7 +535,7 @@ sMeterGrades kind:data(any) addr:0x0217b8f4
 sMenuSounds kind:data(any) addr:0x0217b910
 sOptionOverviewPositions kind:data(any) addr:0x0217b92c
 sOptionOverviewMarkPositions kind:data(any) addr:0x0217b94c
-gText_Ki kind:data(any) addr:0x0217b96c
+sKeyboardEntryTitles kind:data(any) addr:0x0217b96c
 sOptionGoodsMessages kind:data(any) addr:0x0217b98c
 sOptionGoods kind:data(any) addr:0x0217b9ac
 sOptionDoneGoods kind:data(any) addr:0x0217b9cc
@@ -545,7 +545,7 @@ sHadItemMarkItems kind:data(any) addr:0x0217ba2c
 sTalkItems kind:data(any) addr:0x0217ba4c
 sGroupTitleMessages kind:data(any) addr:0x0217ba70
 sReturnScenesB kind:data(any) addr:0x0217ba94
-gStr_A_ov075_2 kind:data(any) addr:0x0217bab8
+sKeyboardEntryPositions kind:data(any) addr:0x0217bab8
 sClothesTabPositions kind:data(any) addr:0x0217bae0
 sRelationRankKeys kind:data(any) addr:0x0217bb08
 sOptionActivityPositions kind:data(any) addr:0x0217bb30

@@ -1225,7 +1225,7 @@ void InteractionPages::UpdateTouchPage() {
         mNextPage = PAGE_OPTIONS;
         break;
     case 12:
-        mPresentPage.mUnknown124 = TRUE;
+        mPresentPage.mAlwaysShowPrizeIcon = TRUE;
         mPresentPage.Start();
         mTouchPage.SetMenuDisabled(TRUE);
         mNextPage = PAGE_PRESENT;
@@ -2425,17 +2425,19 @@ void InteractionTouchPage::UpdateMenuChoice() {
         int interior = mCharacter->mInterior;
         mCharacter->mOwnedInteriors[interior >> 5] |= 1 << (interior & 31);
         MI_CpuFill8(&gSceneScratch, 0, 100);
-        gSceneScratch.mUnknown00 = 1;
+        InteractionScratch *scratch = &gSceneScratch;
+        scratch->mUnknown00 = 1;
         for (int i = 0; i < 5; i++) {
-            gSceneScratch.mMenuAvailable[i] = mContext->mMenuAvailable[i];
+            scratch->mMenuAvailable[i] = mContext->mMenuAvailable[i];
         }
         gSceneMemory.mCharacters[0] = mCharacter->mIndex;
         gSceneManager.RequestScene(0x38);
     } else if (mMenu->mPressedButton == 5) {
         gSceneMemory.mCharacters[0] = mCharacter->mIndex;
         MI_CpuFill8(&gSceneScratch, 0, 100);
-        gSceneScratch.mUnknown00 = 1;
-        gSceneScratch.mUnknown01 = mCharacter->mIndex;
+        u8 *scratch = reinterpret_cast<u8 *>(&gSceneScratch);
+        scratch[0] = 1;
+        scratch[1] = mCharacter->mIndex;
         gSceneManager.RequestScene(0x1A);
     } else if (mMenu->mPressedButton == 6) {
         if (mCharacter->IsLongActPaired() && mCharacter->mUnknown3094) {
@@ -4521,7 +4523,7 @@ void InteractionPresentPage::Init(InteractionContext *context, InteractionCharac
     mSprite.mVisible = FALSE;
     mSprite.mOverwritePalette = 1;
     mTouch = touch;
-    mUnknown124 = FALSE;
+    mAlwaysShowPrizeIcon = FALSE;
 }
 
 void InteractionPresentPage::Update() {
@@ -4555,7 +4557,7 @@ void InteractionPresentPage::Update() {
         UpdateWaitMessages();
         break;
     case STATE_DONE:
-        mUnknown124 = FALSE;
+        mAlwaysShowPrizeIcon = FALSE;
         break;
     }
 }
@@ -4706,29 +4708,28 @@ void InteractionPresentPage::UpdateOpen() {
     }
 }
 
-static inline void SetPresentMarkPosition(Sprite *sprite, ScreenPoint point, fx32 size) {
-    point.y -= ((size * 5) >> FX32_SHIFT) + 10;
-    sprite->SetPosition(FxVec2(point.x << FX32_SHIFT, point.y << FX32_SHIFT));
-}
-
-// NOT MATCHING: behavior is transcribed; register allocation and stack copies still differ from the original.
 void InteractionPresentPage::UpdateRise() {
     mFrames++;
     VecFx32 position;
-    for (int i = 0; i < 3; i++) {
+    int i;
+    fx32 nearDepth = 0x3000;
+    fx32 farDepth = 0x4000;
+    for (i = 0; i < 3; i++) {
         if (i == mChosenBox) {
             mItemPoints[i].y -= 2;
         } else {
             mItemPoints[i].y--;
         }
-        ProjectTouchBetween(&mItemPoints[i], &position, 0x3000, 0x4000);
+        ProjectTouchBetween(&mItemPoints[i], &position, nearDepth, farDepth);
         SetPresentPosition(mItemModels[i], position);
     }
     int chosen = mChosenBox;
     if (mContext->mInventory->mItems[mItems[chosen]].mOwned == FALSE) {
         fx32 size = (gGoodsTable[mItemModels[chosen]->mId].mScale << FX32_SHIFT) / 10;
+        ScreenPoint point = mItemPoints[chosen];
+        point.y -= ((size * 5) >> FX32_SHIFT) + 10;
         mSprite.mVisible = TRUE;
-        SetPresentMarkPosition(&mSprite, mItemPoints[chosen], size);
+        mSprite.SetPosition(FxVec2(point.x << FX32_SHIFT, point.y << FX32_SHIFT));
     }
     if (mFrames < 25) {
         return;

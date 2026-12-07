@@ -62,7 +62,7 @@ public:
     /* 0x070 */ Sprite mSprite;
     /* 0x11C */ InteractionCharacterTouch *mTouch;
     /* 0x120 */ InteractionContext *mContext;
-    /* 0x124 */ BOOL mUnknown124;
+    /* 0x124 */ BOOL mAlwaysShowPrizeIcon;
 }; // 0x128
 
 #endif // OV075_INTERACTIONPRESENTPAGE_H
