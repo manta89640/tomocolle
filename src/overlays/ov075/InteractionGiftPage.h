@@ -27,7 +27,7 @@ public:
         STATE_5 = 5,             // 0x021560AC
         STATE_6 = 6,             // 0x021565A0
         STATE_WAIT_TROUBLE_METER = 7,
-        STATE_8 = 8,             // 0x02156A50
+        STATE_RECEIVE_REWARD = 8,
         STATE_9 = 9,
         STATE_WAIT_MESSAGES = 10, // Holds the item while the message chain runs (chain 12)
         STATE_LEAVE_A = 11,       // Message chain 2, the character's state 0xD0, then scene 0x69
@@ -46,7 +46,7 @@ public:
     void Update5();
     void Update6();
     void UpdateAfterTroubleMeter();
-    void Update8();
+    void UpdateReceiveReward();
     void UpdateWaitMessages();
     void UpdateLeaveA();
     void UpdateHoldThenB();
@@ -76,7 +76,7 @@ public:
     /* 0x64 */ BOOL mGotTarget; // The gift was the very item the trouble was about (its target)
     /* 0x68 */ int mUnknown68;
     /* 0x6C */ int mUnknown6C;
-    /* 0x70 */ int mUnknown70;
+    /* 0x70 */ BOOL mResumeReactionAfterReward;
     /* 0x74 */ InteractionCharacterTouch *mTouch;
     /* 0x78 */ InteractionProfilePage *mProfilePage;
     /* 0x7C */ InteractionCounterDisplay *mCounter;

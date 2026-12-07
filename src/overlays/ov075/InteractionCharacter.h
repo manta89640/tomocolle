@@ -194,7 +194,7 @@ public:
 
     /* 0x2B18 */ InteractionMotion mMotion;
     /* 0x2B30 */ wchar_t mTaughtWord[17];
-    /* 0x2B52 */ wchar_t mTaughtText[65];
+    /* 0x2B52 */ wchar_t mTaughtPronunciation[65];
     /* 0x2BD4 */ InteractionItemModel *mHeldItem;  // The item it holds out or receives
     /* 0x2BD8 */ TtsPlayer *mTtsPlayer; // The scene's, for the lip movement
     /* 0x2BDC */ InteractionSpeechWindow *mSpeechWindow;

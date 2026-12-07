@@ -4142,7 +4142,7 @@ void InteractionGiftPage::Init(InteractionContext *context, InteractionCharacter
     mGotTarget = FALSE;
     mUnknown68 = -1;
     mUnknown6C = 0;
-    mUnknown70 = 0;
+    mResumeReactionAfterReward = 0;
     mItem = -1;
     mValue = 0;
     mActive = TRUE;
@@ -4179,8 +4179,8 @@ void InteractionGiftPage::Update() {
     case STATE_WAIT_TROUBLE_METER:
         UpdateAfterTroubleMeter();
         break;
-    case STATE_8:
-        Update8();
+    case STATE_RECEIVE_REWARD:
+        UpdateReceiveReward();
         break;
     case STATE_9:
         break;
@@ -4201,7 +4201,7 @@ void InteractionGiftPage::Update() {
         mLucky = FALSE;
         mGotTarget = FALSE;
         mUnknown68 = -1;
-        mUnknown70 = 0;
+        mResumeReactionAfterReward = 0;
         mItem = -1;
         break;
     }
@@ -4240,6 +4240,96 @@ void InteractionGiftPage::UpdateAfterTroubleMeter() {
         gSoundManager.LoadGroup(77);
         mCharacter->SetState(0);
         mNextState = STATE_RESET;
+        break;
+    }
+}
+
+void InteractionGiftPage::UpdateReceiveReward() {
+    mFrames++;
+    switch (mStep) {
+    case 0: {
+        if (mCharacter->mState != 0x8C) {
+            return;
+        }
+        wchar_t name[16];
+        wcscpy(name, mContext->mItemMessages->GetText(mCharacter->mGift.mItem.InventoryItem::mId));
+        mContext->mSpeechWindow->SetStringArg(name, 0);
+        mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+        mContext->mSpeechWindow->mText[0].mHAlign = 1;
+        if (gGoodsTable[mCharacter->mGift.mItem.InventoryItem::mId].mKind == 3) {
+            mContext->mSpeechWindow->Show(463, 2, 120);
+        } else {
+            mContext->mSpeechWindow->Show(456, 2, 120);
+        }
+        gSoundManager.StartSeqArc(1, 10, 7);
+        mStep++;
+        mFrames = 0;
+        return;
+    }
+    case 1:
+        if (!gTouchInput.mTouched) {
+            return;
+        }
+        gSoundManager.StartSeqArc(1, 26, 12);
+        mStep++;
+        mFrames = 0;
+        return;
+    case 2: {
+        mCharacter->mHeldItem->mVisible = FALSE;
+        if (mFrames < 31) {
+            return;
+        }
+        mContext->mInventory->mItems[mCharacter->mGift.mItem.InventoryItem::mId].Add(1);
+        InteractionCharacter *character = mCharacter;
+        character->mHeldItem->Hide();
+        character->mHeldItem = NULL;
+        mStep++;
+        mFrames = 0;
+        return;
+    }
+    case 3:
+        if (mFrames < 45) {
+            return;
+        }
+        mContext->mSpeechWindow->Hide();
+        if (gGoodsTable[mCharacter->mGift.mItem.InventoryItem::mId].mKind == 3) {
+            mCharacter->SetState(0);
+            if (GetGameFlags(0x200)) {
+                mNextState = STATE_RESET;
+                return;
+            }
+            SetGameFlags(0x200, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_RESET;
+            mNextState = STATE_WAIT_MESSAGES;
+            mContext->mMessageSequence->mEntry = 19;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+        } else if (GetGameFlags(0x400)) {
+            if (mResumeReactionAfterReward) {
+                mNextState = STATE_5;
+                mCharacter->SetState(0x85);
+            } else {
+                mCharacter->SetState(0);
+                mNextState = STATE_RESET;
+            }
+        } else {
+            if (!mResumeReactionAfterReward) {
+                mCharacter->SetState(0);
+            }
+            SetGameFlags(0x400, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_RECEIVE_REWARD;
+            mNextState = STATE_WAIT_MESSAGES;
+            mContext->mMessageSequence->mEntry = 20;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+            mStep++;
+        }
+        return;
+    case 4:
+        if (!mResumeReactionAfterReward) {
+            mNextState = STATE_RESET;
+            return;
+        }
+        mNextState = STATE_5;
+        mCharacter->SetState(0x85);
         break;
     }
 }
@@ -14632,8 +14722,8 @@ void InteractionCharacter::SetTaughtWord(const wchar_t *word) {
 }
 
 void InteractionCharacter::SetTaughtText(const wchar_t *text) {
-    MI_CpuClear16(mTaughtText, sizeof(mTaughtText));
-    wcsncpy(mTaughtText, text, 64);
+    MI_CpuClear16(mTaughtPronunciation, sizeof(mTaughtPronunciation));
+    wcsncpy(mTaughtPronunciation, text, 64);
 }
 
 // Outside the middle of the room (+-1 each way) it walks back to the middle, turned to the camera
@@ -14763,6 +14853,208 @@ u16 InteractionCharacter::GetHeadPitchTo(VecFx32 *target) {
     fx32 dx = target->x - mPos.x;
     fx32 eyes = matrix._31 + 0xCCC;
     return -FX_Atan2Idx(target->y - eyes, SqrtXZ(dx, dz));
+}
+
+enum ResidentSpeechFile {
+    SPEECH_TROUBLE,
+    SPEECH_TALK,
+    SPEECH_INTERACTION,
+};
+
+enum TroubleSpeechArgument {
+    TROUBLE_ARG_RESIDENT_NAME = 1,
+    TROUBLE_ARG_FIRST_RESIDENT_NAME,
+    TROUBLE_ARG_RESIDENT_PRONOUN,
+    TROUBLE_ARG_ITEM_NAME,
+    TROUBLE_ARG_CLOTHES_NAME,
+    TROUBLE_ARG_TAUGHT_WORD,
+    TROUBLE_ARG_TAUGHT_WORD_WITH_PRONUNCIATION,
+    TROUBLE_ARG_MOTTO,
+};
+
+enum TalkSpeechArgument {
+    TALK_ARG_ITEM_NAME = 13,
+    TALK_ARG_FIRST_RESIDENT_NAME,
+    TALK_ARG_RESIDENT_PRONOUN,
+};
+
+static const wchar_t sTroubleBoyPronoun[] = L"ぼく";
+static const wchar_t sTroubleBoyPronunciation[] = L"ボク";
+static const wchar_t sTroubleDefaultPronoun[] = L"わたし";
+static const wchar_t sTroubleDefaultPronunciation[] = L"ワタシ";
+static const wchar_t sSpeechNameSeparator[] = L" ";
+static const wchar_t sTalkBoyPronoun[] = L"ぼく";
+static const wchar_t sTalkBoyPronunciation[] = L"ボク";
+static const wchar_t sTalkDefaultPronoun[] = L"わたし";
+static const wchar_t sTalkDefaultPronunciation[] = L"ワタシ";
+
+void InteractionCharacter::Speak(int file, u32 message, int count, int *types, int *values, int mode) {
+    SavedCharacter character;
+    wchar_t speech[258];
+    wchar_t display[2][65];
+    wchar_t pronunciation[2][65];
+    MessageFile *messages;
+    switch (file) {
+    case SPEECH_TROUBLE:
+        messages = mContext->mTroubleMessages;
+        break;
+    case SPEECH_TALK:
+        messages = mContext->mTalkMessages;
+        break;
+    case SPEECH_INTERACTION:
+        messages = mContext->mMiiTouchMessages;
+        break;
+    }
+    mSpeechWindow->mMessageFile = messages;
+    mSpeechWindow->mText[0].mHAlign = 0;
+    mContext->mText->mMessageFile = messages;
+    mContext->mText->mMessage = message + 1;
+
+    switch (file) {
+    case SPEECH_TROUBLE:
+    case SPEECH_INTERACTION:
+        for (int i = 0; i < count; i++) {
+            int type = types[i];
+            if (type == TROUBLE_ARG_FIRST_RESIDENT_NAME && mIndex == 0) {
+                type = TROUBLE_ARG_RESIDENT_PRONOUN;
+            }
+            switch (type) {
+            case TROUBLE_ARG_RESIDENT_NAME:
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                MiiData_GetName(&character, display[i]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case TROUBLE_ARG_FIRST_RESIDENT_NAME:
+                GameData_ReadCharacter(&gGameData, 0, &character);
+                MiiData_GetName(&character, display[i]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case TROUBLE_ARG_RESIDENT_PRONOUN: {
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                int age = GetAge(&character, &mContext->mClock->mDate);
+                if (age >= 0 && age <= 12 && MiiData_GetSex(&character) == 0) {
+                    wcscpy(display[i], sTroubleBoyPronoun);
+                    wcscpy(pronunciation[i], sTroubleBoyPronunciation);
+                } else {
+                    wcscpy(display[i], sTroubleDefaultPronoun);
+                    wcscpy(pronunciation[i], sTroubleDefaultPronunciation);
+                }
+                break;
+            }
+            case TROUBLE_ARG_ITEM_NAME:
+                wcscpy(display[i], mContext->mItemMessages->GetText(values[i]));
+                wcscpy(pronunciation[i], mContext->mItemMessages->GetText(values[i] + 255));
+                break;
+            case TROUBLE_ARG_CLOTHES_NAME:
+                wcscpy(display[i], mContext->mCostumeMessages->GetText(values[i]));
+                wcscpy(pronunciation[i], mContext->mCostumeMessages->GetText(values[i] + 300));
+                break;
+            case TROUBLE_ARG_TAUGHT_WORD:
+                wcscpy(display[i], mTaughtWord);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case TROUBLE_ARG_TAUGHT_WORD_WITH_PRONUNCIATION:
+                wcscpy(display[i], mTaughtWord);
+                wcscpy(pronunciation[i], mTaughtPronunciation);
+                break;
+            case TROUBLE_ARG_MOTTO:
+                wcscpy(display[i], mMotto);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 9:
+                wcscpy(display[i], mMottos[0]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 10:
+                wcscpy(display[i], mMottos[1]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 11:
+                wcscpy(display[i], mMottos[2]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 12:
+                wcscpy(display[i], mMottos[3]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            }
+            mSpeechWindow->SetStringArg(display[i], i);
+            mContext->mText->SetStringArg(pronunciation[i], i);
+        }
+        break;
+    case SPEECH_TALK:
+        for (int i = 0; i < count; i++) {
+            int type = types[i];
+            if (type == TALK_ARG_FIRST_RESIDENT_NAME && mIndex == 0) {
+                type = TALK_ARG_RESIDENT_PRONOUN;
+            }
+            switch (type) {
+            case 1:
+            case 2:
+            case 3:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                MiiData_GetName(&character, display[i]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 4:
+            case 5:
+            case 6:
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                wcscpy(display[i], character.mFamilyName);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 7:
+            case 8:
+            case 9:
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                wcscpy(display[i], character.mName);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case 10:
+            case 11:
+            case 12:
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                wcscpy(display[i], character.mFamilyName);
+                wcscat(display[i], sSpeechNameSeparator);
+                wcscat(display[i], character.mName);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case TALK_ARG_ITEM_NAME:
+                wcscpy(display[i], mContext->mItemMessages->GetText(values[i]));
+                wcscpy(pronunciation[i], mContext->mItemMessages->GetText(values[i] + 255));
+                break;
+            case TALK_ARG_FIRST_RESIDENT_NAME:
+                GameData_ReadCharacter(&gGameData, 0, &character);
+                MiiData_GetName(&character, display[i]);
+                MakeSpeechText(pronunciation[i], display[i], sizeof(display[i]));
+                break;
+            case TALK_ARG_RESIDENT_PRONOUN: {
+                GameData_ReadCharacter(&gGameData, values[i], &character);
+                int age = GetAge(&character, &mContext->mClock->mDate);
+                if (age >= 0 && age <= 12 && MiiData_GetSex(&character) == 0) {
+                    wcscpy(display[i], sTalkBoyPronoun);
+                    wcscpy(pronunciation[i], sTalkBoyPronunciation);
+                } else {
+                    wcscpy(display[i], sTalkDefaultPronoun);
+                    wcscpy(pronunciation[i], sTalkDefaultPronunciation);
+                }
+                break;
+            }
+            }
+            mSpeechWindow->SetStringArg(display[i], i);
+            mContext->mText->SetStringArg(pronunciation[i], i);
+        }
+        break;
+    }
+    mSpeechWindow->Show(message, mode, 120);
+    mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+    mContext->mText->ExpandMessage();
+    wcscpy(speech, mContext->mText->mText);
+    mTtsPlayer->Speak(reinterpret_cast<const u16 *>(speech), 0);
 }
 
 void InteractionCharacter::Speak(int file, u32 message, int type, int value, int mode) {
