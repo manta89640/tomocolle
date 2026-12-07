@@ -1,23 +1,23 @@
-_ZN7Scene8C12StartLoadingEv kind:function(arm,size=0xdc) addr:0x02149a40
-_ZN7Scene8C4InitEv kind:function(arm,size=0x35c) addr:0x02149b1c
-_ZN7Scene8C6UpdateEv kind:function(arm,size=0x5c) addr:0x02149e78
-_ZN7Scene8C4DrawEv kind:function(arm,size=0x3c) addr:0x02149ed4
-_ZN7Scene8C4ExitEv kind:function(arm,size=0x54) addr:0x02149f10
-_ZN7Scene8C7SetStepEi kind:function(arm,size=0x14) addr:0x02149f64
-_ZN7Scene8CD1Ev kind:function(arm,size=0xb8) addr:0x02149f78
-_ZN7Scene8CD0Ev kind:function(arm,size=0xc0) addr:0x0214a030
+_ZN14QuietRoomScene12StartLoadingEv kind:function(arm,size=0xdc) addr:0x02149a40
+_ZN14QuietRoomScene4InitEv kind:function(arm,size=0x35c) addr:0x02149b1c
+_ZN14QuietRoomScene6UpdateEv kind:function(arm,size=0x5c) addr:0x02149e78
+_ZN14QuietRoomScene4DrawEv kind:function(arm,size=0x3c) addr:0x02149ed4
+_ZN14QuietRoomScene4ExitEv kind:function(arm,size=0x54) addr:0x02149f10
+_ZN14QuietRoomScene7SetStepEi kind:function(arm,size=0x14) addr:0x02149f64
+_ZN14QuietRoomSceneD1Ev kind:function(arm,size=0xb8) addr:0x02149f78
+_ZN14QuietRoomSceneD0Ev kind:function(arm,size=0xc0) addr:0x0214a030
 sActorAngle kind:data(any) addr:0x0214a0f0 local
 sActorPosition kind:data(any) addr:0x0214a0f4 local
 sCameraTarget kind:data(any) addr:0x0214a0fc local
 sCameraPosition kind:data(any) addr:0x0214a108 local
-_ZTV7Scene8C kind:data(any) addr:0x0214a120
-@14364 kind:data(any) addr:0x0214a144 local
-@14365 kind:data(any) addr:0x0214a16c local
-@14366 kind:data(any) addr:0x0214a170 local
-@14367 kind:data(any) addr:0x0214a190 local
-@14368 kind:data(any) addr:0x0214a194 local
-@14377 kind:data(any) addr:0x0214a1b0 local
-@14378 kind:data(any) addr:0x0214a1d4 local
-@14379 kind:data(any) addr:0x0214a1e8 local
-@14393 kind:data(any) addr:0x0214a1fc local
-@14394 kind:data(any) addr:0x0214a200 local
+_ZTV14QuietRoomScene kind:data(any) addr:0x0214a120
+@14366 kind:data(any) addr:0x0214a144 local
+@14367 kind:data(any) addr:0x0214a16c local
+@14368 kind:data(any) addr:0x0214a170 local
+@14369 kind:data(any) addr:0x0214a190 local
+@14370 kind:data(any) addr:0x0214a194 local
+@14379 kind:data(any) addr:0x0214a1b0 local
+@14380 kind:data(any) addr:0x0214a1d4 local
+@14381 kind:data(any) addr:0x0214a1e8 local
+@14395 kind:data(any) addr:0x0214a1fc local
+@14396 kind:data(any) addr:0x0214a200 local

@@ -1,4 +1,4 @@
-#include "Scene4C.h"
+#include "AwkwardConversationScene.h"
 
 #include "GameData.h"
 #include "SceneManager.h"
@@ -27,7 +27,7 @@ static inline ReturnButton *GetReturnButton(SpriteButton *button) {
     return reinterpret_cast<ReturnButton *>(button);
 }
 
-void Scene4C::StartLoading() {
+void AwkwardConversationScene::StartLoading() {
     if (!mCast.Choose(sActorCount[0])) {
         return;
     }
@@ -50,7 +50,7 @@ static inline void SetupRoomKeyLight(SceneRoom *room, SceneCast *cast) {
     Light_SetRotatedDirection(firstLight, camera->mAngleX, camera->mAngleY, camera->mAngleZ, 0x640, -0x258, -0xFA0);
 }
 
-void Scene4C::Init() {
+void AwkwardConversationScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -107,7 +107,7 @@ void Scene4C::Init() {
     mRound = 0;
 }
 
-void Scene4C::Update() {
+void AwkwardConversationScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     mSpeechWindow.Update();
@@ -158,7 +158,7 @@ void Scene4C::Update() {
     UpdatePromptPosition();
 }
 
-void Scene4C::Draw() {
+void AwkwardConversationScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mSpeechWindow.Draw();
     mCast.DrawCharacters();
@@ -166,7 +166,7 @@ void Scene4C::Draw() {
     mRoom.Draw();
 }
 
-void Scene4C::Exit() {
+void AwkwardConversationScene::Exit() {
     GetReturnButton(mButtons)->UnmountArchive();
     ArchiveManager_Unmount(&gArchiveManager, "SFL");
     ArchiveManager_Unmount(&gArchiveManager, "TBM");
@@ -175,7 +175,7 @@ void Scene4C::Exit() {
     mRoom.Release();
 }
 
-void Scene4C::SetStep(int step) {
+void AwkwardConversationScene::SetStep(int step) {
     switch (step) {
     case 0:
     case 5:
@@ -235,7 +235,7 @@ void Scene4C::SetStep(int step) {
     mStep = step;
 }
 
-void Scene4C::UpdatePromptPosition() {
+void AwkwardConversationScene::UpdatePromptPosition() {
     MtxFx43 matrix;
     MtxFx33 rotation;
     mCast.mCharacters[0]->GetJointMatrices(CharacterModel::JOINT_NECK, &matrix, &rotation);
@@ -246,7 +246,7 @@ void Scene4C::UpdatePromptPosition() {
     mPrompt.SetPositionFromVec(x << FX32_SHIFT, y << FX32_SHIFT);
 }
 
-void Scene4C::Speak(int speaker, u32 message, int mode) {
+void AwkwardConversationScene::Speak(int speaker, u32 message, int mode) {
     mSpeechWindow.Show(message, mode, 120);
     mCast.mSpeaker = speaker;
     mCast.mSpeakerFace = 1;

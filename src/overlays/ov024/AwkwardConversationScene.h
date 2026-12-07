@@ -1,5 +1,5 @@
-#ifndef OV024_SCENE4C_H
-#define OV024_SCENE4C_H
+#ifndef OV024_AWKWARDCONVERSATIONSCENE_H
+#define OV024_AWKWARDCONVERSATIONSCENE_H
 
 #include <nitro.h>
 
@@ -14,9 +14,9 @@
 #include "../../scene/SceneCast.h"
 #include "../../scene/SceneRoom.h"
 
-class Scene4C : public Scene {
+class AwkwardConversationScene : public Scene {
 public:
-    Scene4C(int sceneId);
+    AwkwardConversationScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -47,4 +47,4 @@ public:
     /* 0x1CA1C */ SceneRoom mRoom;
 }; // 0x1D32C
 
-#endif // OV024_SCENE4C_H
+#endif // OV024_AWKWARDCONVERSATIONSCENE_H

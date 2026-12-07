@@ -1,12 +1,12 @@
-_ZN7Scene5112StartLoadingEv kind:function(arm,size=0x158) addr:0x02149a40
-_ZN7Scene514InitEv kind:function(arm,size=0x4b8) addr:0x02149b98
-_ZN7Scene516UpdateEv kind:function(arm,size=0x150) addr:0x0214a050
-_ZN7Scene514DrawEv kind:function(arm,size=0x44) addr:0x0214a1a0
-_ZN7Scene514ExitEv kind:function(arm,size=0x7c) addr:0x0214a1e4
-_ZN7Scene517SetStepEi kind:function(arm,size=0x1d4) addr:0x0214a260
-_ZN7Scene515SpeakEimi kind:function(arm,size=0x114) addr:0x0214a434
-_ZN7Scene51D1Ev kind:function(arm,size=0x90) addr:0x0214a548
-_ZN7Scene51D0Ev kind:function(arm,size=0x98) addr:0x0214a5d8
+_ZN15BeachChaseScene12StartLoadingEv kind:function(arm,size=0x158) addr:0x02149a40
+_ZN15BeachChaseScene4InitEv kind:function(arm,size=0x4b8) addr:0x02149b98
+_ZN15BeachChaseScene6UpdateEv kind:function(arm,size=0x150) addr:0x0214a050
+_ZN15BeachChaseScene4DrawEv kind:function(arm,size=0x44) addr:0x0214a1a0
+_ZN15BeachChaseScene4ExitEv kind:function(arm,size=0x7c) addr:0x0214a1e4
+_ZN15BeachChaseScene7SetStepEi kind:function(arm,size=0x1d4) addr:0x0214a260
+_ZN15BeachChaseScene5SpeakEimi kind:function(arm,size=0x114) addr:0x0214a434
+_ZN15BeachChaseSceneD1Ev kind:function(arm,size=0x90) addr:0x0214a548
+_ZN15BeachChaseSceneD0Ev kind:function(arm,size=0x98) addr:0x0214a5d8
 sActorAngles kind:data(any) addr:0x0214a670 local
 sSecondLightDirection kind:data(any) addr:0x0214a674 local
 sCameraPosition kind:data(any) addr:0x0214a680 local
@@ -15,7 +15,7 @@ sCameraTarget kind:data(any) addr:0x0214a698 local
 sActorPositions kind:data(any) addr:0x0214a6a4 local
 sReturnSounds kind:data(any) addr:0x0214a6b4 local
 sBeachLightColors kind:data(any) addr:0x0214a6e0 local
-_ZTV7Scene51 kind:data(any) addr:0x0214a6e4
+_ZTV15BeachChaseScene kind:data(any) addr:0x0214a6e4
 @14482 kind:data(any) addr:0x0214a708 local
 @14483 kind:data(any) addr:0x0214a730 local
 @14484 kind:data(any) addr:0x0214a734 local

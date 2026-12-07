@@ -1,4 +1,4 @@
-#include "TestNg50Scene.h"
+#include "FaceMusicScene.h"
 
 #include "SceneManager.h"
 #include "sound/SoundManager.h"
@@ -26,7 +26,7 @@ static inline ReturnButton *GetReturnButton(SpriteButton *button) {
     return reinterpret_cast<ReturnButton *>(button);
 }
 
-void TestNg50Scene::StartLoading() {
+void FaceMusicScene::StartLoading() {
     mCast.StartLoading();
     mCast.Init(11);
     mCast.mCount = 3;
@@ -42,7 +42,7 @@ void TestNg50Scene::StartLoading() {
     gSoundManager.StartSeqIfNotPlaying(0, 0x22);
 }
 
-void TestNg50Scene::Init() {
+void FaceMusicScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown48 = 1;
     gScreenControl.mUnknown48Changed = TRUE;
@@ -83,7 +83,7 @@ static inline ScreenCircle PlaceCircle(ScreenCircle circle, const ScreenPoint &p
     return circle;
 }
 
-void TestNg50Scene::Update() {
+void FaceMusicScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     if (!GetReturnButton(mButtons)->mHeld && gTouchInput.mTp.touch) {
@@ -114,13 +114,13 @@ void TestNg50Scene::Update() {
     mCast.UpdateFaces(TRUE);
 }
 
-void TestNg50Scene::Draw() {
+void FaceMusicScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mCast.DrawFaces();
     mMarker.Draw();
 }
 
-void TestNg50Scene::Exit() {
+void FaceMusicScene::Exit() {
     mCast.ResetCamera();
     ArchiveManager_Unmount(&gArchiveManager, "M00");
     GetReturnButton(mButtons)->UnmountArchive();

@@ -74,12 +74,12 @@ struct PaletteLoader {
 #include "../overlays/ov082/Scene33.h"
 #include "../overlays/ov012/Scene34.h"
 #include "../overlays/ov084/Scene35.h"
-#include "../overlays/ov013/TestNg48Scene.h"
-#include "../overlays/ov014/TestNg50Scene.h"
+#include "../overlays/ov013/DragSpinScene.h"
+#include "../overlays/ov014/FaceMusicScene.h"
 #include "../overlays/ov086/ChangeRoomScene.h"
 #include "../overlays/ov106/PreStartScene.h"
 #include "../overlays/ov015/TestNg55Scene.h"
-#include "../overlays/ov016/Scene3B.h"
+#include "../overlays/ov016/StomachViewScene.h"
 #include "../overlays/ov017/Scene3C.h"
 #include "../overlays/ov018/TestNg62Scene.h"
 #include "../overlays/ov019/TestNg63Scene.h"
@@ -87,15 +87,15 @@ struct PaletteLoader {
 #include "../overlays/ov075/Scene40.h"
 #include "../overlays/ov021/TestNg69Scene.h"
 #include "../overlays/ov076/MiiEditScene.h"
-#include "../overlays/ov022/Scene45.h"
+#include "../overlays/ov022/NameCorrectionScene.h"
 #include "../overlays/ov087/MiiNewsScene.h"
 #include "../overlays/ov023/Scene4B.h"
-#include "../overlays/ov024/Scene4C.h"
+#include "../overlays/ov024/AwkwardConversationScene.h"
 #include "../overlays/ov025/Scene4D.h"
 #include "../overlays/ov026/TestNg87Scene.h"
 #include "../overlays/ov027/Scene4F.h"
 #include "../overlays/ov028/Scene50.h"
-#include "../overlays/ov029/Scene51.h"
+#include "../overlays/ov029/BeachChaseScene.h"
 #include "../overlays/ov030/TestNg94Scene.h"
 #include "../overlays/ov031/TestNg95Scene.h"
 #include "../overlays/ov032/Scene54.h"
@@ -127,8 +127,8 @@ struct PaletteLoader {
 #include "../overlays/ov045/Scene88.h"
 #include "../overlays/ov046/Scene89.h"
 #include "../overlays/ov047/TestNg125Scene.h"
-#include "../overlays/ov048/Scene8B.h"
-#include "../overlays/ov049/Scene8C.h"
+#include "../overlays/ov048/FutonSleepScene.h"
+#include "../overlays/ov049/QuietRoomScene.h"
 #include "../overlays/ov050/Scene8D.h"
 #include "../overlays/ov051/TestNg129Scene.h"
 #include "../overlays/ov052/Scene8F.h"
@@ -148,11 +148,11 @@ struct PaletteLoader {
 #include "../overlays/ov103/DivorceScene.h"
 #include "../overlays/ov100/AlbumScene.h"
 #include "../overlays/ov104/ReconcileScene.h"
-#include "../overlays/ov060/SceneB7.h"
-#include "../overlays/ov061/TestNg143Scene.h"
-#include "../overlays/ov062/SceneB9.h"
+#include "../overlays/ov060/StareReactionScene.h"
+#include "../overlays/ov061/PrankReactionScene.h"
+#include "../overlays/ov062/WinkPracticeScene.h"
 #include "../overlays/ov063/SceneBA.h"
-#include "../overlays/ov064/TestNg149Scene.h"
+#include "../overlays/ov064/PhotoCaptionScene.h"
 #include "../overlays/ov097/Marriage2Scene.h"
 #include "../overlays/ov107/SaveErrorScene.h"
 // End of gap38-b's scene classes
@@ -470,11 +470,11 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x36:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(13));
-        return new TestNg48Scene(sceneId);
+        return new DragSpinScene(sceneId);
     case 0x37:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(14));
-        return new TestNg50Scene(sceneId);
+        return new FaceMusicScene(sceneId);
     case 0x38:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(86));
@@ -490,7 +490,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x3B:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(16));
-        return new Scene3B(sceneId);
+        return new StomachViewScene(sceneId);
     case 0x3C:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(17));
@@ -526,7 +526,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x45:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(22));
-        return new Scene45(sceneId);
+        return new NameCorrectionScene(sceneId);
     case 0x46:
     case 0x47:
     case 0x48:
@@ -542,7 +542,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x4C:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(24));
-        return new Scene4C(sceneId);
+        return new AwkwardConversationScene(sceneId);
     case 0x4D:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(25));
@@ -561,7 +561,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
         return new Scene50(sceneId);
     case 0x51:
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(29));
-        return new Scene51(sceneId);
+        return new BeachChaseScene(sceneId);
     case 0x52:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(30));
@@ -709,10 +709,10 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x8B:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(48));
-        return new Scene8B(sceneId);
+        return new FutonSleepScene(sceneId);
     case 0x8C:
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(49));
-        return new Scene8C(sceneId);
+        return new QuietRoomScene(sceneId);
     case 0x8D:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(50));
@@ -817,15 +817,15 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0xB7:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(60));
-        return new SceneB7(sceneId);
+        return new StareReactionScene(sceneId);
     case 0xB8:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(61));
-        return new TestNg143Scene(sceneId);
+        return new PrankReactionScene(sceneId);
     case 0xB9:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(62));
-        return new SceneB9(sceneId);
+        return new WinkPracticeScene(sceneId);
     case 0xBA:
     case 0xBB:
     case 0xBC:
@@ -837,7 +837,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0xBF:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(64));
-        return new TestNg149Scene(sceneId);
+        return new PhotoCaptionScene(sceneId);
     case 0xC0:
     case 0xC1:
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(97));
@@ -994,10 +994,10 @@ Scene34::Scene34(int sceneId) : Scene(sceneId) {}
 Scene35::Scene35(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x36, overlay 13
-TestNg48Scene::TestNg48Scene(int sceneId) : Scene(sceneId) {}
+DragSpinScene::DragSpinScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x37, overlay 14
-TestNg50Scene::TestNg50Scene(int sceneId) : Scene(sceneId) {}
+FaceMusicScene::FaceMusicScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x38, overlay 86
 ChangeRoomScene::ChangeRoomScene(int sceneId) : Scene(sceneId) {}
@@ -1011,7 +1011,7 @@ PreStartScene::PreStartScene(int sceneId) : Scene(sceneId) {
 TestNg55Scene::TestNg55Scene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x3B, overlay 16
-Scene3B::Scene3B(int sceneId) : Scene(sceneId) {}
+StomachViewScene::StomachViewScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x3C, overlay 17
 Scene3C::Scene3C(int sceneId) : Scene(sceneId) {}
@@ -1035,7 +1035,7 @@ TestNg69Scene::TestNg69Scene(int sceneId) : Scene(sceneId) {}
 MiiEditScene::MiiEditScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x45, overlay 22
-Scene45::Scene45(int sceneId) : Scene(sceneId) {}
+NameCorrectionScene::NameCorrectionScene(int sceneId) : Scene(sceneId) {}
 
 // Scenes 0x46, 0x47, 0x48, 0x49 and 0x4A, overlay 87
 MiiNewsScene::MiiNewsScene(int sceneId) : Scene(sceneId) {}
@@ -1044,7 +1044,7 @@ MiiNewsScene::MiiNewsScene(int sceneId) : Scene(sceneId) {}
 Scene4B::Scene4B(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x4C, overlay 24
-Scene4C::Scene4C(int sceneId) : Scene(sceneId) {}
+AwkwardConversationScene::AwkwardConversationScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x4D, overlay 25
 Scene4D::Scene4D(int sceneId) : Scene(sceneId) {}
@@ -1059,7 +1059,7 @@ Scene4F::Scene4F(int sceneId) : Scene(sceneId) {}
 Scene50::Scene50(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x51, overlay 29
-Scene51::Scene51(int sceneId) : Scene(sceneId) {}
+BeachChaseScene::BeachChaseScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x52, overlay 30
 TestNg94Scene::TestNg94Scene(int sceneId) : Scene(sceneId) {}
@@ -1159,10 +1159,10 @@ Scene89::Scene89(int sceneId) : Scene(sceneId) {}
 TestNg125Scene::TestNg125Scene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x8B, overlay 48
-Scene8B::Scene8B(int sceneId) : Scene(sceneId) {}
+FutonSleepScene::FutonSleepScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x8C, overlay 49
-Scene8C::Scene8C(int sceneId) : Scene(sceneId) {}
+QuietRoomScene::QuietRoomScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x8D, overlay 50
 Scene8D::Scene8D(int sceneId) : Scene(sceneId) {}
@@ -1224,19 +1224,19 @@ AlbumScene::AlbumScene(int sceneId) : Scene(sceneId) {}
 ReconcileScene::ReconcileScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0xB7, overlay 60
-SceneB7::SceneB7(int sceneId) : Scene(sceneId) {}
+StareReactionScene::StareReactionScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0xB8, overlay 61
-TestNg143Scene::TestNg143Scene(int sceneId) : Scene(sceneId) {}
+PrankReactionScene::PrankReactionScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0xB9, overlay 62
-SceneB9::SceneB9(int sceneId) : Scene(sceneId) {}
+WinkPracticeScene::WinkPracticeScene(int sceneId) : Scene(sceneId) {}
 
 // Scenes 0xBA, 0xBB, 0xBC, 0xBD and 0xBE, overlay 63
 SceneBA::SceneBA(int sceneId) : Scene(sceneId) {}
 
 // Scene 0xBF, overlay 64
-TestNg149Scene::TestNg149Scene(int sceneId) : Scene(sceneId) {}
+PhotoCaptionScene::PhotoCaptionScene(int sceneId) : Scene(sceneId) {}
 
 // Scenes 0xC0 and 0xC1, overlay 97
 Marriage2Scene::Marriage2Scene(int sceneId) : Scene(sceneId) {}

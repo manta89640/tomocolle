@@ -1,5 +1,5 @@
-#ifndef OV064_TESTNG149SCENE_H
-#define OV064_TESTNG149SCENE_H
+#ifndef OV064_PHOTOCAPTIONSCENE_H
+#define OV064_PHOTOCAPTIONSCENE_H
 
 #include <nitro.h>
 
@@ -7,9 +7,9 @@
 #include "SpriteButton.h"
 #include "text/MessageFile.h"
 
-class TestNg149Scene : public Scene {
+class PhotoCaptionScene : public Scene {
 public:
-    TestNg149Scene(int sceneId);
+    PhotoCaptionScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -22,4 +22,4 @@ public:
     /* 0x00110 */ MessageFile mMessageFiles[1];
 }; // 0x128
 
-#endif // OV064_TESTNG149SCENE_H
+#endif // OV064_PHOTOCAPTIONSCENE_H

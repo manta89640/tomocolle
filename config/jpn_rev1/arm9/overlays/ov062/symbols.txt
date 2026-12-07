@@ -1,30 +1,30 @@
-_ZN7SceneB912StartLoadingEv kind:function(arm,size=0xdc) addr:0x02149a40
-_ZN7SceneB94InitEv kind:function(arm,size=0x404) addr:0x02149b1c
-_ZN7SceneB96UpdateEv kind:function(arm,size=0x154) addr:0x02149f20
-_ZN7SceneB94DrawEv kind:function(arm,size=0x3c) addr:0x0214a074
-_ZN7SceneB94ExitEv kind:function(arm,size=0x64) addr:0x0214a0b0
-_ZN7SceneB97SetStepEi kind:function(arm,size=0xa4) addr:0x0214a114
-_ZN7SceneB95SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a1b8
-_ZN7SceneB9D1Ev kind:function(arm,size=0xb8) addr:0x0214a290
-_ZN7SceneB9D0Ev kind:function(arm,size=0xc0) addr:0x0214a348
+_ZN17WinkPracticeScene12StartLoadingEv kind:function(arm,size=0xdc) addr:0x02149a40
+_ZN17WinkPracticeScene4InitEv kind:function(arm,size=0x404) addr:0x02149b1c
+_ZN17WinkPracticeScene6UpdateEv kind:function(arm,size=0x154) addr:0x02149f20
+_ZN17WinkPracticeScene4DrawEv kind:function(arm,size=0x3c) addr:0x0214a074
+_ZN17WinkPracticeScene4ExitEv kind:function(arm,size=0x64) addr:0x0214a0b0
+_ZN17WinkPracticeScene7SetStepEi kind:function(arm,size=0xa4) addr:0x0214a114
+_ZN17WinkPracticeScene5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a1b8
+_ZN17WinkPracticeSceneD1Ev kind:function(arm,size=0xb8) addr:0x0214a290
+_ZN17WinkPracticeSceneD0Ev kind:function(arm,size=0xc0) addr:0x0214a348
 sActorAngle kind:data(any) addr:0x0214a408 local
 sActorPosition kind:data(any) addr:0x0214a40c local
 sCameraTarget kind:data(any) addr:0x0214a414 local
 sCameraPosition kind:data(any) addr:0x0214a420 local
-_ZTV7SceneB9 kind:data(any) addr:0x0214a440
-@14317 kind:data(any) addr:0x0214a464 local
-@14318 kind:data(any) addr:0x0214a48c local
-@14319 kind:data(any) addr:0x0214a490 local
-@14320 kind:data(any) addr:0x0214a4b0 local
-@14321 kind:data(any) addr:0x0214a4b4 local
-@14322 kind:data(any) addr:0x0214a4d0 local
-@14323 kind:data(any) addr:0x0214a4d4 local
-@14332 kind:data(any) addr:0x0214a4f0 local
-@14333 kind:data(any) addr:0x0214a514 local
-@14334 kind:data(any) addr:0x0214a528 local
-@14335 kind:data(any) addr:0x0214a53c local
-@14336 kind:data(any) addr:0x0214a54c local
-@14337 kind:data(any) addr:0x0214a55c local
-@14368 kind:data(any) addr:0x0214a56c local
-@14369 kind:data(any) addr:0x0214a570 local
-@14370 kind:data(any) addr:0x0214a574 local
+_ZTV17WinkPracticeScene kind:data(any) addr:0x0214a440
+@14319 kind:data(any) addr:0x0214a464 local
+@14320 kind:data(any) addr:0x0214a48c local
+@14321 kind:data(any) addr:0x0214a490 local
+@14322 kind:data(any) addr:0x0214a4b0 local
+@14323 kind:data(any) addr:0x0214a4b4 local
+@14324 kind:data(any) addr:0x0214a4d0 local
+@14325 kind:data(any) addr:0x0214a4d4 local
+@14334 kind:data(any) addr:0x0214a4f0 local
+@14335 kind:data(any) addr:0x0214a514 local
+@14336 kind:data(any) addr:0x0214a528 local
+@14337 kind:data(any) addr:0x0214a53c local
+@14338 kind:data(any) addr:0x0214a54c local
+@14339 kind:data(any) addr:0x0214a55c local
+@14370 kind:data(any) addr:0x0214a56c local
+@14371 kind:data(any) addr:0x0214a570 local
+@14372 kind:data(any) addr:0x0214a574 local

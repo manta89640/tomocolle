@@ -1,15 +1,15 @@
-_ZN13TestNg48Scene12StartLoadingEv kind:function(arm,size=0xf8) addr:0x02149a40
-_ZN13TestNg48Scene4InitEv kind:function(arm,size=0x3e4) addr:0x02149b38
-_ZN13TestNg48Scene6UpdateEv kind:function(arm,size=0x23c) addr:0x02149f1c
-_ZN13TestNg48Scene4DrawEv kind:function(arm,size=0x48) addr:0x0214a158
-_ZN13TestNg48Scene4ExitEv kind:function(arm,size=0x58) addr:0x0214a1a0
-_ZN13TestNg48Scene20UpdateEffectPositionEv kind:function(arm,size=0xe4) addr:0x0214a1f8
-_ZN13TestNg48Scene5SpeakEimi kind:function(arm,size=0xdc) addr:0x0214a2dc
-_ZN13TestNg48SceneD1Ev kind:function(arm,size=0x54) addr:0x0214a3b8
-_ZN13TestNg48SceneD0Ev kind:function(arm,size=0x5c) addr:0x0214a40c
+_ZN13DragSpinScene12StartLoadingEv kind:function(arm,size=0xf8) addr:0x02149a40
+_ZN13DragSpinScene4InitEv kind:function(arm,size=0x3e4) addr:0x02149b38
+_ZN13DragSpinScene6UpdateEv kind:function(arm,size=0x23c) addr:0x02149f1c
+_ZN13DragSpinScene4DrawEv kind:function(arm,size=0x48) addr:0x0214a158
+_ZN13DragSpinScene4ExitEv kind:function(arm,size=0x58) addr:0x0214a1a0
+_ZN13DragSpinScene20UpdateEffectPositionEv kind:function(arm,size=0xe4) addr:0x0214a1f8
+_ZN13DragSpinScene5SpeakEimi kind:function(arm,size=0xdc) addr:0x0214a2dc
+_ZN13DragSpinSceneD1Ev kind:function(arm,size=0x54) addr:0x0214a3b8
+_ZN13DragSpinSceneD0Ev kind:function(arm,size=0x5c) addr:0x0214a40c
 sSceneSetup kind:data(any) addr:0x0214a468
 sNg48LightColors kind:data(any) addr:0x0214a4c0
-_ZTV13TestNg48Scene kind:data(any) addr:0x0214a4c4
+_ZTV13DragSpinScene kind:data(any) addr:0x0214a4c4
 gStr_Mdl_Ica_ica_mii_mini_contents_LZ_bin_ov013 kind:data(any) addr:0x0214a4e8
 data_ov013_0214a504 kind:data(any) addr:0x0214a504 ambiguous
 data_ov013_0214a508 kind:data(any) addr:0x0214a508 ambiguous

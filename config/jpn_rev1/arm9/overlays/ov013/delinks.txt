@@ -4,7 +4,7 @@
     .data       start:0x0214a4c0 end:0x0214a620 kind:data align:32
     .bss        start:0x0214a620 end:0x0214a620 kind:bss align:32
 
-src/overlays/ov013/TestNg48Scene.cpp:
+src/overlays/ov013/DragSpinScene.cpp:
     .text       start:0x02149a40 end:0x0214a468
     .rodata     start:0x0214a468 end:0x0214a4a0
     .data       start:0x0214a4c0 end:0x0214a620

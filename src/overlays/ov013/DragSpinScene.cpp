@@ -1,4 +1,4 @@
-#include "TestNg48Scene.h"
+#include "DragSpinScene.h"
 
 #include "sound/SoundManager.h"
 
@@ -47,7 +47,7 @@ static inline void SetLight(Light *light, GXRgb color, VecFx16 direction) {
     light->mDirection.z = direction.z;
 }
 
-void TestNg48Scene::StartLoading() {
+void DragSpinScene::StartLoading() {
     if (!mCast.Choose(1)) {
         return;
     }
@@ -63,7 +63,7 @@ void TestNg48Scene::StartLoading() {
     gSoundManager.LoadGroup(0x60);
 }
 
-void TestNg48Scene::Init() {
+void DragSpinScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -116,7 +116,7 @@ void TestNg48Scene::Init() {
     gSoundManager.SetSeqArcVolume(2, 0);
 }
 
-void TestNg48Scene::Update() {
+void DragSpinScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     mSpeechWindow.Update();
@@ -168,7 +168,7 @@ void TestNg48Scene::Update() {
     mCast.UpdateCharacters(1);
 }
 
-void TestNg48Scene::Draw() {
+void DragSpinScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mSpeechWindow.Draw();
     mCast.DrawCharacters();
@@ -176,7 +176,7 @@ void TestNg48Scene::Draw() {
     Sprite_Draw(&mEffects[0]);
 }
 
-void TestNg48Scene::Exit() {
+void DragSpinScene::Exit() {
     mCast.Release();
     ArchiveManager_Unmount(&gArchiveManager, "M00");
     ArchiveManager_Unmount(&gArchiveManager, "TBM");
@@ -184,7 +184,7 @@ void TestNg48Scene::Exit() {
     GetReturnButton(mButtons)->UnmountArchive();
 }
 
-void TestNg48Scene::UpdateEffectPosition() {
+void DragSpinScene::UpdateEffectPosition() {
     MtxFx43 matrix;
     MtxFx33 rotation;
     mCharacters[0].GetJointMatrices(CharacterModel::JOINT_BODY, &matrix, &rotation);
@@ -199,7 +199,7 @@ void TestNg48Scene::UpdateEffectPosition() {
     mEffects[0].SetPositionFromVec(x << FX32_SHIFT, y << FX32_SHIFT);
 }
 
-void TestNg48Scene::Speak(int speaker, u32 message, int mode) {
+void DragSpinScene::Speak(int speaker, u32 message, int mode) {
     mSpeechWindow.Show(message, mode, 120);
     mCast.mSpeaker = speaker;
     mCast.mSpeakerFace = 1;

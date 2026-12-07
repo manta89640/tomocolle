@@ -10193,7 +10193,7 @@ void Scene40Character::UpdateStates86ToB2() {
         if (gSoundManager.GetSeqTick(0) < 548) {
             return;
         }
-        GoToScene51();
+        GoToBeachChase();
         break;
     case 0x88:
         if (mEntered) {
@@ -12749,7 +12749,7 @@ static inline void PrepareTogetherScene(int first, int second, int mode) {
 }
 
 // To scene 0x51 with the character and its trouble's target, mode 3
-void Scene40Character::GoToScene51() {
+void Scene40Character::GoToBeachChase() {
     PrepareTogetherScene(mIndex, mTroubleTarget, 3);
     gSceneManager.RequestScene(0x51);
 }

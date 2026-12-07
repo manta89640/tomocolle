@@ -1,4 +1,4 @@
-#include "TestNg149Scene.h"
+#include "PhotoCaptionScene.h"
 
 #include <string.h>
 #include <wchar.h>
@@ -18,7 +18,7 @@ static inline ReturnButton *GetReturnButton(SpriteButton *button) {
     return reinterpret_cast<ReturnButton *>(button);
 }
 
-void TestNg149Scene::StartLoading() {
+void PhotoCaptionScene::StartLoading() {
     int selected = MATH_Rand16(&gRandom, 50);
     u16 photo = selected;
     char path[20];
@@ -32,7 +32,7 @@ void TestNg149Scene::StartLoading() {
 }
 
 #pragma opt_dead_assignments off
-void TestNg149Scene::Init() {
+void PhotoCaptionScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 1;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -64,15 +64,15 @@ void TestNg149Scene::Init() {
 
 #pragma opt_dead_assignments reset
 
-void TestNg149Scene::Update() {
+void PhotoCaptionScene::Update() {
     GetReturnButton(mButtons)->Update();
 }
 
-void TestNg149Scene::Draw() {
+void PhotoCaptionScene::Draw() {
     GetReturnButton(mButtons)->Draw();
 }
 
-void TestNg149Scene::Exit() {
+void PhotoCaptionScene::Exit() {
     GetReturnButton(mButtons)->UnmountArchive();
     ArchiveManager_Unmount(&gArchiveManager, "3BG");
     ArchiveManager_Unmount(&gArchiveManager, "M00");

@@ -1,5 +1,5 @@
-#ifndef OV029_SCENE51_H
-#define OV029_SCENE51_H
+#ifndef OV029_BEACHCHASESCENE_H
+#define OV029_BEACHCHASESCENE_H
 
 #include <nitro.h>
 
@@ -14,9 +14,9 @@
 
 #include "../../scene/SceneCast.h"
 
-class Scene51 : public Scene {
+class BeachChaseScene : public Scene {
 public:
-    Scene51(int sceneId);
+    BeachChaseScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -47,4 +47,4 @@ public:
     /* 0x1C468 */ MessageText mText;
 }; // 0x1CA58
 
-#endif // OV029_SCENE51_H
+#endif // OV029_BEACHCHASESCENE_H

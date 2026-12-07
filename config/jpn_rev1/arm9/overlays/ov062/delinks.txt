@@ -4,7 +4,7 @@
     .data       start:0x0214a440 end:0x0214a580 kind:data align:32
     .bss        start:0x0214a580 end:0x0214a580 kind:bss align:32
 
-src/overlays/ov062/SceneB9.cpp:
+src/overlays/ov062/WinkPracticeScene.cpp:
     complete
     .text       start:0x02149a40 end:0x0214a408
     .rodata     start:0x0214a408 end:0x0214a42c

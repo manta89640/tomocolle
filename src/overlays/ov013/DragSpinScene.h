@@ -1,5 +1,5 @@
-#ifndef OV013_TESTNG48SCENE_H
-#define OV013_TESTNG48SCENE_H
+#ifndef OV013_DRAGSPINSCENE_H
+#define OV013_DRAGSPINSCENE_H
 
 #include <nitro.h>
 
@@ -13,9 +13,9 @@
 
 #include "../../scene/SceneCast.h"
 
-class TestNg48Scene : public Scene {
+class DragSpinScene : public Scene {
 public:
-    TestNg48Scene(int sceneId);
+    DragSpinScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -39,4 +39,4 @@ public:
     /* 0x1A290 */ u8 mUnknown1A290[0xC];
 }; // 0x1A29C
 
-#endif // OV013_TESTNG48SCENE_H
+#endif // OV013_DRAGSPINSCENE_H

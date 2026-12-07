@@ -1,5 +1,5 @@
-#ifndef OV048_SCENE8B_H
-#define OV048_SCENE8B_H
+#ifndef OV048_FUTONSLEEPSCENE_H
+#define OV048_FUTONSLEEPSCENE_H
 
 #include <nitro.h>
 
@@ -10,9 +10,9 @@
 #include "../../scene/SceneCast.h"
 #include "../../scene/SceneRoom.h"
 
-class Scene8B : public Scene {
+class FutonSleepScene : public Scene {
 public:
-    Scene8B(int sceneId);
+    FutonSleepScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -38,4 +38,4 @@ public:
     /* 0x052C8 */ int mSnoreFrame;
 }; // 0x52CC
 
-#endif // OV048_SCENE8B_H
+#endif // OV048_FUTONSLEEPSCENE_H

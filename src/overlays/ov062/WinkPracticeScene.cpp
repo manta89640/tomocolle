@@ -1,4 +1,4 @@
-#include "SceneB9.h"
+#include "WinkPracticeScene.h"
 
 #include "SceneManager.h"
 
@@ -20,7 +20,7 @@ static inline ReturnButton *GetReturnButton(SpriteButton *button) {
     return reinterpret_cast<ReturnButton *>(button);
 }
 
-void SceneB9::StartLoading() {
+void WinkPracticeScene::StartLoading() {
     if (!mCast.Choose(1)) {
         return;
     }
@@ -34,7 +34,7 @@ void SceneB9::StartLoading() {
     ArchiveManager_MountCompressed(&gArchiveManager, "SBG", "Scn/Scene/SceneBG_LZ.bin", 0);
 }
 
-void SceneB9::Init() {
+void WinkPracticeScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -93,7 +93,7 @@ void SceneB9::Init() {
     SetStep(0);
 }
 
-void SceneB9::Update() {
+void WinkPracticeScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     mSpeechWindow.Update();
@@ -122,14 +122,14 @@ void SceneB9::Update() {
     mCast.UpdateCharacters(1);
 }
 
-void SceneB9::Draw() {
+void WinkPracticeScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mSpeechWindow.Draw();
     mCast.DrawCharacters();
     mRoom.Draw();
 }
 
-void SceneB9::Exit() {
+void WinkPracticeScene::Exit() {
     mCast.Release();
     GetReturnButton(mButtons)->UnmountArchive();
     ArchiveManager_Unmount(&gArchiveManager, "TBM");
@@ -138,7 +138,7 @@ void SceneB9::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, "SBG");
 }
 
-void SceneB9::SetStep(int step) {
+void WinkPracticeScene::SetStep(int step) {
     switch (step) {
     case 0:
         mCast.mSpeaker = -1;
@@ -166,7 +166,7 @@ void SceneB9::SetStep(int step) {
     mStep = step;
 }
 
-void SceneB9::Speak(int speaker, u32 message, int mode) {
+void WinkPracticeScene::Speak(int speaker, u32 message, int mode) {
     mSpeechWindow.Show(message, mode, 120);
     mCast.mSpeaker = speaker;
     mCast.mSpeakerFace = 1;

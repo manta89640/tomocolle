@@ -1,35 +1,35 @@
-_ZN7SceneB712StartLoadingEv kind:function(arm,size=0xf8) addr:0x02149a40
-_ZN7SceneB74InitEv kind:function(arm,size=0x40c) addr:0x02149b38
-_ZN7SceneB76UpdateEv kind:function(arm,size=0x1cc) addr:0x02149f44
-_ZN7SceneB74DrawEv kind:function(arm,size=0x50) addr:0x0214a110
-_ZN7SceneB74ExitEv kind:function(arm,size=0x84) addr:0x0214a160
-_ZN7SceneB77SetStepEi kind:function(arm,size=0x108) addr:0x0214a1e4
-_ZN7SceneB75SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a2ec
-_ZN7SceneB7D1Ev kind:function(arm,size=0xd4) addr:0x0214a3c4
-_ZN7SceneB7D0Ev kind:function(arm,size=0xdc) addr:0x0214a498
+_ZN18StareReactionScene12StartLoadingEv kind:function(arm,size=0xf8) addr:0x02149a40
+_ZN18StareReactionScene4InitEv kind:function(arm,size=0x40c) addr:0x02149b38
+_ZN18StareReactionScene6UpdateEv kind:function(arm,size=0x1cc) addr:0x02149f44
+_ZN18StareReactionScene4DrawEv kind:function(arm,size=0x50) addr:0x0214a110
+_ZN18StareReactionScene4ExitEv kind:function(arm,size=0x84) addr:0x0214a160
+_ZN18StareReactionScene7SetStepEi kind:function(arm,size=0x108) addr:0x0214a1e4
+_ZN18StareReactionScene5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a2ec
+_ZN18StareReactionSceneD1Ev kind:function(arm,size=0xd4) addr:0x0214a3c4
+_ZN18StareReactionSceneD0Ev kind:function(arm,size=0xdc) addr:0x0214a498
 sActorAngle kind:data(any) addr:0x0214a574 local
 sActorPosition kind:data(any) addr:0x0214a578 local
 sCameraPosition kind:data(any) addr:0x0214a580 local
 sCameraTarget kind:data(any) addr:0x0214a58c local
 sCheekShadowOffset kind:data(any) addr:0x0214a598 local
-_ZTV7SceneB7 kind:data(any) addr:0x0214a5c0
-@14431 kind:data(any) addr:0x0214a5e4 local
-@14432 kind:data(any) addr:0x0214a60c local
-@14433 kind:data(any) addr:0x0214a610 local
-@14434 kind:data(any) addr:0x0214a630 local
-@14435 kind:data(any) addr:0x0214a634 local
-@14436 kind:data(any) addr:0x0214a650 local
-@14437 kind:data(any) addr:0x0214a654 local
-@14438 kind:data(any) addr:0x0214a670 local
-@14439 kind:data(any) addr:0x0214a674 local
-@14448 kind:data(any) addr:0x0214a690 local
-@14449 kind:data(any) addr:0x0214a6ac local
-@14450 kind:data(any) addr:0x0214a6d0 local
-@14451 kind:data(any) addr:0x0214a6e4 local
-@14452 kind:data(any) addr:0x0214a6f8 local
-@14453 kind:data(any) addr:0x0214a708 local
-@14454 kind:data(any) addr:0x0214a718 local
-@14483 kind:data(any) addr:0x0214a728 local
-@14484 kind:data(any) addr:0x0214a72c local
-@14485 kind:data(any) addr:0x0214a730 local
-@14486 kind:data(any) addr:0x0214a734 local
+_ZTV18StareReactionScene kind:data(any) addr:0x0214a5c0
+@14433 kind:data(any) addr:0x0214a5e4 local
+@14434 kind:data(any) addr:0x0214a60c local
+@14435 kind:data(any) addr:0x0214a610 local
+@14436 kind:data(any) addr:0x0214a630 local
+@14437 kind:data(any) addr:0x0214a634 local
+@14438 kind:data(any) addr:0x0214a650 local
+@14439 kind:data(any) addr:0x0214a654 local
+@14440 kind:data(any) addr:0x0214a670 local
+@14441 kind:data(any) addr:0x0214a674 local
+@14450 kind:data(any) addr:0x0214a690 local
+@14451 kind:data(any) addr:0x0214a6ac local
+@14452 kind:data(any) addr:0x0214a6d0 local
+@14453 kind:data(any) addr:0x0214a6e4 local
+@14454 kind:data(any) addr:0x0214a6f8 local
+@14455 kind:data(any) addr:0x0214a708 local
+@14456 kind:data(any) addr:0x0214a718 local
+@14485 kind:data(any) addr:0x0214a728 local
+@14486 kind:data(any) addr:0x0214a72c local
+@14487 kind:data(any) addr:0x0214a730 local
+@14488 kind:data(any) addr:0x0214a734 local

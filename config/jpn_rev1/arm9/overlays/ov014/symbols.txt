@@ -1,14 +1,14 @@
-_ZN13TestNg50Scene12StartLoadingEv kind:function(arm,size=0xb0) addr:0x02149a40
-_ZN13TestNg50Scene4InitEv kind:function(arm,size=0x2c4) addr:0x02149af0
-_ZN13TestNg50Scene6UpdateEv kind:function(arm,size=0x210) addr:0x02149db4
-_ZN13TestNg50Scene4DrawEv kind:function(arm,size=0x2c) addr:0x02149fc4
-_ZN13TestNg50Scene4ExitEv kind:function(arm,size=0x34) addr:0x02149ff0
+_ZN14FaceMusicScene12StartLoadingEv kind:function(arm,size=0xb0) addr:0x02149a40
+_ZN14FaceMusicScene4InitEv kind:function(arm,size=0x2c4) addr:0x02149af0
+_ZN14FaceMusicScene6UpdateEv kind:function(arm,size=0x210) addr:0x02149db4
+_ZN14FaceMusicScene4DrawEv kind:function(arm,size=0x2c) addr:0x02149fc4
+_ZN14FaceMusicScene4ExitEv kind:function(arm,size=0x34) addr:0x02149ff0
 _ZN11TouchMarker4InitEiii kind:function(arm,size=0x58) addr:0x0214a024
 _ZN11TouchMarker4DrawEv kind:function(arm,size=0x18) addr:0x0214a07c
 _ZN11TouchMarker11SetPositionEii kind:function(arm,size=0x4c) addr:0x0214a094
 _ZN11TouchMarker11SetPositionE11ScreenPoint kind:function(arm,size=0x20) addr:0x0214a0e0
-_ZN13TestNg50SceneD1Ev kind:function(arm,size=0x38) addr:0x0214a100
-_ZN13TestNg50SceneD0Ev kind:function(arm,size=0x40) addr:0x0214a138
+_ZN14FaceMusicSceneD1Ev kind:function(arm,size=0x38) addr:0x0214a100
+_ZN14FaceMusicSceneD0Ev kind:function(arm,size=0x40) addr:0x0214a138
 sTouchOffset kind:data(any) addr:0x0214a178 local
 sTouchCircle kind:data(any) addr:0x0214a184 local
 sMusicTracks kind:data(any) addr:0x0214a190 local
@@ -18,7 +18,7 @@ sMiddleFace kind:data(any) addr:0x0214a1b4 local
 sRightFace kind:data(any) addr:0x0214a1cc local
 sFaceHitPoints kind:data(any) addr:0x0214a1e4 local
 sLeftFace kind:data(any) addr:0x0214a1fc local
-_ZTV13TestNg50Scene kind:data(any) addr:0x0214a220
+_ZTV14FaceMusicScene kind:data(any) addr:0x0214a220
 @14368 kind:data(any) addr:0x0214a244 local
 @14369 kind:data(any) addr:0x0214a248 local
 @14388 kind:data(any) addr:0x0214a268 local

@@ -1,4 +1,4 @@
-#include "Scene45.h"
+#include "NameCorrectionScene.h"
 
 #include <string.h>
 
@@ -16,7 +16,7 @@ static const VecFx32 sCameraTarget = {0, 0x1E00, 0x1A00};
 static const VecFx32 sCameraPosition = {0, 0x1E00, 0xDA00};
 static const VecFx32 sCharacterPositions[2] = {{FX32_ONE, 0, 0}, {-FX32_ONE, 0, 0}};
 
-void Scene45::StartLoading() {
+void NameCorrectionScene::StartLoading() {
     if (!mCast.Choose(2)) {
         return;
     }
@@ -27,7 +27,7 @@ void Scene45::StartLoading() {
 }
 
 #pragma opt_dead_assignments off
-void Scene45::Init() {
+void NameCorrectionScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -56,7 +56,7 @@ void Scene45::Init() {
 }
 #pragma opt_dead_assignments reset
 
-void Scene45::Update() {
+void NameCorrectionScene::Update() {
     mTtsPlayer.Update();
     switch (mSpeechStep) {
     case 0:
@@ -79,16 +79,16 @@ void Scene45::Update() {
     mCast.UpdateCharacters(1);
 }
 
-void Scene45::Draw() {
+void NameCorrectionScene::Draw() {
     mCast.DrawCharacters();
 }
 
-void Scene45::Exit() {
+void NameCorrectionScene::Exit() {
     mCast.Release();
 }
 
 #pragma opt_dead_assignments off
-void Scene45::SetSpeechStep(int step) {
+void NameCorrectionScene::SetSpeechStep(int step) {
     switch (step) {
     case 0:
         mCast.mSpeaker = 0;

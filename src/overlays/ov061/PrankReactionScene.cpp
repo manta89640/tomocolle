@@ -1,4 +1,4 @@
-#include "TestNg143Scene.h"
+#include "PrankReactionScene.h"
 
 #include "GameData.h"
 #include "SceneManager.h"
@@ -27,7 +27,7 @@ static inline ReturnButton *GetReturnButton(SpriteButton *button) {
     return reinterpret_cast<ReturnButton *>(button);
 }
 
-void TestNg143Scene::StartLoading() {
+void PrankReactionScene::StartLoading() {
     if (!mCast.Choose(1)) {
         return;
     }
@@ -44,7 +44,7 @@ void TestNg143Scene::StartLoading() {
     ArchiveManager_MountCompressed(&gArchiveManager, "SBG", "Scn/Scene/SceneBG_LZ.bin", 0);
 }
 
-void TestNg143Scene::Init() {
+void PrankReactionScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -115,7 +115,7 @@ void TestNg143Scene::Init() {
     SetStep(0);
 }
 
-void TestNg143Scene::Update() {
+void PrankReactionScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     mSpeechWindow.Update();
@@ -166,7 +166,7 @@ void TestNg143Scene::Update() {
     mCast.UpdateCharacters(1);
 }
 
-void TestNg143Scene::Draw() {
+void PrankReactionScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mSpeechWindow.Draw();
     mCast.DrawCharacters();
@@ -178,7 +178,7 @@ void TestNg143Scene::Draw() {
     shadow->Draw();
 }
 
-void TestNg143Scene::Exit() {
+void PrankReactionScene::Exit() {
     mCast.Release();
     GetReturnButton(mButtons)->UnmountArchive();
     ArchiveManager_Unmount(&gArchiveManager, "TBM");
@@ -190,7 +190,7 @@ void TestNg143Scene::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, "SBG");
 }
 
-void TestNg143Scene::SetStep(int step) {
+void PrankReactionScene::SetStep(int step) {
     switch (step) {
     case 0:
         mPromptSprites[1].mVisible = FALSE;
@@ -245,7 +245,7 @@ void TestNg143Scene::SetStep(int step) {
     mStep = step;
 }
 
-void TestNg143Scene::Speak(int speaker, u32 message, int mode) {
+void PrankReactionScene::Speak(int speaker, u32 message, int mode) {
     mSpeechWindow.Show(message, mode, 120);
     mCast.mSpeaker = speaker;
     mCast.mSpeakerFace = 1;

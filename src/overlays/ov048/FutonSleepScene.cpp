@@ -1,4 +1,4 @@
-#include "Scene8B.h"
+#include "FutonSleepScene.h"
 
 #include "SceneMemory.h"
 #include "sound/SoundManager.h"
@@ -46,7 +46,7 @@ static inline void SetCameraTarget(Camera *camera, const VecFx32 &target) {
     camera->mTarget.z = target.z;
 }
 
-void Scene8B::StartLoading() {
+void FutonSleepScene::StartLoading() {
     if (!mCast.Choose(1)) {
         return;
     }
@@ -60,7 +60,7 @@ void Scene8B::StartLoading() {
     gSoundManager.LoadGroup(0x68);
 }
 
-void Scene8B::Init() {
+void FutonSleepScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -122,7 +122,7 @@ void Scene8B::Init() {
     mSnoreFrame = 0;
 }
 
-void Scene8B::Update() {
+void FutonSleepScene::Update() {
     GetReturnButton(mButtons)->Update();
     if (GetReturnButton(mButtons)->mPressed) {
         SetStep(3);
@@ -164,7 +164,7 @@ void Scene8B::Update() {
     mSnoreFrame++;
 }
 
-void Scene8B::Draw() {
+void FutonSleepScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mCast.DrawCharacters();
     mRoom.Draw();
@@ -172,7 +172,7 @@ void Scene8B::Draw() {
     static_cast<Model *>(&mFutonShadow)->Draw();
 }
 
-void Scene8B::Exit() {
+void FutonSleepScene::Exit() {
     ModelResources_ReleaseModel(gModelResources, 8);
     ModelResources_ReleaseModel(gModelResources, 9);
     mCast.Release();
@@ -182,7 +182,7 @@ void Scene8B::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, "5HT");
 }
 
-void Scene8B::SetStep(int step) {
+void FutonSleepScene::SetStep(int step) {
     switch (step) {
     case 0:
         mTargetHeight = 0;

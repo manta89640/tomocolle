@@ -1,20 +1,20 @@
-_ZN7Scene4C12StartLoadingEv kind:function(arm,size=0xec) addr:0x02149a40
-_ZN7Scene4C4InitEv kind:function(arm,size=0x494) addr:0x02149b2c
-_ZN7Scene4C6UpdateEv kind:function(arm,size=0x210) addr:0x02149fc0
-_ZN7Scene4C4DrawEv kind:function(arm,size=0x48) addr:0x0214a1d0
-_ZN7Scene4C4ExitEv kind:function(arm,size=0x64) addr:0x0214a218
-_ZN7Scene4C7SetStepEi kind:function(arm,size=0x2b0) addr:0x0214a27c
-_ZN7Scene4C20UpdatePromptPositionEv kind:function(arm,size=0x88) addr:0x0214a52c
-_ZN7Scene4C5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a5b4
-_ZN7Scene4CD1Ev kind:function(arm,size=0xb8) addr:0x0214a68c
-_ZN7Scene4CD0Ev kind:function(arm,size=0xc0) addr:0x0214a744
+_ZN24AwkwardConversationScene12StartLoadingEv kind:function(arm,size=0xec) addr:0x02149a40
+_ZN24AwkwardConversationScene4InitEv kind:function(arm,size=0x494) addr:0x02149b2c
+_ZN24AwkwardConversationScene6UpdateEv kind:function(arm,size=0x210) addr:0x02149fc0
+_ZN24AwkwardConversationScene4DrawEv kind:function(arm,size=0x48) addr:0x0214a1d0
+_ZN24AwkwardConversationScene4ExitEv kind:function(arm,size=0x64) addr:0x0214a218
+_ZN24AwkwardConversationScene7SetStepEi kind:function(arm,size=0x2b0) addr:0x0214a27c
+_ZN24AwkwardConversationScene20UpdatePromptPositionEv kind:function(arm,size=0x88) addr:0x0214a52c
+_ZN24AwkwardConversationScene5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a5b4
+_ZN24AwkwardConversationSceneD1Ev kind:function(arm,size=0xb8) addr:0x0214a68c
+_ZN24AwkwardConversationSceneD0Ev kind:function(arm,size=0xc0) addr:0x0214a744
 sActorAnimations kind:data(any) addr:0x0214a804 local
 sActorAngles kind:data(any) addr:0x0214a808 local
 sActorCount kind:data(any) addr:0x0214a80c local
 sCameraTarget kind:data(any) addr:0x0214a810 local
 sCameraPosition kind:data(any) addr:0x0214a81c local
 sActorPositions kind:data(any) addr:0x0214a828 local
-_ZTV7Scene4C kind:data(any) addr:0x0214a840
+_ZTV24AwkwardConversationScene kind:data(any) addr:0x0214a840
 @14574 kind:data(any) addr:0x0214a864 local
 @14575 kind:data(any) addr:0x0214a88c local
 @14576 kind:data(any) addr:0x0214a890 local

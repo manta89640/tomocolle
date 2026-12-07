@@ -1,5 +1,5 @@
-#ifndef OV014_TESTNG50SCENE_H
-#define OV014_TESTNG50SCENE_H
+#ifndef OV014_FACEMUSICSCENE_H
+#define OV014_FACEMUSICSCENE_H
 
 #include <nitro.h>
 
@@ -19,9 +19,9 @@ public:
     Sprite mSprites[2];
 };
 
-class TestNg50Scene : public Scene {
+class FaceMusicScene : public Scene {
 public:
-    TestNg50Scene(int sceneId);
+    FaceMusicScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -40,4 +40,4 @@ public:
     /* 0x30C48 */ u8 mUnknown30C48[0xC];
 }; // 0x30C54
 
-#endif // OV014_TESTNG50SCENE_H
+#endif // OV014_FACEMUSICSCENE_H

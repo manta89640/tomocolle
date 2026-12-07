@@ -1,5 +1,5 @@
-#ifndef OV060_SCENEB7_H
-#define OV060_SCENEB7_H
+#ifndef OV061_PRANKREACTIONSCENE_H
+#define OV061_PRANKREACTIONSCENE_H
 
 #include <nitro.h>
 
@@ -15,9 +15,9 @@
 #include "../../scene/SceneCast.h"
 #include "../../scene/SceneRoom.h"
 
-class SceneB7 : public Scene {
+class PrankReactionScene : public Scene {
 public:
-    SceneB7(int sceneId);
+    PrankReactionScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -33,16 +33,18 @@ public:
     /* 0x046E4 */ int mStep;
     /* 0x046E8 */ int mStepFrame;
     /* 0x046EC */ int mPauseFrames;
-    /* 0x046F0 */ char mSpeechText[130];
-    /* 0x04774 */ TtsPlayer mTtsPlayer;
-    /* 0x190B8 */ SpriteButton mButtons[1];
-    /* 0x191AC */ u8 mUnknown191AC[0xC];
-    /* 0x191B8 */ MessageFile mMessageFiles[1];
-    /* 0x191D0 */ SpeechWindow mSpeechWindow;
-    /* 0x197DC */ u8 mUnknown197DC[0x84];
-    /* 0x19860 */ MessageText mText;
-    /* 0x19E50 */ SceneRoom mRoom;
-    /* 0x1A760 */ AnimModel mCheekShadow[1];
-}; // 0x1A840
+    /* 0x046F0 */ int mResponse;
+    /* 0x046F4 */ char mSpeechText[130];
+    /* 0x04778 */ TtsPlayer mTtsPlayer;
+    /* 0x190BC */ SpriteButton mButtons[1];
+    /* 0x191B0 */ u8 mUnknown191AC[0xC];
+    /* 0x191BC */ MessageFile mMessageFiles[1];
+    /* 0x191D4 */ SpeechWindow mSpeechWindow;
+    /* 0x197E0 */ u8 mUnknown197DC[0x84];
+    /* 0x19864 */ MessageText mText;
+    /* 0x19E54 */ SceneRoom mRoom;
+    /* 0x1A764 */ Sprite mPromptSprites[2];
+    /* 0x1A8BC */ AnimModel mCheekShadow[1];
+}; // 0x1A99C
 
-#endif // OV060_SCENEB7_H
+#endif // OV061_PRANKREACTIONSCENE_H

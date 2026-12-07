@@ -3,6 +3,6 @@
     .data       start:0x02149ec0 end:0x0214a000 kind:data align:32
     .bss        start:0x0214a000 end:0x0214a000 kind:bss align:32
 
-src/overlays/ov064/TestNg149Scene.cpp:
+src/overlays/ov064/PhotoCaptionScene.cpp:
     .text       start:0x02149a40 end:0x02149eb4
     .data       start:0x02149ec0 end:0x0214a000

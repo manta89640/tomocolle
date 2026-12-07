@@ -1,4 +1,4 @@
-#include "Scene3B.h"
+#include "StomachViewScene.h"
 
 #include "SceneManager.h"
 #include "SceneMemory.h"
@@ -36,7 +36,7 @@ static inline void SetSceneScratchFlag(u8 flag) {
     *reinterpret_cast<u8 *>(reinterpret_cast<u32>(&gSceneMemory) + sizeof(gSceneMemory) + 1) = flag;
 }
 
-void Scene3B::StartLoading() {
+void StomachViewScene::StartLoading() {
     if (!mCast.Choose(1)) {
         gSceneManager.RequestScene(0x40);
         return;
@@ -54,7 +54,7 @@ void Scene3B::StartLoading() {
     ArchiveManager_MountCompressed(&gArchiveManager, "SBG", "Scn/Scene/SceneBG_LZ.bin", 0);
 }
 
-void Scene3B::Init() {
+void StomachViewScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -117,7 +117,7 @@ void Scene3B::Init() {
     SetSceneScratchFlag(1);
 }
 
-void Scene3B::Update() {
+void StomachViewScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     switch (mStep) {
@@ -140,7 +140,7 @@ void Scene3B::Update() {
     mRoom.mRoom.Update();
 }
 
-void Scene3B::Draw() {
+void StomachViewScene::Draw() {
     mRoom.Draw();
     GetReturnButton(mButtons)->Draw();
     mCast.DrawCharacters();
@@ -148,7 +148,7 @@ void Scene3B::Draw() {
     static_cast<Model *>(&mFoodModel)->Draw();
 }
 
-void Scene3B::Exit() {
+void StomachViewScene::Exit() {
     mCast.Release();
     ModelResources_ReleaseModel(gModelResources, 1);
     ArchiveManager_Unmount(&gArchiveManager, sStomachArchiveName);
@@ -159,7 +159,7 @@ void Scene3B::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, "SBG");
 }
 
-void Scene3B::SetStep(int step) {
+void StomachViewScene::SetStep(int step) {
     switch (step) {
     case 0: {
         CharacterModel *actor = &mCharacters[0];
@@ -191,7 +191,7 @@ void Scene3B::SetStep(int step) {
     mStep = step;
 }
 
-void Scene3B::UpdateStomachPosition() {
+void StomachViewScene::UpdateStomachPosition() {
     MtxFx43 matrix;
     MtxFx33 rotation;
     mCast.mCharacters[0]->GetJointMatrices(CharacterModel::JOINT_BODY, &matrix, &rotation);

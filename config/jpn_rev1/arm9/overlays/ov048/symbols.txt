@@ -1,14 +1,14 @@
-_ZN7Scene8B12StartLoadingEv kind:function(arm,size=0xcc) addr:0x02149a40
-_ZN7Scene8B4InitEv kind:function(arm,size=0x4d4) addr:0x02149b0c
-_ZN7Scene8B6UpdateEv kind:function(arm,size=0x238) addr:0x02149fe0
-_ZN7Scene8B4DrawEv kind:function(arm,size=0x58) addr:0x0214a218
-_ZN7Scene8B4ExitEv kind:function(arm,size=0x70) addr:0x0214a270
-_ZN7Scene8B7SetStepEi kind:function(arm,size=0x3c) addr:0x0214a2e0
-_ZN7Scene8BD1Ev kind:function(arm,size=0xf8) addr:0x0214a31c
-_ZN7Scene8BD0Ev kind:function(arm,size=0x100) addr:0x0214a414
+_ZN15FutonSleepScene12StartLoadingEv kind:function(arm,size=0xcc) addr:0x02149a40
+_ZN15FutonSleepScene4InitEv kind:function(arm,size=0x4d4) addr:0x02149b0c
+_ZN15FutonSleepScene6UpdateEv kind:function(arm,size=0x238) addr:0x02149fe0
+_ZN15FutonSleepScene4DrawEv kind:function(arm,size=0x58) addr:0x0214a218
+_ZN15FutonSleepScene4ExitEv kind:function(arm,size=0x70) addr:0x0214a270
+_ZN15FutonSleepScene7SetStepEi kind:function(arm,size=0x3c) addr:0x0214a2e0
+_ZN15FutonSleepSceneD1Ev kind:function(arm,size=0xf8) addr:0x0214a31c
+_ZN15FutonSleepSceneD0Ev kind:function(arm,size=0x100) addr:0x0214a414
 sFutonTransitionFrames kind:data(any) addr:0x0214a514
 sSnoreSounds kind:data(any) addr:0x0214a518
-_ZTV7Scene8B kind:data(any) addr:0x0214a540
+_ZTV15FutonSleepScene kind:data(any) addr:0x0214a540
 gStr_Mdl_Ica_ica_mii_mini_contents_LZ_bin_ov048 kind:data(any) addr:0x0214a564
 data_ov048_0214a568 kind:data(any) addr:0x0214a568 ambiguous
 data_ov048_0214a588 kind:data(any) addr:0x0214a588 ambiguous

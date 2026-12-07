@@ -1,19 +1,19 @@
-_ZN14TestNg143Scene12StartLoadingEv kind:function(arm,size=0x124) addr:0x02149a40
-_ZN14TestNg143Scene4InitEv kind:function(arm,size=0x510) addr:0x02149b64
-_ZN14TestNg143Scene6UpdateEv kind:function(arm,size=0x234) addr:0x0214a074
-_ZN14TestNg143Scene4DrawEv kind:function(arm,size=0x74) addr:0x0214a2a8
-_ZN14TestNg143Scene4ExitEv kind:function(arm,size=0x94) addr:0x0214a31c
-_ZN14TestNg143Scene7SetStepEi kind:function(arm,size=0x23c) addr:0x0214a3b0
-_ZN14TestNg143Scene5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a5ec
-_ZN14TestNg143SceneD1Ev kind:function(arm,size=0xd4) addr:0x0214a6c4
-_ZN14TestNg143SceneD0Ev kind:function(arm,size=0xdc) addr:0x0214a798
+_ZN18PrankReactionScene12StartLoadingEv kind:function(arm,size=0x124) addr:0x02149a40
+_ZN18PrankReactionScene4InitEv kind:function(arm,size=0x510) addr:0x02149b64
+_ZN18PrankReactionScene6UpdateEv kind:function(arm,size=0x234) addr:0x0214a074
+_ZN18PrankReactionScene4DrawEv kind:function(arm,size=0x74) addr:0x0214a2a8
+_ZN18PrankReactionScene4ExitEv kind:function(arm,size=0x94) addr:0x0214a31c
+_ZN18PrankReactionScene7SetStepEi kind:function(arm,size=0x23c) addr:0x0214a3b0
+_ZN18PrankReactionScene5SpeakEimi kind:function(arm,size=0xd8) addr:0x0214a5ec
+_ZN18PrankReactionSceneD1Ev kind:function(arm,size=0xd4) addr:0x0214a6c4
+_ZN18PrankReactionSceneD0Ev kind:function(arm,size=0xdc) addr:0x0214a798
 sActorAngle kind:data(any) addr:0x0214a874 local
 sActorPosition kind:data(any) addr:0x0214a878 local
 sCheekShadowOffset kind:data(any) addr:0x0214a880 local
 sTouchTarget kind:data(any) addr:0x0214a88c local
 sCameraTarget kind:data(any) addr:0x0214a898 local
 sCameraPosition kind:data(any) addr:0x0214a8a4 local
-_ZTV14TestNg143Scene kind:data(any) addr:0x0214a8c0
+_ZTV18PrankReactionScene kind:data(any) addr:0x0214a8c0
 @14511 kind:data(any) addr:0x0214a8e4 local
 @14512 kind:data(any) addr:0x0214a90c local
 @14513 kind:data(any) addr:0x0214a910 local

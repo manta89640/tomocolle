@@ -1,5 +1,5 @@
-#ifndef OV022_SCENE45_H
-#define OV022_SCENE45_H
+#ifndef OV022_NAMECORRECTIONSCENE_H
+#define OV022_NAMECORRECTIONSCENE_H
 
 #include <nitro.h>
 
@@ -9,9 +9,9 @@
 
 #include "../../scene/SceneCast.h"
 
-class Scene45 : public Scene {
+class NameCorrectionScene : public Scene {
 public:
-    Scene45(int sceneId);
+    NameCorrectionScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -32,4 +32,4 @@ public:
     /* 0x1BBD4 */ u8 mUnknown1BBD4[0x18];
 }; // 0x1BBEC
 
-#endif // OV022_SCENE45_H
+#endif // OV022_NAMECORRECTIONSCENE_H

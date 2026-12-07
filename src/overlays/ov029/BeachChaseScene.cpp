@@ -1,4 +1,4 @@
-#include "Scene51.h"
+#include "BeachChaseScene.h"
 
 #include "GameData.h"
 #include "SceneManager.h"
@@ -37,7 +37,7 @@ static inline u8 GetSceneScratchFlag() {
     return *reinterpret_cast<const u8 *>(reinterpret_cast<u32>(&gSceneMemory) + sizeof(gSceneMemory));
 }
 
-void Scene51::StartLoading() {
+void BeachChaseScene::StartLoading() {
     if (gSceneManager.mPreviousSceneId == 0x40) {
         u8 first = gSceneMemory.mCharacters[0];
         u8 second = gSceneMemory.mCharacters[1];
@@ -67,7 +67,7 @@ void Scene51::StartLoading() {
     gSoundManager.StartSeqArc(2, 0x2E, 0);
 }
 
-void Scene51::Init() {
+void BeachChaseScene::Init() {
     VramManagers_Reset(&gVramManagerWork);
     gScreenControl.mUnknown44 = 0;
     gScreenControl.mUnknown44Changed = TRUE;
@@ -137,7 +137,7 @@ void Scene51::Init() {
     mRounds = 0;
 }
 
-void Scene51::Update() {
+void BeachChaseScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     mSpeechWindow.Update();
@@ -171,14 +171,14 @@ void Scene51::Update() {
     mCast.UpdateCharacters(1);
 }
 
-void Scene51::Draw() {
+void BeachChaseScene::Draw() {
     GetReturnButton(mButtons)->Draw();
     mSpeechWindow.Draw();
     mCast.DrawCharacters();
     static_cast<Model *>(&mBeach)->Draw();
 }
 
-void Scene51::Exit() {
+void BeachChaseScene::Exit() {
     gSoundManager.StopSeqArc(2, 0);
     mCast.Release();
     ModelResources_ReleaseModel(gModelResources, 2);
@@ -188,7 +188,7 @@ void Scene51::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, "SFL");
 }
 
-void Scene51::SetStep(int step) {
+void BeachChaseScene::SetStep(int step) {
     switch (step) {
     case 0:
         mPauseFrames = 300;
@@ -231,7 +231,7 @@ void Scene51::SetStep(int step) {
     mStep = step;
 }
 
-void Scene51::Speak(int speaker, u32 message, int mode) {
+void BeachChaseScene::Speak(int speaker, u32 message, int mode) {
     mSpeechWindow.Show(message, mode, 120);
     mCast.mSpeaker = speaker;
     mCast.mSpeakerFace = 1;

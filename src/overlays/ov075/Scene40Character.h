@@ -151,7 +151,7 @@ public:
     void ClearLongActOfPairFrom(s64 now);
     BOOL UpdatePatDate();
     void StartTroubleProgress();
-    void GoToScene51();
+    void GoToBeachChase();
     void GoToTogetherScene();
     void GoToScene3C();
     void GoToWedding();
