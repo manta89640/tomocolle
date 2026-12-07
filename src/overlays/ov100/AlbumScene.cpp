@@ -9,40 +9,40 @@
 
 // --- The file's constants ---
 
-static const ScreenPoint sDownButtonSize = {14, 12};
-static const u16 sGoodsFilterOnSequences[4] = {0x26, 0x28, 0x15, 0x17};
-static const ScreenPoint sCountOffset = {0x2A, -2};
-static const ScreenPoint sUpButtonSize = {14, 12};
-static const ScreenPoint sOwnedTextPosition = {3, 0x25};
-static const ScreenPoint sCostumeFilterTouchSize = {42, 24};
-static const ScreenPoint sGoodsFilterTouchSize = {52, 24};
-static const u16 sGoodsFilterSequences[4] = {0x25, 0x27, 0x14, 0x16};
-static const ScreenPoint sUpButtonPosition = {0xF4, 0x45};
-static const ScreenPoint sDownButtonPosition = {0xF4, 0xAF};
-static const ScreenPoint sPriceTextPosition = {0x8C, 0x80};
-static const ScreenPoint sRowsPosition = {0x77, 0x48};
-static const ScreenPoint sTextOffset = {-0x50, -6};
-static const ScreenPoint sScrollBarPosition = {0xF4, 0x69};
-static const ScreenPoint sBackPosition = {0xF2, 0x0D};
-static const ScreenPoint sNumberOffset = {-0x6D, -6};
-static const ScreenPoint sExplainTextPosition = {0x35, 0xA0};
-static const ScreenPoint sBackTouchSize = {24, 22};
-static const ScreenPoint sPriceOffset = {0x34, -2};
-static const ScreenPoint sTabTouchSize = {44, 22};
 static const ScreenPoint sPriceIconOffset = {0x66, 1};
+static const ScreenPoint sCostumeFilterTouchSize = {42, 24};
+static const u16 sGoodsFilterSequences[4] = {0x25, 0x27, 0x14, 0x16};
+static const ScreenPoint sCountOffset = {0x2A, -2};
+static const ScreenPoint sScrollBarPosition = {0xF4, 0x69};
+static const ScreenPoint sRowsPosition = {0x77, 0x48};
+static const ScreenPoint sBackPosition = {0xF2, 0x0D};
+static const u16 sGoodsFilterOnSequences[4] = {0x26, 0x28, 0x15, 0x17};
 static const ScreenPoint sCountTextPosition = {3, 0x34};
+static const ScreenPoint sOwnedTextPosition = {3, 0x25};
+static const ScreenPoint sPriceTextPosition = {0x8C, 0x80};
 static const ScreenPoint sNameTextPosition = {0x3F, 0x90};
+static const ScreenPoint sUpButtonPosition = {0xF4, 0x45};
+static const ScreenPoint sBackTouchSize = {24, 22};
+static const ScreenPoint sDownButtonPosition = {0xF4, 0xAF};
+static const ScreenPoint sTabTouchSize = {44, 22};
+static const ScreenPoint sTextOffset = {-0x50, -6};
+static const ScreenPoint sPriceOffset = {0x34, -2};
+static const ScreenPoint sGoodsFilterTouchSize = {52, 24};
+static const ScreenPoint sUpButtonSize = {14, 12};
+static const ScreenPoint sExplainTextPosition = {0x35, 0xA0};
+static const ScreenPoint sDownButtonSize = {14, 12};
+static const ScreenPoint sNumberOffset = {-0x6D, -6};
 static const u16 sTabOnSequences[5] = {0x2C, 0x2E, 0x30, 0x32, 0x2A};
 static const u16 sCostumeFilterSequences[5] = {0x18, 0x1A, 0x1C, 0x1E, 0x20};
 static const u16 sTabSequences[5] = {0x2B, 0x2D, 0x2F, 0x31, 0x29};
 static const u16 sCostumeFilterOnSequences[5] = {0x19, 0x1B, 0x1D, 0x1F, 0x21};
-static const VecFx32 sCameraTarget = {0, 0xE66, 0};
-static const VecFx32 sLight0Direction = {0, -0xBB8, -0x2328};
-static const VecFx32 sCameraPosition = {0, 0x1CCC, 0xD000};
 static const VecFx32 sLight1Direction = {0x2710, -0x2710, 0};
 static const VecFx32 sItemPosition = {0, 0x800, 0};
 static const VecFx32 sZero = {0, 0, 0};
 static const VecFx32 sRoomPosition = {0, 0x1000, 0};
+static const VecFx32 sCameraTarget = {0, 0xE66, 0};
+static const VecFx32 sLight0Direction = {0, -0xBB8, -0x2328};
+static const VecFx32 sCameraPosition = {0, 0x1CCC, 0xD000};
 static const int sGoodsFilters[4] = {1, 2, 8, 0x10};
 static const ScreenRect sScrollKnobRect = {-8, -8, 16, 16};
 static const int sCostumeFilters[5] = {0, 1, 2, 3, 4};
@@ -52,8 +52,8 @@ static const ScreenPoint sCostumeFilterPositions[5] = {
     {0x1A, 0x2C}, {0x48, 0x2C}, {0x76, 0x2C}, {0xA4, 0x2C}, {0xD2, 0x2C},
 };
 
-static GXRgb sInitLightColors[2] = {GX_RGB(31, 31, 31), GX_RGB(31, 31, 31)};
 static GXRgb sLightColors[2] = {GX_RGB(31, 31, 31), GX_RGB(31, 31, 31)};
+static GXRgb sInitLightColors[2] = {GX_RGB(31, 31, 31), GX_RGB(31, 31, 31)};
 
 // The upper screen's background of each tab: goods, costumes, interiors, the second goods and the third
 static const char *sBgCharNames[5] = {
@@ -165,8 +165,9 @@ static void GetGoodsKinds4To6(Inventory *inventory, Item **list, int *count) {
 // Counts the clothes, and those the player has had (clothes 0 counts as had)
 static void CountClothes(ClothesList *clothes, int *count, int *owned) {
     for (int i = 0; i < clothes->mCount; i++) {
+        const ClothesItem &item = clothes->mItems[i];
         (*count)++;
-        if (clothes->mItems[i].mOwned || clothes->mItems[i].mId == 0) {
+        if (item.mOwned || item.mId == 0) {
             (*owned)++;
         }
     }
@@ -189,9 +190,10 @@ static void GetClothes(ClothesList *clothes, Item **list, int *count, int kind) 
 // Counts the interiors of a kind other than 0, and those the player has had
 static void CountInteriors(InteriorList *interiors, int *count, int *owned) {
     for (int i = 0; i < interiors->mCount; i++) {
-        if (gInteriorTable[interiors->mItems[i].mId].mKind != 0) {
+        const InteriorItem &item = interiors->mItems[i];
+        if (gInteriorTable[item.mId].mKind != 0) {
             (*count)++;
-            if (interiors->mItems[i].mOwned) {
+            if (item.mOwned) {
                 (*owned)++;
             }
         }
@@ -416,7 +418,7 @@ void AlbumListView::SetItems(Item **items, int count) {
 // The rows' numbers, right-aligned
 void AlbumListView::InitNumbers(int *charOffset) {
     for (int i = 0; i < mRowCount; i++) {
-        mNumbers[i].mDrawFlags = NNS_G2D_VERTICALORIGIN_TOP | NNS_G2D_HORIZONTALORIGIN_RIGHT | NNS_G2D_HORIZONTALALIGN_LEFT;
+        mNumbers[i].mDrawFlags = NNS_G2D_VERTICALORIGIN_TOP | NNS_G2D_HORIZONTALORIGIN_LEFT | NNS_G2D_HORIZONTALALIGN_RIGHT;
         mNumbers[i].mTextX = 0;
         mNumbers[i].InitText(&gFonts[0].mFont, 0x1000, 4, 2, *charOffset, 0, 1, 0, 0, 15, mNumberBuffers[i], 2,
                              NNS_G2D_CHARA_COLORMODE_16);
@@ -1254,8 +1256,8 @@ void AlbumList::ShowPrice(int kind, int id) {
 
 // How many things a tab has, and how many of them the player has had; -1 for the tab shown
 void AlbumList::ShowCounts(int tab) {
-    wchar_t number[16];
     wchar_t text[16];
+    wchar_t number[16];
     if (tab < 0) {
         tab = mTab;
     }

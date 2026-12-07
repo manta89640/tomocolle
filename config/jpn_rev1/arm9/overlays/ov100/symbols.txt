@@ -67,24 +67,47 @@ _ZN10AlbumScene4DrawEv kind:function(arm,size=0x94) addr:0x0214e400
 _ZN10AlbumScene4ExitEv kind:function(arm,size=0x12c) addr:0x0214e494
 _ZN10AlbumSceneD1Ev kind:function(arm,size=0x184) addr:0x0214e5c0
 _ZN10AlbumSceneD0Ev kind:function(arm,size=0x18c) addr:0x0214e744
-gStr_IM0_ov100 kind:data(any) addr:0x0214e8d0
-gStr_Ampersand_ov100 kind:data(any) addr:0x0214e8dc
-gStr_Percent_ov100 kind:data(any) addr:0x0214e90c
-gStr_Comma_ov100 kind:data(any) addr:0x0214e98c
-data_ov100_0214e996 kind:data(any) addr:0x0214e996
-gStr_Plus_ov100 kind:data(any) addr:0x0214e9a0
-data_ov100_0214e9aa kind:data(any) addr:0x0214e9aa
-data_ov100_0214e9c0 kind:data(any) addr:0x0214e9c0
-data_ov100_0214e9d8 kind:data(any) addr:0x0214e9d8
-data_ov100_0214e9e4 kind:data(any) addr:0x0214e9e4
-data_ov100_0214e9f0 kind:data(any) addr:0x0214e9f0
-data_ov100_0214e9fc kind:data(any) addr:0x0214e9fc
-data_ov100_0214ea08 kind:data(any) addr:0x0214ea08
-data_ov100_0214ea18 kind:data(any) addr:0x0214ea18
-data_ov100_0214ea28 kind:data(any) addr:0x0214ea28
-gStr__ov100 kind:data(any) addr:0x0214ea3c
-data_ov100_0214ea5c kind:data(any) addr:0x0214ea5c
-data_ov100_0214ea84 kind:data(any) addr:0x0214ea84
+@15390 kind:data(any) addr:0x0214e8d0 local
+sDownButtonSize kind:data(any) addr:0x0214e8d4 local
+sGoodsFilterOnSequences kind:data(any) addr:0x0214e8dc local
+sCountOffset kind:data(any) addr:0x0214e8e4 local
+sUpButtonSize kind:data(any) addr:0x0214e8ec local
+sOwnedTextPosition kind:data(any) addr:0x0214e8f4 local
+sCostumeFilterTouchSize kind:data(any) addr:0x0214e8fc local
+sGoodsFilterTouchSize kind:data(any) addr:0x0214e904 local
+sGoodsFilterSequences kind:data(any) addr:0x0214e90c local
+sUpButtonPosition kind:data(any) addr:0x0214e914 local
+sDownButtonPosition kind:data(any) addr:0x0214e91c local
+sPriceTextPosition kind:data(any) addr:0x0214e924 local
+sRowsPosition kind:data(any) addr:0x0214e92c local
+sTextOffset kind:data(any) addr:0x0214e934 local
+sScrollBarPosition kind:data(any) addr:0x0214e93c local
+sBackPosition kind:data(any) addr:0x0214e944 local
+sNumberOffset kind:data(any) addr:0x0214e94c local
+sExplainTextPosition kind:data(any) addr:0x0214e954 local
+sBackTouchSize kind:data(any) addr:0x0214e95c local
+sPriceOffset kind:data(any) addr:0x0214e964 local
+sTabTouchSize kind:data(any) addr:0x0214e96c local
+sPriceIconOffset kind:data(any) addr:0x0214e974 local
+sCountTextPosition kind:data(any) addr:0x0214e97c local
+sNameTextPosition kind:data(any) addr:0x0214e984 local
+sTabOnSequences kind:data(any) addr:0x0214e98c local
+sCostumeFilterSequences kind:data(any) addr:0x0214e996 local
+sTabSequences kind:data(any) addr:0x0214e9a0 local
+sCostumeFilterOnSequences kind:data(any) addr:0x0214e9aa local
+sCameraTarget kind:data(any) addr:0x0214e9b4 local
+sLight0Direction kind:data(any) addr:0x0214e9c0 local
+sCameraPosition kind:data(any) addr:0x0214e9cc local
+sLight1Direction kind:data(any) addr:0x0214e9d8 local
+sItemPosition kind:data(any) addr:0x0214e9e4 local
+sZero kind:data(any) addr:0x0214e9f0 local
+sRoomPosition kind:data(any) addr:0x0214e9fc local
+sGoodsFilters kind:data(any) addr:0x0214ea08 local
+sScrollKnobRect kind:data(any) addr:0x0214ea18 local
+sCostumeFilters kind:data(any) addr:0x0214ea28 local
+sGoodsFilterPositions kind:data(any) addr:0x0214ea3c local
+sTabPositions kind:data(any) addr:0x0214ea5c local
+sCostumeFilterPositions kind:data(any) addr:0x0214ea84 local
 data_ov100_0214eac0 kind:data(any) addr:0x0214eac0
 data_ov100_0214eac8 kind:data(any) addr:0x0214eac8
 data_ov100_0214eadc kind:data(any) addr:0x0214eadc
