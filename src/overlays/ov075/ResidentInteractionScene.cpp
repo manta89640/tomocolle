@@ -4758,6 +4758,8 @@ void InteractionGiftPage::SetItem(int item, int value) {
 
 // Whether the gift solves the character's trouble (kind 1 for goods, 3 for clothes); if so the trouble ends, and with
 // a count above 0 it counts as solved and makes the character lucky with a chance of 400 in a thousand
+#pragma push
+#pragma opt_propagation off
 BOOL InteractionGiftPage::SolveTrouble(InteractionGift *gift, int count) {
     s64 now = mContext->mClock->mSeconds;
     BOOL solved = FALSE;
@@ -4771,7 +4773,9 @@ BOOL InteractionGiftPage::SolveTrouble(InteractionGift *gift, int count) {
     }
     if (solved) {
         InteractionCharacter *character = mCharacter;
-        const TroubleInfo *trouble = GetTrouble(character);
+        u8 id = character->mTroubleId;
+        u8 category = character->mTroubleCategory;
+        const TroubleInfo *trouble = &gTroubleInfoTables[category][id];
         if (trouble->hasTarget != 0 && gift->mItem.InventoryItem::mId == character->mTroubleTarget) {
             if (trouble->kind == 1 && gift->mGiftKind == 0) {
                 mGotTarget = TRUE;
@@ -4788,6 +4792,7 @@ BOOL InteractionGiftPage::SolveTrouble(InteractionGift *gift, int count) {
     }
     return solved;
 }
+#pragma pop
 
 // The character's state for the item it was given (mItem: 0 to 19)
 void InteractionGiftPage::StartCharacterReaction() {
