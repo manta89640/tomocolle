@@ -1130,7 +1130,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.SetItem(mContext->mUnknown14, mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 3:
@@ -1141,7 +1141,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 4:
@@ -1152,7 +1152,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 5:
@@ -1192,7 +1192,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.SetItem(0, 30);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mTouchPage.SetMenuDisabled(TRUE);
         mNextPage = PAGE_GIFT;
         break;
@@ -1203,7 +1203,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.SetItem(3, -30);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mTouchPage.SetMenuDisabled(TRUE);
         mNextPage = PAGE_GIFT;
         break;
@@ -1236,7 +1236,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.mReaction = 28;
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mTouchPage.SetMenuDisabled(TRUE);
         mNextPage = PAGE_GIFT;
         break;
@@ -1246,7 +1246,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.mReaction = 17;
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mTouchPage.SetMenuDisabled(TRUE);
         mNextPage = PAGE_GIFT;
         break;
@@ -1256,7 +1256,7 @@ void InteractionPages::UpdateTouchPage() {
         mGiftPage.mReaction = 29;
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mTouchPage.SetMenuDisabled(TRUE);
         mNextPage = PAGE_GIFT;
         break;
@@ -1332,7 +1332,7 @@ void InteractionPages::UpdateTalkPage() {
         mGiftPage.SetItem(mContext->mUnknown14, mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 7:
@@ -1342,7 +1342,7 @@ void InteractionPages::UpdateTalkPage() {
         mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 8:
@@ -1352,7 +1352,7 @@ void InteractionPages::UpdateTalkPage() {
         mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 9:
@@ -1362,7 +1362,7 @@ void InteractionPages::UpdateTalkPage() {
         mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         break;
     case 10:
@@ -1400,7 +1400,7 @@ void InteractionPages::UpdateGiftPage() {
         mGiftPage.mReaction = 7;
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mNextPage = PAGE_GIFT;
         PlayMusic(mCharacter->ChooseMusic());
         gSoundManager.MoveSeqVolume(0, 127, 120);
@@ -1448,7 +1448,7 @@ void InteractionPages::UpdateListGivePage() {
         mGiftPage.SetItem(reaction, value);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mNextPage = PAGE_GIFT;
@@ -1564,7 +1564,7 @@ void InteractionPages::UpdateKeyboardPage() {
             mGiftPage.SetItem(0, 0);
             mGiftPage.mNextState = 1;
             mGiftPage.mStep = 0;
-            mGiftPage.mUnknown08 = 0;
+            mGiftPage.mFrames = 0;
             mProfilePage.ShowProfile();
             mProfilePage.SetSwitchable(FALSE);
             mNextPage = PAGE_GIFT;
@@ -1616,7 +1616,7 @@ void InteractionPages::UpdateKeyboardPage() {
             mGiftPage.SetItem(0, 0);
             mGiftPage.mNextState = 1;
             mGiftPage.mStep = 0;
-            mGiftPage.mUnknown08 = 0;
+            mGiftPage.mFrames = 0;
             mProfilePage.ShowProfile();
             mProfilePage.SetSwitchable(FALSE);
             mNextPage = PAGE_GIFT;
@@ -1671,7 +1671,7 @@ void InteractionPages::UpdateOptionPage() {
         mGiftPage.SetItem(0, 0);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
-        mGiftPage.mUnknown08 = 0;
+        mGiftPage.mFrames = 0;
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mNextPage = PAGE_GIFT;
@@ -3971,8 +3971,8 @@ void InteractionGiftPage::Init(InteractionContext *context, InteractionCharacter
     mActive = TRUE;
     mNextState = STATE_NONE;
     mState = STATE_NONE;
-    mUnknown08 = 0;
-    mUnknown0C = 0;
+    mFrames = 0;
+    mWaitFrames = 0;
     mStep = 0;
     mReaction = 0;
 }
@@ -3999,8 +3999,8 @@ void InteractionGiftPage::Update() {
     case STATE_6:
         Update6();
         break;
-    case STATE_7:
-        Update7();
+    case STATE_WAIT_TROUBLE_METER:
+        UpdateAfterTroubleMeter();
         break;
     case STATE_8:
         Update8();
@@ -4042,6 +4042,31 @@ void InteractionGiftPage::UpdateHoldItem() {
     mNextState = STATE_3;
 }
 
+void InteractionGiftPage::UpdateAfterTroubleMeter() {
+    switch (mStep) {
+    case 0:
+        if (mProfilePage->mTroubleMeter.mState == InteractionMeter::STATE_ARRIVED) {
+            mStep++;
+            mFrames = 0;
+        }
+        break;
+    case 1:
+        mFrames++;
+        mWaitFrames = 45;
+        if (mFrames <= mWaitFrames) {
+            return;
+        }
+        if (mContext->mCharacter->mTroubleCategory != 4 || mContext->mCharacter->mTroubleState != 4) {
+            PlayMusic(mCharacter->ChooseMusic());
+            gSoundManager.MoveSeqVolume(0, 127, 120);
+        }
+        gSoundManager.LoadGroup(77);
+        mCharacter->SetState(0);
+        mNextState = STATE_RESET;
+        break;
+    }
+}
+
 void InteractionGiftPage::UpdateWaitMessages() {
     if (mContext->mMessageSequence->mReturnState == STATE_HOLD_THEN_B) {
         mTouch->Update();
@@ -4050,7 +4075,7 @@ void InteractionGiftPage::UpdateWaitMessages() {
     InteractionMessageSequence *sequence = mContext->mMessageSequence;
     if (sequence->mLastState == InteractionMessageSequence::STATE_DONE) {
         mNextState = sequence->mReturnState;
-        mUnknown08 = 0;
+        mFrames = 0;
     }
 }
 
@@ -5139,6 +5164,26 @@ void InteractionKeyboardPage::Update() {
         MI_CpuClear16(mInitialText, sizeof(mInitialText));
         mNextState = STATE_NONE;
         return;
+    }
+}
+
+void InteractionKeyboardPage::ShowText(const wchar_t *text) {
+    MI_CpuClear16(mText, sizeof(mText));
+    mLength = 0;
+    NNS_G2dCharCanvasClear(&mCharBox.mCanvas, 0);
+    while (mLength < 16) {
+        u16 character = text[mLength];
+        if (character == 0) {
+            return;
+        }
+        mText[mLength] = character;
+        int x = mLength * 13 + 5;
+        const NNSG2dFont *font = mCharBox.mFont;
+        mCharBox.mCharX = x - (NNS_G2dFontGetCharWidths(font, character)->charWidth >> 1);
+        mCharBox.SetChar(character);
+        mCharBox.Redraw();
+        mCharBox.Transfer();
+        mLength++;
     }
 }
 

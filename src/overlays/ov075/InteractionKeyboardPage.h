@@ -23,7 +23,7 @@ public:
     void Update(); // 0x02159E58
     void Open();   // 0x02159EC4
     void Type();   // 0x0215A368
-    void ShowText(); // 0x0215ADD4
+    void ShowText(const wchar_t *text); // 0x0215ADD4
     void Draw();   // 0x0215AEF8
 
     /* 0x0000 */ int mState;
@@ -34,7 +34,7 @@ public:
     /* 0x0014 */ SoftKeyboard mKeyboard;
     /* 0x600C */ ObjCharBox mCharBox;
     /* 0x61C8 */ int mUnknown61C8;
-    /* 0x61CC */ int mUnknown61CC;
+    /* 0x61CC */ int mLength;
     /* 0x61D0 */ int mUnknown61D0;
     /* 0x61D4 */ wchar_t mText[17];
     /* 0x61F6 */ wchar_t mInitialText[17];

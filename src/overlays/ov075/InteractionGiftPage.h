@@ -26,7 +26,7 @@ public:
         STATE_4 = 4,             // 0x02155AE0
         STATE_5 = 5,             // 0x021560AC
         STATE_6 = 6,             // 0x021565A0
-        STATE_7 = 7,             // 0x021564D4
+        STATE_WAIT_TROUBLE_METER = 7,
         STATE_8 = 8,             // 0x02156A50
         STATE_9 = 9,
         STATE_WAIT_MESSAGES = 10, // Holds the item while the message chain runs (chain 12)
@@ -45,7 +45,7 @@ public:
     void Update4();
     void Update5();
     void Update6();
-    void Update7();
+    void UpdateAfterTroubleMeter();
     void Update8();
     void UpdateWaitMessages();
     void UpdateLeaveA();
@@ -63,8 +63,8 @@ public:
 
     /* 0x00 */ int mState;
     /* 0x04 */ int mNextState;
-    /* 0x08 */ int mUnknown08;
-    /* 0x0C */ int mUnknown0C;
+    /* 0x08 */ int mFrames;
+    /* 0x0C */ int mWaitFrames;
     /* 0x10 */ int mStep;
     /* 0x14 */ int mReaction; // What the character reacts to, as the controller sets it
     /* 0x18 */ BOOL mActive;
