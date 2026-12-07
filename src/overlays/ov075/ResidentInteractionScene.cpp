@@ -1373,8 +1373,6 @@ void InteractionPages::UpdateTalkPage() {
     }
 }
 
-// The gift page: when it is done, the option page (if the gift was the one asked for and the first panel is not
-// all done), the reaction to finishing it, or back to the touch page
 void InteractionPages::UpdateGiftPage() {
     mProfilePage.Update();
     mCounter.Update();
@@ -1382,13 +1380,13 @@ void InteractionPages::UpdateGiftPage() {
     if (mGiftPage.mState != InteractionGiftPage::STATE_RESET) {
         return;
     }
-    BOOL gotTarget = mGiftPage.mUnknown6C;
+    BOOL satisfactionMeterFilled = mGiftPage.mSatisfactionMeterFilled;
     BOOL allDone = FALSE;
-    if (gotTarget) {
+    if (satisfactionMeterFilled) {
         mOptionPage.UpdateDone();
         allDone = mOptionPage.IsAllDone();
     }
-    if (gotTarget) {
+    if (satisfactionMeterFilled) {
         if (!allDone) {
             mOptionPage.mResetCharacterOnOpen = 0;
             mOptionPage.mNextState = InteractionOptionPage::STATE_OPEN;
@@ -4140,8 +4138,8 @@ void InteractionGiftPage::Init(InteractionContext *context, InteractionCharacter
     mCounter = counter;
     mLucky = FALSE;
     mGotTarget = FALSE;
-    mUnknown68 = -1;
-    mUnknown6C = 0;
+    mExcludedRewardItemId = -1;
+    mSatisfactionMeterFilled = FALSE;
     mResumeReactionAfterReward = 0;
     mItem = -1;
     mValue = 0;
@@ -4170,11 +4168,11 @@ void InteractionGiftPage::Update() {
     case STATE_4:
         Update4();
         break;
-    case STATE_5:
-        Update5();
+    case STATE_APPLY_REACTION:
+        UpdateApplyReaction();
         break;
-    case STATE_6:
-        Update6();
+    case STATE_FINISH_REACTION:
+        UpdateFinishReaction();
         break;
     case STATE_WAIT_TROUBLE_METER:
         UpdateAfterTroubleMeter();
@@ -4200,7 +4198,7 @@ void InteractionGiftPage::Update() {
         mNextState = STATE_NONE;
         mLucky = FALSE;
         mGotTarget = FALSE;
-        mUnknown68 = -1;
+        mExcludedRewardItemId = -1;
         mResumeReactionAfterReward = 0;
         mItem = -1;
         break;
@@ -4217,6 +4215,213 @@ void InteractionGiftPage::UpdateHoldItem() {
     mItemModel->mMotion.mOffered = TRUE;
     gSoundManager.StartSeqArc(1, 10, 3);
     mNextState = STATE_3;
+}
+
+void InteractionGiftPage::UpdateApplyReaction() {
+    if (mCharacter->mState != 0x33) {
+        return;
+    }
+    mProfilePage->ShowFavoriteFoods();
+    mProfilePage->ShowFavoriteItem();
+    mProfilePage->ShowDislikedItem();
+
+    {
+        InteractionCharacter *character = mCharacter;
+        if (character->IsInTrouble() && GetTrouble(character)->kind == 8 &&
+            (mItem == 18 || mItem == 0 || mItem == 1 || mItem == 5 || mItem == 6 ||
+             mCharacter->mPrevState == 0x71 || mCharacter->mPrevState == 0x7E || mCharacter->mPrevState == 0x85)) {
+            mCharacter->SetState(0xA4);
+            return;
+        }
+    }
+    {
+        InteractionCharacter *character = mCharacter;
+        if (character->IsInTrouble() && GetTrouble(character)->kind == 8 &&
+            static_cast<u32>(mCharacter->mPrevState - 0x5D) <= 1) {
+            gSoundManager.MoveSeqVolume(0, 0, 60);
+            mCharacter->SetState(0xA3);
+            return;
+        }
+    }
+    if (mProfilePage->mMeterKind == InteractionProfilePage::METER_TROUBLE) {
+        if (mCharacter->mPrevState == 0x36) {
+            mCharacter->mTroubleProgress = 200;
+        } else {
+            mCharacter->AddTroubleProgress(mValue);
+        }
+        mProfilePage->MoveMeters(mSatisfactionMeterFilled);
+        mCharacter->FinishTroubleIfFull(mContext->mClock->mSeconds);
+        mNextState = STATE_WAIT_TROUBLE_METER;
+        mStep = 0;
+        return;
+    }
+    {
+        InteractionCharacter *character = mCharacter;
+        if (character->IsInTrouble() && GetTrouble(character)->kind == 15) {
+            InteractionCharacter *reacting = mCharacter;
+            if (reacting->mPrevState == 0x36) {
+                SetValue(GetTrouble(reacting)->satisfaction);
+                mCharacter->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(mCharacter)->cooldownMinutes * 60;
+                mCharacter->mTroubleState = 3;
+                mCharacter->mMood = 0;
+                mCharacter->ClearLongActOfPair();
+                AddTroublesSolved(1);
+                SetLucky(TRUE, 400);
+                mExcludedRewardItemId = 205;
+                mCharacter->SetState(0x75);
+                mStep = 0;
+                return;
+            }
+        }
+    }
+    {
+        InteractionCharacter *character = mCharacter;
+        if (character->IsInTrouble() && GetTrouble(character)->kind == 16) {
+            InteractionCharacter *reacting = mCharacter;
+            if (reacting->mPrevState == 0x36) {
+                SetValue(GetTrouble(reacting)->satisfaction);
+                mCharacter->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(mCharacter)->cooldownMinutes * 60;
+                mCharacter->mTroubleState = 3;
+                mCharacter->mMood = 0;
+                mCharacter->ClearLongActOfPair();
+                AddTroublesSolved(1);
+                SetLucky(TRUE, 400);
+                mExcludedRewardItemId = 204;
+                mCharacter->SetState(0x79);
+                mStep = 0;
+                return;
+            }
+        }
+    }
+    mSatisfactionMeterFilled = mCharacter->AddSatisfaction(mValue);
+    mProfilePage->MoveMeters(mSatisfactionMeterFilled);
+    mCounter->AddTimes60(mValue);
+    mNextState = STATE_FINISH_REACTION;
+    mStep = 0;
+}
+
+void InteractionGiftPage::UpdateFinishReaction() {
+    switch (mStep) {
+    case 0:
+        if (mProfilePage->mSatisfactionMeter.mLevelChanged) {
+            mCharacter->SetState(0x8D);
+            mStep = 1;
+            return;
+        }
+        if (mProfilePage->mSatisfactionMeter.mState != InteractionMeter::STATE_ARRIVED ||
+            mProfilePage->mSatisfactionMeter.mLevelChanged) {
+            return;
+        }
+        if (mProfilePage->mSatisfactionMeter.mDistance != 0) {
+            mStep = 2;
+            mFrames = 0;
+        } else {
+            mStep = 3;
+            mCounter->mState = InteractionCounterDisplay::STATE_START;
+        }
+        return;
+    case 1:
+        if (mCharacter->mState != 0x8E) {
+            return;
+        }
+        mStep = 0;
+        mProfilePage->mSatisfactionMeter.Start();
+        return;
+    case 2:
+        mFrames++;
+        mWaitFrames = 45;
+        if (mFrames <= mWaitFrames) {
+            return;
+        }
+        mStep = 3;
+        mCounter->mState = InteractionCounterDisplay::STATE_START;
+        return;
+    case 3:
+        if (mCounter->mState != InteractionCounterDisplay::STATE_ARRIVED) {
+            return;
+        }
+        if (mCounter->mChange != 0) {
+            mStep = 4;
+            mFrames = 0;
+            return;
+        }
+        mStep = 5;
+        mFrames = 0;
+        return;
+    case 4:
+        mFrames++;
+        mWaitFrames = 45;
+        if (mFrames <= mWaitFrames) {
+            return;
+        }
+        mStep = 5;
+        mFrames = 0;
+        return;
+    case 5: {
+        BOOL restartMusic = TRUE;
+        if (mContext->mSceneId == 0x40) {
+            if (mGotTarget && !mSatisfactionMeterFilled) {
+                InteractionGift reward;
+                reward.Set(0, ChooseItem(1, 3, -1));
+                mCharacter->SetGift(&reward);
+                mCharacter->SetState(0x8A);
+                mNextState = STATE_RECEIVE_REWARD;
+                mStep = 0;
+            } else if (mLucky && !mSatisfactionMeterFilled) {
+                InteractionGift reward;
+                reward.Set(0, ChooseItem(1, 3, mExcludedRewardItemId));
+                mCharacter->SetGift(&reward);
+                mCharacter->SetState(0x89);
+                mNextState = STATE_RECEIVE_REWARD;
+                mStep = 0;
+            } else if (!GetGameFlags(0x10) && mSatisfactionMeterFilled) {
+                mCharacter->SetState(0);
+                mContext->mMessageSequence->mReturnState = STATE_RESET;
+                mNextState = STATE_WAIT_MESSAGES;
+                mContext->mMessageSequence->mEntry = 13;
+                mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+            } else if (mCharacter->IsProgressingTrouble()) {
+                mProfilePage->ChooseMeterKind();
+                mProfilePage->ShowMeterLabel();
+                mProfilePage->MoveMeters(FALSE);
+                mNextState = STATE_WAIT_TROUBLE_METER;
+                mStep = 0;
+                restartMusic = FALSE;
+            } else {
+                mCharacter->SetState(0);
+                mNextState = STATE_RESET;
+            }
+        } else if (mContext->mSceneId == 0x6C) {
+            if (gSceneMemory.mTutorialStep == 12) {
+                mContext->mSpeechWindow->Hide();
+                mCharacter->SetState(0);
+                mStep = 0;
+                mFrames = 0;
+                mNextState = STATE_LEAVE_A;
+            } else if (gSceneMemory.mTutorialStep == 22) {
+                mContext->mSpeechWindow->Hide();
+                mCharacter->SetState(0);
+                mStep = 0;
+                mFrames = 0;
+                mNextState = STATE_LEAVE_B;
+            }
+        }
+        if (!restartMusic) {
+            return;
+        }
+        if (mSatisfactionMeterFilled) {
+            gSceneManager.SetSoundGroup(14);
+            gSoundManager.StartSeqIfNotPlaying(0, 21);
+            gSoundManager.MoveSeqVolume(0, 127, 120);
+            gSoundManager.LoadGroup(77);
+        } else {
+            PlayMusic(mCharacter->ChooseMusic());
+            gSoundManager.MoveSeqVolume(0, 127, 120);
+            gSoundManager.LoadGroup(77);
+        }
+        break;
+    }
+    }
 }
 
 void InteractionGiftPage::UpdateAfterTroubleMeter() {
@@ -4305,7 +4510,7 @@ void InteractionGiftPage::UpdateReceiveReward() {
             mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         } else if (GetGameFlags(0x400)) {
             if (mResumeReactionAfterReward) {
-                mNextState = STATE_5;
+                mNextState = STATE_APPLY_REACTION;
                 mCharacter->SetState(0x85);
             } else {
                 mCharacter->SetState(0);
@@ -4328,7 +4533,7 @@ void InteractionGiftPage::UpdateReceiveReward() {
             mNextState = STATE_RESET;
             return;
         }
-        mNextState = STATE_5;
+        mNextState = STATE_APPLY_REACTION;
         mCharacter->SetState(0x85);
         break;
     }

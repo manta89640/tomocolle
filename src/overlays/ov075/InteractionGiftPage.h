@@ -24,8 +24,8 @@ public:
         STATE_HOLD_ITEM = 2,
         STATE_3 = 3,             // 0x02155788
         STATE_4 = 4,             // 0x02155AE0
-        STATE_5 = 5,             // 0x021560AC
-        STATE_6 = 6,             // 0x021565A0
+        STATE_APPLY_REACTION = 5,
+        STATE_FINISH_REACTION = 6,
         STATE_WAIT_TROUBLE_METER = 7,
         STATE_RECEIVE_REWARD = 8,
         STATE_9 = 9,
@@ -43,8 +43,8 @@ public:
     void UpdateHoldItem();
     void Update3();
     void Update4();
-    void Update5();
-    void Update6();
+    void UpdateApplyReaction();
+    void UpdateFinishReaction();
     void UpdateAfterTroubleMeter();
     void UpdateReceiveReward();
     void UpdateWaitMessages();
@@ -74,8 +74,8 @@ public:
     /* 0x5C */ int mValue;
     /* 0x60 */ BOOL mLucky; // Set by SetLucky with a chance in a thousand
     /* 0x64 */ BOOL mGotTarget; // The gift was the very item the trouble was about (its target)
-    /* 0x68 */ int mUnknown68;
-    /* 0x6C */ int mUnknown6C;
+    /* 0x68 */ int mExcludedRewardItemId;
+    /* 0x6C */ BOOL mSatisfactionMeterFilled;
     /* 0x70 */ BOOL mResumeReactionAfterReward;
     /* 0x74 */ InteractionCharacterTouch *mTouch;
     /* 0x78 */ InteractionProfilePage *mProfilePage;
