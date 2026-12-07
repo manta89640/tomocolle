@@ -540,8 +540,9 @@ void MakeUpScene::SetState(int state) {
 
 // Whether the two make up: by a chance of a quarter of how much they like each other, plus 25, in 100
 BOOL MakeUpScene::DecideMakeUp(MakeUpCharacter *first, MakeUpCharacter *second) {
-    int chance = (second->mRelationMeter[first->mIndex] + first->mRelationMeter[second->mIndex]) / 4 + 25;
-    return chance > MATH_Rand16(&gRandom, 100);
+    const u8 secondMeter = second->mRelationMeter[first->mIndex];
+    const u8 firstMeter = first->mRelationMeter[second->mIndex];
+    return MATH_Rand16(&gRandom, 100) < (firstMeter + secondMeter) / 4 + 25;
 }
 
 // What making up, or not, does to the two: friends, lovers or spouses again; or friends no more, or lovers and
@@ -561,18 +562,15 @@ void MakeUpScene::ApplyResult(BOOL madeUp) {
     if (madeUp) {
         u8 rank = RELATION_FRIENDS;
         BOOL fighting = FALSE;
-        switch (mCharacters[0].mRelationRank[mCharacters[1].mIndex]) {
-        case RELATION_FRIENDS_FIGHTING:
+        u8 relation = mCharacters[0].mRelationRank[mCharacters[1].mIndex];
+        if (relation == RELATION_FRIENDS_FIGHTING) {
             fighting = TRUE;
-            break;
-        case RELATION_LOVERS_FIGHTING:
+        } else if (relation == RELATION_LOVERS_FIGHTING) {
             fighting = TRUE;
             rank = RELATION_LOVERS;
-            break;
-        case RELATION_SPOUSES_FIGHTING:
+        } else if (relation == RELATION_SPOUSES_FIGHTING) {
             fighting = TRUE;
             rank = RELATION_SPOUSES;
-            break;
         }
         if (fighting) {
             mCharacters[0].SetRelation(mCharacters[1].mIndex, rank, 100);
@@ -582,14 +580,13 @@ void MakeUpScene::ApplyResult(BOOL madeUp) {
         mCharacters[1].mMood = 0;
         return;
     }
-    switch (mCharacters[0].mRelationRank[mCharacters[1].mIndex]) {
-    case RELATION_FRIENDS_FIGHTING:
+    u8 relation = mCharacters[0].mRelationRank[mCharacters[1].mIndex];
+    if (relation == RELATION_FRIENDS_FIGHTING) {
         mCharacters[0].SetRelation(mCharacters[1].mIndex, RELATION_NONE, 100);
         mCharacters[1].SetRelation(mCharacters[0].mIndex, RELATION_NONE, 100);
         mCharacters[0].mMood = 0;
         mCharacters[0].ClearTrouble();
-        break;
-    case RELATION_LOVERS_FIGHTING: {
+    } else if (relation == RELATION_LOVERS_FIGHTING) {
         s64 time = Clock_GetSeconds(gGameClock);
         mCharacters[0].ClearTrouble();
         mCharacters[0].mTroubleCategory = 3;
@@ -599,20 +596,16 @@ void MakeUpScene::ApplyResult(BOOL madeUp) {
         mCharacters[0].mTroubleEnd =
             time + gTroubleInfoTables[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].minutes * 60;
         mCharacters[0].mMood = 0;
-        break;
-    }
-    case RELATION_SPOUSES_FIGHTING: {
+    } else if (relation == RELATION_SPOUSES_FIGHTING) {
         s64 time = Clock_GetSeconds(gGameClock);
         mCharacters[0].ClearTrouble();
         mCharacters[0].mTroubleCategory = 3;
         mCharacters[0].mTroubleId = 6;
-        mCharacters[0].mTroubleState = 1;
         mCharacters[0].mTroubleTarget = mCharacters[1].mIndex;
+        mCharacters[0].mTroubleState = 1;
         mCharacters[0].mTroubleEnd =
             time + gTroubleInfoTables[mCharacters[0].mTroubleCategory][mCharacters[0].mTroubleId].minutes * 60;
         mCharacters[0].mMood = 0;
-        break;
-    }
     }
 }
 
