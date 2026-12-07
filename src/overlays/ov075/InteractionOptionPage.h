@@ -18,13 +18,30 @@
 // The name is descriptive: no name of this class survives in the ROM.
 class InteractionOptionPage {
 public:
+    enum State {
+        STATE_NONE,
+        STATE_OPEN,
+        STATE_OVERVIEW,
+        STATE_CHOOSE_ACTIVITIES,
+        STATE_CHOOSE_GOODS,
+        STATE_CHANGE_ROOM,
+        STATE_CLOSE_FROM_OVERVIEW,
+        STATE_FADE_OUT,
+        STATE_FADE_IN,
+        STATE_WAIT_MESSAGES,
+        STATE_CLOSE,
+        STATE_DONE,
+    };
+
     void Init(InteractionContext *context, int *charOffset); // 0x0215AF4C
     void Update();                                       // 0x0215B984
     void Draw();                                         // 0x0215BAC8
-    void UpdateChooseB();                                // 0x0215C184
-    void UpdateChooseC();                                // 0x0215C220
-    void UpdateGoToScene38();                            // 0x0215C2C4: the interior marked owned, the menu kept
-    void UpdateEndWithResult3();                             // 0x0215C36C
+    void UpdateOpen();
+    void UpdateOverview();
+    void UpdateChooseActivity();                                // 0x0215C184
+    void UpdateChooseGoods();                                // 0x0215C220
+    void UpdateChangeRoom();
+    void CloseFromOverview();                             // 0x0215C36C
     void UpdateWaitMessages();                           // 0x0215C388
     void ShowPanel(int panel);                           // 0x0215C3B0
     void UpdateDone();                                   // 0x0215C6B4
@@ -33,7 +50,7 @@ public:
     /* 0x0000 */ int mState;
     /* 0x0004 */ int mNextState;
     /* 0x0008 */ int mFrames;
-    /* 0x000C */ int mUnknown000C;
+    /* 0x000C */ BOOL mResetCharacterOnOpen;
     /* 0x0010 */ int mResult;   // For the controller: what was chosen (0, 1, 3)
     /* 0x0014 */ InteractionContext *mContext;
     /* 0x0018 */ InteractionGift mGift;

@@ -1217,8 +1217,8 @@ void InteractionPages::UpdateTouchPage() {
         break;
     case 11:
         mOptionPage.UpdateDone();
-        mOptionPage.mUnknown000C = 0;
-        mOptionPage.mNextState = 1;
+        mOptionPage.mResetCharacterOnOpen = 0;
+        mOptionPage.mNextState = InteractionOptionPage::STATE_OPEN;
         mTouchPage.SetMenuDisabled(TRUE);
         mWaitingForLayout = TRUE;
         mRequestedLayout = 4;
@@ -1390,8 +1390,8 @@ void InteractionPages::UpdateGiftPage() {
     }
     if (gotTarget) {
         if (!allDone) {
-            mOptionPage.mUnknown000C = 0;
-            mOptionPage.mNextState = 1;
+            mOptionPage.mResetCharacterOnOpen = 0;
+            mOptionPage.mNextState = InteractionOptionPage::STATE_OPEN;
             mWaitingForLayout = TRUE;
             mRequestedLayout = 4;
             mNextPage = PAGE_OPTIONS;
@@ -1623,8 +1623,8 @@ void InteractionPages::UpdateKeyboardPage() {
             break;
         }
         case 1:
-            mOptionPage.mUnknown000C = 0;
-            mOptionPage.mNextState = 1;
+            mOptionPage.mResetCharacterOnOpen = 0;
+            mOptionPage.mNextState = InteractionOptionPage::STATE_OPEN;
             mNextPage = PAGE_OPTIONS;
             break;
         }
@@ -1645,7 +1645,7 @@ void InteractionPages::UpdateKeyboardPage() {
 // or the keyboard for a motto
 void InteractionPages::UpdateOptionPage() {
     mOptionPage.Update();
-    if (mOptionPage.mState == 10) {
+    if (mOptionPage.mState == InteractionOptionPage::STATE_CLOSE) {
         switch (mOptionPage.mResult) {
         case 0:
         case 1:
@@ -1660,7 +1660,7 @@ void InteractionPages::UpdateOptionPage() {
             mWaitingForLayout = TRUE;
             break;
         }
-    } else if (mOptionPage.mState == 11) {
+    } else if (mOptionPage.mState == InteractionOptionPage::STATE_DONE) {
     switch (mOptionPage.mResult) {
     case 0:
     case 1: {
@@ -5155,6 +5155,59 @@ void InteractionKeyboardPage::Draw() {
 
 // --- Page 9 (pages+0x214B0) ---------------------------------------------------------------------------------------
 
+void InteractionOptionPage::Update() {
+    mState = mNextState;
+    switch (mState) {
+    case STATE_OPEN:
+        UpdateOpen();
+        return;
+    case STATE_OVERVIEW:
+        UpdateOverview();
+        return;
+    case STATE_CHOOSE_ACTIVITIES:
+        UpdateChooseActivity();
+        return;
+    case STATE_CHOOSE_GOODS:
+        UpdateChooseGoods();
+        return;
+    case STATE_CHANGE_ROOM:
+        UpdateChangeRoom();
+        return;
+    case STATE_CLOSE_FROM_OVERVIEW:
+        CloseFromOverview();
+        return;
+    case STATE_FADE_OUT: {
+        mFrames++;
+        int brightness = MATH_CLAMP(mFrames * 2, 0, 16);
+        ScreenControl_SetBlendBrightness(&gScreenControl, 0x3F00, brightness);
+        if (mFrames >= 8) {
+            ShowPanel(mNextPanel);
+            mNextState = STATE_FADE_IN;
+            mFrames = 0;
+        }
+        return;
+    }
+    case STATE_FADE_IN: {
+        mFrames++;
+        int brightness = MATH_CLAMP(mFrames * 2, 0, 16);
+        ScreenControl_SetBlendBrightness(&gScreenControl, 0x3F00, 16 - brightness);
+        if (mFrames >= 8) {
+            mNextState = mNextPanel;
+            mFrames = 0;
+        }
+        return;
+    }
+    case STATE_WAIT_MESSAGES:
+        UpdateWaitMessages();
+        return;
+    case STATE_CLOSE:
+        mNextState = STATE_DONE;
+        return;
+    case STATE_DONE:
+        return;
+    }
+}
+
 void InteractionOptionPage::Draw() {
     mTitle.Draw();
     for (int i = 0; i < 4; i++) {
@@ -5178,7 +5231,138 @@ void InteractionOptionPage::Draw() {
 // The goods of the third panel
 static const int sOptionGoods[8] = {236, 241, 243, 242, 239, 240, 237, 238};
 
-void InteractionOptionPage::UpdateChooseB() {
+void InteractionOptionPage::UpdateOpen() {
+    if (mResetCharacterOnOpen == 1) {
+        mContext->mCharacter->SetState(0);
+    }
+
+    for (int i = 0; i < 4; i++) {
+        if (mDoneA[i]) {
+            mButtonsA[i].SetDone(TRUE);
+            mTextsA[i].mColor = 9;
+        }
+    }
+    for (int i = 0; i < 6; i++) {
+        if (mDoneB[i]) {
+            mButtonsB[i].SetDone(TRUE);
+            mTextsB[i].mColor = 9;
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        if (mDoneC[i]) {
+            mButtonsC[i].SetDone(TRUE);
+            mTextsC[i].mColor = 9;
+        }
+    }
+
+    mTitle.mSprite.mVisible = TRUE;
+    mTitle.mMessage = 137;
+    NNS_G2dCharCanvasClear(&mTitle.mCanvas, 0);
+    mTitle.DrawAll();
+    mBackButton.mVisible = FALSE;
+    for (int i = 0; i < 4; i++) {
+        mButtonsA[i].mVisible = TRUE;
+        mTextsA[i].mSprite.mVisible = TRUE;
+        NNS_G2dCharCanvasClear(&mTextsA[i].mCanvas, 0);
+        mTextsA[i].DrawAll();
+        mSpritesA[i].mVisible = mDoneA[i] != FALSE;
+    }
+    for (int i = 0; i < 6; i++) {
+        mButtonsB[i].mVisible = FALSE;
+        mTextsB[i].mSprite.mVisible = FALSE;
+        NNS_G2dCharCanvasClear(&mTextsB[i].mCanvas, 0);
+        mTextsB[i].DrawAll();
+        mSpritesB[i].mVisible = FALSE;
+    }
+    for (int i = 0; i < 8; i++) {
+        mButtonsC[i].mVisible = FALSE;
+        mTextsC[i].mSprite.mVisible = FALSE;
+        NNS_G2dCharCanvasClear(&mTextsC[i].mCanvas, 0);
+        mTextsC[i].DrawAll();
+        mSpritesC[i].mVisible = FALSE;
+    }
+
+    if (GetGameFlags(0x10)) {
+        mNextState = STATE_OVERVIEW;
+        mFrames = 0;
+    } else {
+        SetGameFlags(0x10, TRUE);
+        mContext->mMessageSequence->mReturnState = STATE_OVERVIEW;
+        mNextState = STATE_WAIT_MESSAGES;
+        mFrames = 0;
+        mContext->mMessageSequence->mEntry = 14;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+    }
+}
+
+void InteractionOptionPage::UpdateOverview() {
+    int chosen = -1;
+    for (int i = 0; i < 4; i++) {
+        if (mActive && SpriteButton_Update(&mButtonsA[i])) {
+            chosen = i;
+        }
+    }
+    switch (chosen) {
+    case 0:
+        if (GetGameFlags(0x20)) {
+            mNextState = STATE_FADE_OUT;
+            mFrames = 0;
+            mNextPanel = STATE_CHOOSE_ACTIVITIES;
+        } else {
+            SetGameFlags(0x20, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_FADE_OUT;
+            mNextPanel = STATE_CHOOSE_ACTIVITIES;
+            mNextState = STATE_WAIT_MESSAGES;
+            mFrames = 0;
+            mContext->mMessageSequence->mEntry = 15;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+        }
+        return;
+    case 1:
+        if (GetGameFlags(0x40)) {
+            mNextState = STATE_FADE_OUT;
+            mFrames = 0;
+            mNextPanel = STATE_CHOOSE_GOODS;
+        } else {
+            SetGameFlags(0x40, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_FADE_OUT;
+            mNextPanel = STATE_CHOOSE_GOODS;
+            mNextState = STATE_WAIT_MESSAGES;
+            mFrames = 0;
+            mContext->mMessageSequence->mEntry = 16;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+        }
+        return;
+    case 2:
+        if (GetGameFlags(0x80)) {
+            mNextState = STATE_CHANGE_ROOM;
+            mFrames = 0;
+        } else {
+            SetGameFlags(0x80, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_CHANGE_ROOM;
+            mNextState = STATE_WAIT_MESSAGES;
+            mFrames = 0;
+            mContext->mMessageSequence->mEntry = 17;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+        }
+        return;
+    case 3:
+        if (GetGameFlags(0x100)) {
+            mNextState = STATE_CLOSE_FROM_OVERVIEW;
+            mFrames = 0;
+        } else {
+            SetGameFlags(0x100, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_CLOSE_FROM_OVERVIEW;
+            mNextState = STATE_WAIT_MESSAGES;
+            mFrames = 0;
+            mContext->mMessageSequence->mEntry = 18;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+        }
+        return;
+    }
+}
+
+void InteractionOptionPage::UpdateChooseActivity() {
     if (SpriteButton_Update(&mBackButton)) {
         mNextState = 7;
         mFrames = 0;
@@ -5199,7 +5383,7 @@ void InteractionOptionPage::UpdateChooseB() {
     mFrames = 0;
 }
 
-void InteractionOptionPage::UpdateChooseC() {
+void InteractionOptionPage::UpdateChooseGoods() {
     if (SpriteButton_Update(&mBackButton)) {
         mNextState = 7;
         mFrames = 0;
@@ -5220,7 +5404,21 @@ void InteractionOptionPage::UpdateChooseC() {
     mFrames = 0;
 }
 
-void InteractionOptionPage::UpdateEndWithResult3() {
+void InteractionOptionPage::UpdateChangeRoom() {
+    InteractionCharacter *character = mContext->mCharacter;
+    int interior = character->mInterior;
+    character->mOwnedInteriors[interior >> 5] |= 1 << (interior & 31);
+    MI_CpuFill8(&gSceneScratch, 0, 100);
+    InteractionScratch *scratch = &gSceneScratch;
+    scratch->mUnknown00 = 0;
+    for (int i = 0; i < 5; i++) {
+        scratch->mMenuAvailable[i] = mContext->mMenuAvailable[i];
+    }
+    gSceneMemory.mCharacters[0] = mContext->mCharacter->mIndex;
+    gSceneManager.RequestScene(0x38);
+}
+
+void InteractionOptionPage::CloseFromOverview() {
     mResult = 3;
     mNextState = 10;
     mFrames = 0;
@@ -5231,6 +5429,67 @@ void InteractionOptionPage::UpdateWaitMessages() {
     if (sequence->mLastState == InteractionMessageSequence::STATE_DONE) {
         mNextState = sequence->mReturnState;
         mFrames = 0;
+    }
+}
+
+void InteractionOptionPage::ShowPanel(int panel) {
+    switch (panel) {
+    case STATE_OVERVIEW:
+        mTitle.mMessage = 137;
+        NNS_G2dCharCanvasClear(&mTitle.mCanvas, 0);
+        mTitle.DrawAll();
+        for (int i = 0; i < 4; i++) {
+            mButtonsA[i].mVisible = TRUE;
+            mTextsA[i].mSprite.mVisible = TRUE;
+            mSpritesA[i].mVisible = mDoneA[i] != FALSE;
+        }
+        for (int i = 0; i < 6; i++) {
+            mButtonsB[i].mVisible = FALSE;
+            mTextsB[i].mSprite.mVisible = FALSE;
+            mSpritesB[i].mVisible = FALSE;
+        }
+        for (int i = 0; i < 8; i++) {
+            mButtonsC[i].mVisible = FALSE;
+            mTextsC[i].mSprite.mVisible = FALSE;
+            mSpritesC[i].mVisible = FALSE;
+        }
+        mBackButton.mVisible = FALSE;
+        return;
+    case STATE_CHOOSE_ACTIVITIES:
+        mTitle.mMessage = 142;
+        NNS_G2dCharCanvasClear(&mTitle.mCanvas, 0);
+        mTitle.DrawAll();
+        mBackButton.mVisible = TRUE;
+        for (int i = 0; i < 4; i++) {
+            mButtonsA[i].mVisible = FALSE;
+            mTextsA[i].mSprite.mVisible = FALSE;
+            mSpritesA[i].mVisible = FALSE;
+        }
+        for (int i = 0; i < 6; i++) {
+            mButtonsB[i].mVisible = TRUE;
+            mTextsB[i].mSprite.mVisible = TRUE;
+            mSpritesB[i].mVisible = mDoneB[i] != FALSE;
+        }
+        return;
+    case STATE_CHOOSE_GOODS:
+        mNextState = STATE_CHOOSE_GOODS;
+        mTitle.mMessage = 156;
+        NNS_G2dCharCanvasClear(&mTitle.mCanvas, 0);
+        mTitle.DrawAll();
+        mBackButton.mVisible = TRUE;
+        for (int i = 0; i < 4; i++) {
+            mButtonsA[i].mVisible = FALSE;
+            mTextsA[i].mSprite.mVisible = FALSE;
+            mSpritesA[i].mVisible = FALSE;
+        }
+        for (int i = 0; i < 8; i++) {
+            mButtonsC[i].mVisible = TRUE;
+            mTextsC[i].mSprite.mVisible = TRUE;
+            mSpritesC[i].mVisible = mDoneC[i] != FALSE;
+        }
+        return;
+    case STATE_CLOSE:
+        return;
     }
 }
 
