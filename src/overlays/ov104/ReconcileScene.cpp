@@ -269,7 +269,8 @@ void ReconcileScene::Exit() {
 
 // Whether the two make it up: one chance in two
 BOOL ReconcileScene::DecideOutcome() {
-    return MATH_Rand16(&gRandom, 100) < 50;
+    int roll = MATH_Rand16(&gRandom, 100);
+    return roll < 50;
 }
 
 // Back to the touch scene (0x40) with the outcome, which is saved; from anywhere else, to scene 0
@@ -478,10 +479,14 @@ void ReconcileScript::SetCharacters(ReconcileCharacter *first, ReconcileCharacte
 
 // Runs the commands from the current one on until one waits
 void ReconcileScript::Update() {
-    while (Execute(mStep)) {
-        mStep++;
-        mFrame = 0;
-    }
+    BOOL next;
+    do {
+        next = Execute(mStep);
+        if (next) {
+            mStep++;
+            mFrame = 0;
+        }
+    } while (next);
     mFrame++;
 }
 
@@ -901,8 +906,8 @@ void ReconcileCharacter::SetState(int state) {
 void ReconcileCharacter::Speak(int file, u32 message, int count, int *types, int *values, int mode) {
     SavedCharacter character;
     wchar_t speech[130];
-    wchar_t names[4][26];
-    wchar_t pronunciations[4][26];
+    wchar_t names[2][26];
+    wchar_t pronunciations[2][26];
     MessageFile *messages;
 
     switch (file) {
