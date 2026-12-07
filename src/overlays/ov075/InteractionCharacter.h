@@ -238,7 +238,7 @@ public:
     /* 0x3094 */ BOOL mUnknown3094;
     /* 0x3098 */ int mUnknown3098;    // The eating state 0x72 clears it
     /* 0x309C */ int mUnknown309C;    // and sets it to the number of bites (3, or 80 / the animation's length + 1)
-    /* 0x30A0 */ int mUnknown30A0;    // State 0x52 sets it after the character changed into clothes it was given
+    /* 0x30A0 */ BOOL mPendingGiftTroubleCheck;
     /* 0x30A4 */ int mUnknown30A4;
     /* 0x30A8 */ int mAnimStopKind;       // 0 and 1: StopAnimationAtFrame ends the body animation at mAnimStopFrame
     /* 0x30AC */ fx32 mAnimStopFrame;

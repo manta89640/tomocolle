@@ -23,7 +23,7 @@ public:
         STATE_REACT = 1,         // 0x02154BE0
         STATE_HOLD_ITEM = 2,
         STATE_3 = 3,             // 0x02155788
-        STATE_4 = 4,             // 0x02155AE0
+        STATE_WAIT_FOR_GIFT_RESPONSE = 4,
         STATE_APPLY_REACTION = 5,
         STATE_FINISH_REACTION = 6,
         STATE_WAIT_TROUBLE_METER = 7,
@@ -42,7 +42,7 @@ public:
     void UpdateReact();
     void UpdateHoldItem();
     void Update3();
-    void Update4();
+    void UpdateGiftResponse();
     void UpdateApplyReaction();
     void UpdateFinishReaction();
     void UpdateAfterTroubleMeter();

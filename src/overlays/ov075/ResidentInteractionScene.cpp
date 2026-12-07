@@ -4165,8 +4165,8 @@ void InteractionGiftPage::Update() {
     case STATE_3:
         Update3();
         break;
-    case STATE_4:
-        Update4();
+    case STATE_WAIT_FOR_GIFT_RESPONSE:
+        UpdateGiftResponse();
         break;
     case STATE_APPLY_REACTION:
         UpdateApplyReaction();
@@ -4215,6 +4215,132 @@ void InteractionGiftPage::UpdateHoldItem() {
     mItemModel->mMotion.mOffered = TRUE;
     gSoundManager.StartSeqArc(1, 10, 3);
     mNextState = STATE_3;
+}
+
+void InteractionGiftPage::UpdateGiftResponse() {
+    if (mCharacter->mState == 0x2E) {
+        gSoundManager.StopSeq(0, 1);
+    }
+    if (mCharacter->mPendingGiftTroubleCheck) {
+        SolveTrouble(&mGift, mValue);
+        mCharacter->mPendingGiftTroubleCheck = FALSE;
+    }
+
+    InteractionCharacter *character = mCharacter;
+    if (character->mState == 0x30) {
+        PlayReactionMusic();
+        StartCharacterReaction();
+        mNextState = STATE_APPLY_REACTION;
+        return;
+    }
+    if (character->mState == 0x45) {
+        mContext->mInventory->mItems[character->mGift.mItem.InventoryItem::mId].Add(1);
+        mCharacter->SetState(0);
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x47) {
+        mContext->mInventory->mItems[character->mGift.mItem.InventoryItem::mId].Add(1);
+        mCharacter->SetState(0);
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x50) {
+        character->SetState(0);
+        mProfilePage->ShowHadItemMarks();
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x54) {
+        mContext->mClothesList->mItems[character->mGift.mItem.InventoryItem::mId].Add(1);
+        mCharacter->SetState(0);
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x59) {
+        int interior = character->mInterior;
+        character->mOwnedInteriors[interior >> 5] |= 1 << (interior & 31);
+        character = mCharacter;
+        u8 newInterior = character->mGift.mItem.InventoryItem::mId;
+        character->mInterior = newInterior;
+        InteractionScratch *scratch = &gSceneScratch;
+        scratch->mUnknown00 = 1;
+        for (int i = 0; i < 5; i++) {
+            scratch->mMenuAvailable[i] = mContext->mMenuAvailable[i];
+        }
+        gSceneManager.RequestScene(0x40);
+        return;
+    }
+    if (character->mState == 0x5B) {
+        mContext->mInteriors->mItems[character->mGift.mItem.InventoryItem::mId].Add(1);
+        mCharacter->SetState(0);
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x66) {
+        character->SetState(0);
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x4B) {
+        PlayMusic(character->ChooseMusic());
+        gSoundManager.MoveSeqVolume(0, 127, 120);
+        gSoundManager.LoadGroup(77);
+        mCharacter->SetState(0);
+        mProfilePage->ShowHadItemMarks();
+        mNextState = STATE_RESET;
+        return;
+    }
+    if (character->mState == 0x4C) {
+        int interior = character->mInterior;
+        character->mOwnedInteriors[interior >> 5] |= 1 << (interior & 31);
+        character = mCharacter;
+        u8 newInterior = character->mGift.mItem.InventoryItem::mId;
+        character->mInterior = newInterior;
+        InteractionScratch *scratch = &gSceneScratch;
+        scratch->mUnknown00 = 0;
+        for (int i = 0; i < 5; i++) {
+            scratch->mMenuAvailable[i] = mContext->mMenuAvailable[i];
+        }
+        gSceneManager.RequestScene(0x40);
+        return;
+    }
+    if (character->mState == 0x73) {
+        if (character->IsInTrouble() && GetTrouble(character)->kind == 15) {
+            SetValue(GetTrouble(mCharacter)->satisfaction);
+            mCharacter->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(mCharacter)->cooldownMinutes * 60;
+            mCharacter->mTroubleState = 3;
+            mCharacter->mMood = 0;
+            mCharacter->ClearLongActOfPair();
+            mCharacter->SetState(0x74);
+            AddTroublesSolved(1);
+            SetLucky(TRUE, 400);
+            mExcludedRewardItemId = 205;
+        } else {
+            SetValue(0);
+            mCharacter->SetState(0x76);
+        }
+        mNextState = STATE_APPLY_REACTION;
+        return;
+    }
+    if (character->mState == 0x77) {
+        if (character->IsInTrouble() && GetTrouble(character)->kind == 16) {
+            SetValue(GetTrouble(mCharacter)->satisfaction);
+            mCharacter->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(mCharacter)->cooldownMinutes * 60;
+            mCharacter->mTroubleState = 3;
+            mCharacter->mMood = 0;
+            mCharacter->ClearLongActOfPair();
+            mCharacter->SetState(0x78);
+            AddTroublesSolved(1);
+            SetLucky(TRUE, 400);
+            mExcludedRewardItemId = 204;
+        } else {
+            SetValue(0);
+            mCharacter->SetState(0x7A);
+        }
+        mNextState = STATE_APPLY_REACTION;
+        return;
+    }
 }
 
 void InteractionGiftPage::UpdateApplyReaction() {
@@ -7967,7 +8093,7 @@ void InteractionCharacter::Init(int resourceId, int unk, u32 defaultMii) {
     mEntered = TRUE;
     mHeldItem = NULL;
     mLipSync = TRUE;
-    mUnknown30A0 = 0;
+    mPendingGiftTroubleCheck = FALSE;
     mSkipTroubleChoices = FALSE;
     mUnknown2ED4 = FALSE;
     mUnknown2ED8 = FALSE;
@@ -8379,7 +8505,7 @@ void InteractionCharacter::UpdateStates28To2D() {
             if (mBlendFrames > 0) {
                 return;
             }
-            mUnknown30A0 = TRUE;
+            mPendingGiftTroubleCheck = TRUE;
             SetState(0x2E);
             break;
         }
@@ -8954,7 +9080,7 @@ void InteractionCharacter::UpdateStates4FTo66() {
                 return;
             }
             mCover.mModel.mVisible = FALSE;
-            mUnknown30A0 = TRUE;
+            mPendingGiftTroubleCheck = TRUE;
             SetState(0x2E);
             break;
         }
