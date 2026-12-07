@@ -354,8 +354,11 @@ void DivorceScene::ChooseCharacters(int *first, int *second) {
     for (int i = 0; i < 200; i++) {
         Swap(residents[Rand(count)], residents[Rand(count)]);
     }
-    *first = residents[0];
-    *second = residents[1];
+    const volatile int *chosen = residents;
+    int firstResident = chosen[0];
+    int secondResident = chosen[1];
+    *first = firstResident;
+    *second = secondResident;
 }
 
 // The touch screen: the window for the messages over a background
