@@ -50,9 +50,11 @@ extern const TroubleInfo *gTroubleInfoTables[];
 
 // The kind of the character's trouble
 static inline int GetTroubleKind(const SavedCharacter *character) {
-    int id = character->mTroubleId;
-    int category = character->mTroubleCategory;
-    return gTroubleInfoTables[category][id].mKind;
+    u8 id = character->mTroubleId;
+    u8 category = character->mTroubleCategory;
+    int offset = id * sizeof(TroubleInfo);
+    const TroubleInfo *row = gTroubleInfoTables[category];
+    return reinterpret_cast<const TroubleInfo *>(reinterpret_cast<const u8 *>(row) + offset)->mKind;
 }
 
 // What the touch scene (overlay 75) leaves after gSceneMemory: the answers of its talk page (the first of

@@ -30,3 +30,4 @@ _ZTV4Item                               # 0x02114f78, src/item/Item.cpp (a virtu
 _ZZ14GetMonthSeasoniE15sClothesSeasons # 0x020fbcdc, src/character/SavedCharacter.cpp
 _ZN16DivorceCharacterD1Ev               # 0x02049280, src/scene/SceneManager.cpp
 _ZN15MakeUpCharacterD1Ev                # 0x0204903c, src/scene/SceneManager.cpp
+_ZN20FriendVisitCharacterD1Ev           # 0x02048b18, src/scene/SceneManager.cpp

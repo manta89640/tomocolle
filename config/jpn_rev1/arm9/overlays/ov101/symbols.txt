@@ -39,6 +39,16 @@ _ZN17FriendVisitLights8SetColorEt kind:function(arm,size=0x20) addr:0x0214ce48
 _ZN16FriendVisitSceneD1Ev kind:function(arm,size=0xa8) addr:0x0214ce68
 _ZN16FriendVisitSceneD0Ev kind:function(arm,size=0xb0) addr:0x0214cf10
 sUnusedPoint kind:data(any) addr:0x0214cfc0 local
+sDoorInside kind:data(any) addr:0x0214cfc8 local
+sButtonPosition kind:data(any) addr:0x0214cfd0 local
+sMeetingPoint kind:data(any) addr:0x0214cfd8 local
+sButton161A8Position kind:data(any) addr:0x0214cfe0 local
+sButtonSize kind:data(any) addr:0x0214cfe8 local
+sButton15FC0Size kind:data(any) addr:0x0214cff0 local
+sButton160B4Size kind:data(any) addr:0x0214cff8 local
+sButton15FC0Position kind:data(any) addr:0x0214d000 local
+sButton160B4Position kind:data(any) addr:0x0214d008 local
+sButton161A8Size kind:data(any) addr:0x0214d010 local
 sCameraPosition kind:data(any) addr:0x0214d018 local
 sCameraStartPosition kind:data(any) addr:0x0214d024 local
 sCameraStartTarget kind:data(any) addr:0x0214d030 local
@@ -52,48 +62,48 @@ sVisitorStartVisit kind:data(any) addr:0x0214d084 local
 sCameraTargetVisit kind:data(any) addr:0x0214d090 local
 sLightDirections kind:data(any) addr:0x0214d09c local
 _ZTV16FriendVisitScene kind:data(any) addr:0x0214d0c0
-gStr_3H0_ov101 kind:data(any) addr:0x0214d0e4
-gStr_3H1_ov101 kind:data(any) addr:0x0214d0e8
-gStr_CO0_ov101 kind:data(any) addr:0x0214d0ec
-gStr_RM_ov101 kind:data(any) addr:0x0214d0f0
-gStr_TCM_ov101 kind:data(any) addr:0x0214d0f4
-gStr_Msg_TmdCommonMsgJP_LZ_bin_ov101 kind:data(any) addr:0x0214d0f8
-gStr_TTM_ov101 kind:data(any) addr:0x0214d114
-gStr_Msg_TmdTroubleMsgJP_LZ_bin_ov101 kind:data(any) addr:0x0214d118
-gStr_TEM_ov101 kind:data(any) addr:0x0214d134
-gStr_Msg_TmdEtcMsgJP_LZ_bin_ov101 kind:data(any) addr:0x0214d138
-gStr_SMT_ov101 kind:data(any) addr:0x0214d150
-gStr_Scn_Scene_SceneMiiTouch_LZ_bin_ov101 kind:data(any) addr:0x0214d154
-gStr_EFT_ov101 kind:data(any) addr:0x0214d174
-gStr_Mdl_Spl_SplRoomEffect_LZ_bin_ov101 kind:data(any) addr:0x0214d178
-gStr_3HA_ov101 kind:data(any) addr:0x0214d198
-gStr_Mdl_Ica_ica_mii_room_LZ_bin_ov101 kind:data(any) addr:0x0214d19c
-gStr_TCM_tmd_common_msg_JP_bmg_ov101 kind:data(any) addr:0x0214d1b8
-gStr_TTM_tmd_trouble_msg_JP_bmg_ov101 kind:data(any) addr:0x0214d1d4
-gStr_TEM_tmd_etc_msg_JP_bmg_ov101 kind:data(any) addr:0x0214d1f0
-gStr_SMT_BG_up_ncl_ov101 kind:data(any) addr:0x0214d208
-gStr_SMT_BG_up_ncg_ov101 kind:data(any) addr:0x0214d218
-gStr_SMT_BG_common_nsc_ov101 kind:data(any) addr:0x0214d228
-gStr_SMT_Obj_up_nce_ov101 kind:data(any) addr:0x0214d23c
-gStr_SMT_Obj_up_ncg_ov101 kind:data(any) addr:0x0214d24c
-gStr_SMT_Obj_up_ncl_ov101 kind:data(any) addr:0x0214d25c
-gStr_SMT_Obj_down_nce_ov101 kind:data(any) addr:0x0214d26c
-gStr_SMT_Obj_down_ncg_ov101 kind:data(any) addr:0x0214d280
-gStr_SMT_Obj_down_ncl_ov101 kind:data(any) addr:0x0214d294
-gStr_SMT_Obj_up_nce_ov101_2 kind:data(any) addr:0x0214d2a8
-gStr_SMT_Obj_up_ncg_ov101_2 kind:data(any) addr:0x0214d2b8
-gStr_SMT_Obj_up_ncl_ov101_2 kind:data(any) addr:0x0214d2c8
-gStr_SMT_BG_down_ncl_ov101 kind:data(any) addr:0x0214d2d8
-gStr_SMT_BG_down_ncg_ov101 kind:data(any) addr:0x0214d2ec
-gStr_SMT_Window_down_nsc_ov101 kind:data(any) addr:0x0214d300
-gStr_SMT_BG_dialogue_nsc_ov101 kind:data(any) addr:0x0214d318
-gStr_EFT_SplRoomEffect_spa_ov101 kind:data(any) addr:0x0214d330
-gStr_3HA_ov101_2 kind:data(any) addr:0x0214d348
-gStr_SMT_ov101_2 kind:data(any) addr:0x0214d34c
-gStr_TCM_ov101_2 kind:data(any) addr:0x0214d350
-gStr_TTM_ov101_2 kind:data(any) addr:0x0214d354
-gStr_TEM_ov101_2 kind:data(any) addr:0x0214d358
-gStr_3HA_ov101_3 kind:data(any) addr:0x0214d35c
-gStr_EFT_ov101_2 kind:data(any) addr:0x0214d360
-gStr_3H0_ov101_2 kind:data(any) addr:0x0214d364
-gStr_3H1_ov101_2 kind:data(any) addr:0x0214d368
+@15432 kind:data(any) addr:0x0214d0e4 local
+@15433 kind:data(any) addr:0x0214d0e8 local
+@15434 kind:data(any) addr:0x0214d0ec local
+@15435 kind:data(any) addr:0x0214d0f0 local
+@15436 kind:data(any) addr:0x0214d0f4 local
+@15437 kind:data(any) addr:0x0214d0f8 local
+@15438 kind:data(any) addr:0x0214d114 local
+@15439 kind:data(any) addr:0x0214d118 local
+@15440 kind:data(any) addr:0x0214d134 local
+@15441 kind:data(any) addr:0x0214d138 local
+@15442 kind:data(any) addr:0x0214d150 local
+@15443 kind:data(any) addr:0x0214d154 local
+@15444 kind:data(any) addr:0x0214d174 local
+@15445 kind:data(any) addr:0x0214d178 local
+@15446 kind:data(any) addr:0x0214d198 local
+@15447 kind:data(any) addr:0x0214d19c local
+@15452 kind:data(any) addr:0x0214d1b8 local
+@15453 kind:data(any) addr:0x0214d1d4 local
+@15454 kind:data(any) addr:0x0214d1f0 local
+@15456 kind:data(any) addr:0x0214d208 local
+@15457 kind:data(any) addr:0x0214d218 local
+@15458 kind:data(any) addr:0x0214d228 local
+@15459 kind:data(any) addr:0x0214d23c local
+@15460 kind:data(any) addr:0x0214d24c local
+@15461 kind:data(any) addr:0x0214d25c local
+@15480 kind:data(any) addr:0x0214d26c local
+@15481 kind:data(any) addr:0x0214d280 local
+@15482 kind:data(any) addr:0x0214d294 local
+@15483 kind:data(any) addr:0x0214d2a8 local
+@15484 kind:data(any) addr:0x0214d2b8 local
+@15485 kind:data(any) addr:0x0214d2c8 local
+@15486 kind:data(any) addr:0x0214d2d8 local
+@15487 kind:data(any) addr:0x0214d2ec local
+@15488 kind:data(any) addr:0x0214d300 local
+@15489 kind:data(any) addr:0x0214d318 local
+@15513 kind:data(any) addr:0x0214d330 local
+@15514 kind:data(any) addr:0x0214d348 local
+@15524 kind:data(any) addr:0x0214d34c local
+@15525 kind:data(any) addr:0x0214d350 local
+@15526 kind:data(any) addr:0x0214d354 local
+@15527 kind:data(any) addr:0x0214d358 local
+@15528 kind:data(any) addr:0x0214d35c local
+@15529 kind:data(any) addr:0x0214d360 local
+@15530 kind:data(any) addr:0x0214d364 local
+@15531 kind:data(any) addr:0x0214d368 local

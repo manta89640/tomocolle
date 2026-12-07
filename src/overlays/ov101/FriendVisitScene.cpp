@@ -557,6 +557,8 @@ void FriendVisitScene::SetState(int state) {
 // Whether the two become friends: a chance in a hundred of half the visitor's relation meter with the host, 30 more
 // if the manner of talking suits the visitor's personality, 20 more for a trouble of kind 11; certain for a trouble
 // of kind 4 about the host, and when either has no friend yet
+#pragma push
+#pragma opt_dead_assignments off
 BOOL FriendVisitScene::DrawFriendship(FriendVisitCharacter *host, FriendVisitCharacter *visitor) {
     int chance;
     BOOL matched;
@@ -640,6 +642,8 @@ void FriendVisitScene::ApplyOutcome(BOOL friends) {
         mCharacters[1].AddRelationMeter(mCharacters[0].mIndex, 40);
     }
 }
+
+#pragma pop
 
 // --- The characters ---------------------------------------------------------------------------------------------
 
