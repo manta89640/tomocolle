@@ -321,10 +321,12 @@ void AlbumListView::DrawNumberedRow(int row, int item) {
     }
     ClearCanvas(mRowTexts[row], 0);
     mRowTexts[row].mColor = 8;
-    if ((mZeroUnknown == TRUE && mRowItemIds[row] == 0) || mItems[item]->mOwned == TRUE) {
+    if (mZeroUnknown == TRUE && mRowItemIds[row] == 0) {
         mRowTexts[row].mMessage = mRowItemIds[row];
-    } else {
+    } else if (mItems[item]->mOwned != TRUE) {
         mRowTexts[row].mMessage = mUnknownMessage;
+    } else {
+        mRowTexts[row].mMessage = mRowItemIds[row];
     }
     mRowTexts[row].DrawAll();
     mRowTexts[row].ObjTextCanvas::Transfer();
@@ -885,7 +887,7 @@ void AlbumList::Open() {
         for (int i = 0; i < INVENTORY_SAVED; i++) {
             if (GameData_GetGoodsCount(&gGameData, i) != -1) {
                 int kind = gGoodsTable[(u16)i].mKind;
-                if (kind >= 4 && kind <= 6) {
+                if (kind == 4 || kind == 5 || kind == 6) {
                     tabs |= AlbumTabs::TAB_GOODS_3;
                     break;
                 }
