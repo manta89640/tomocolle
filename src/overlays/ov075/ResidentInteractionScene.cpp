@@ -176,7 +176,7 @@ struct TroubleInfo {
     u32 kind : 8;
     u32 minutes : 16;         // How long it lasts at most
     u32 weight : 8;           // Its weight in the random choice (ChooseTrouble)
-    u32 unk4Bits0 : 8;
+    u32 satisfaction : 8;
     u32 mood : 8;             // The mood it puts the character in (SetTroubleMood), 0 to 4
     u32 cooldownMinutes : 12; // Added to mTroubleEnd once it is over
     u32 hasTarget : 4;        // Not 0: about a character or an item, which StartTrouble chooses (mTroubleTarget)
@@ -1127,7 +1127,7 @@ void InteractionPages::UpdateTouchPage() {
         mProfilePage.SetSwitchable(FALSE);
         mTouchPage.SetMenuDisabled(TRUE);
         mGiftPage.mReaction = 4;
-        mGiftPage.SetItem(mContext->mUnknown14, mContext->mUnknown18);
+        mGiftPage.SetItem(mContext->mUnknown14, mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1138,7 +1138,7 @@ void InteractionPages::UpdateTouchPage() {
         mProfilePage.SetSwitchable(FALSE);
         mTouchPage.SetMenuDisabled(TRUE);
         mGiftPage.mReaction = 6;
-        mGiftPage.SetValue(mContext->mUnknown18);
+        mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1149,7 +1149,7 @@ void InteractionPages::UpdateTouchPage() {
         mProfilePage.SetSwitchable(FALSE);
         mTouchPage.SetMenuDisabled(TRUE);
         mGiftPage.mReaction = 9;
-        mGiftPage.SetValue(mContext->mUnknown18);
+        mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1176,9 +1176,9 @@ void InteractionPages::UpdateTouchPage() {
         mNextPage = PAGE_LIST_DRESS;
         break;
     case 7:
-        wcscpy(mKeyboardPage.mText2, mCharacter->mMotto);
-        mKeyboardPage.mUnknown0008 = 0;
-        mKeyboardPage.mNextState = 1;
+        wcscpy(mKeyboardPage.mInitialText, mCharacter->mMotto);
+        mKeyboardPage.mPurpose = 0;
+        mKeyboardPage.mNextState = InteractionKeyboardPage::STATE_OPEN;
         mTouchPage.SetMenuDisabled(TRUE);
         mWaitingForLayout = TRUE;
         mRequestedLayout = 3;
@@ -1208,7 +1208,7 @@ void InteractionPages::UpdateTouchPage() {
         mNextPage = PAGE_GIFT;
         break;
     case 10:
-        mKeyboardPage.mNextState = 1;
+        mKeyboardPage.mNextState = InteractionKeyboardPage::STATE_OPEN;
         mTouchPage.SetMenuDisabled(TRUE);
         mWaitingForLayout = TRUE;
         mRequestedLayout = 3;
@@ -1291,27 +1291,27 @@ void InteractionPages::UpdateTalkPage() {
         // A word to teach: the keyboard by the trouble
         switch (mCharacter->mTroubleId) {
         case 0:
-            mKeyboardPage.mUnknown0008 = 1;
+            mKeyboardPage.mPurpose = 1;
             mKeyboardLayout = 1;
             break;
         case 1:
-            mKeyboardPage.mUnknown0008 = 4;
+            mKeyboardPage.mPurpose = 4;
             mKeyboardLayout = 3;
             break;
         case 2:
-            mKeyboardPage.mUnknown0008 = 5;
+            mKeyboardPage.mPurpose = 5;
             mKeyboardLayout = 3;
             break;
         case 3:
-            mKeyboardPage.mUnknown0008 = 6;
+            mKeyboardPage.mPurpose = 6;
             mKeyboardLayout = 3;
             break;
         case 4:
-            mKeyboardPage.mUnknown0008 = 7;
+            mKeyboardPage.mPurpose = 7;
             mKeyboardLayout = 3;
             break;
         }
-        mKeyboardPage.mNextState = 1;
+        mKeyboardPage.mNextState = InteractionKeyboardPage::STATE_OPEN;
         mWaitingForLayout = TRUE;
         mRequestedLayout = 3;
         mNextPage = PAGE_KEYBOARD;
@@ -1329,7 +1329,7 @@ void InteractionPages::UpdateTalkPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 4;
-        mGiftPage.SetItem(mContext->mUnknown14, mContext->mUnknown18);
+        mGiftPage.SetItem(mContext->mUnknown14, mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1339,7 +1339,7 @@ void InteractionPages::UpdateTalkPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 5;
-        mGiftPage.SetValue(mContext->mUnknown18);
+        mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1349,7 +1349,7 @@ void InteractionPages::UpdateTalkPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 6;
-        mGiftPage.SetValue(mContext->mUnknown18);
+        mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1359,7 +1359,7 @@ void InteractionPages::UpdateTalkPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 8;
-        mGiftPage.SetValue(mContext->mUnknown18);
+        mGiftPage.SetValue(mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mUnknown08 = 0;
@@ -1526,8 +1526,8 @@ void InteractionPages::UpdateListDress2Page() {
 // goes to the character: a motto (with a present for it) or a word it is taught
 void InteractionPages::UpdateKeyboardPage() {
     mKeyboardPage.Update();
-    if (mKeyboardPage.mState == 3) {
-        switch (mKeyboardPage.mUnknown0008) {
+    if (mKeyboardPage.mState == InteractionKeyboardPage::STATE_CLOSING) {
+        switch (mKeyboardPage.mPurpose) {
         case 0:
         case 1:
         case 3:
@@ -1539,7 +1539,7 @@ void InteractionPages::UpdateKeyboardPage() {
             mWaitingForLayout = TRUE;
             break;
         case 2:
-            switch (mKeyboardPage.mUnknown0010) {
+            switch (mKeyboardPage.mResult) {
             case 0:
                 mRequestedLayout = 1;
                 mWaitingForLayout = TRUE;
@@ -1551,10 +1551,10 @@ void InteractionPages::UpdateKeyboardPage() {
             }
             break;
         }
-    } else if (mKeyboardPage.mState == 4) {
-    switch (mKeyboardPage.mUnknown0008) {
+    } else if (mKeyboardPage.mState == InteractionKeyboardPage::STATE_DONE) {
+    switch (mKeyboardPage.mPurpose) {
     case 0:
-        switch (mKeyboardPage.mUnknown0010) {
+        switch (mKeyboardPage.mResult) {
         case 0: {
             wcscpy(mCharacter->mMotto, mKeyboardPage.mText);
             InteractionGift gift;
@@ -1585,7 +1585,7 @@ void InteractionPages::UpdateKeyboardPage() {
     case 5:
     case 6:
     case 7:
-        switch (mKeyboardPage.mUnknown0010) {
+        switch (mKeyboardPage.mResult) {
         case 0:
             mCharacter->SetTaughtWord(mKeyboardPage.mText);
             mTalkPage.mTopic = 1;
@@ -1606,7 +1606,7 @@ void InteractionPages::UpdateKeyboardPage() {
         }
         break;
     case 2:
-        switch (mKeyboardPage.mUnknown0010) {
+        switch (mKeyboardPage.mResult) {
         case 0: {
             wcscpy(mCharacter->mMotto, mKeyboardPage.mText);
             InteractionGift gift;
@@ -1680,8 +1680,8 @@ void InteractionPages::UpdateOptionPage() {
     case 2:
         break;
     case 3:
-        mKeyboardPage.mUnknown0008 = 2;
-        mKeyboardPage.mNextState = 1;
+        mKeyboardPage.mPurpose = 2;
+        mKeyboardPage.mNextState = InteractionKeyboardPage::STATE_OPEN;
         mNextPage = PAGE_KEYBOARD;
         break;
     }
@@ -1768,7 +1768,7 @@ void InteractionPages::GetGiftReaction(InteractionGift *gift, int *reaction, int
             int satisfaction = mCharacter->GetGoodsSatisfaction(gift->mItem.InventoryItem::mId);
             int promised = 0;
             if (IsWishedGoods(mCharacter, gift)) {
-                promised = GetTrouble(mCharacter)->unk4Bits0;
+                promised = GetTrouble(mCharacter)->satisfaction;
             }
             if (satisfaction < promised) {
                 satisfaction = promised;
@@ -1779,7 +1779,7 @@ void InteractionPages::GetGiftReaction(InteractionGift *gift, int *reaction, int
             *value = mCharacter->GetGoodsSatisfaction(gift->mItem.InventoryItem::mId);
         } else if (IsWishedGoods(mCharacter, gift)) {
             *reaction = 0;
-            *value = GetTrouble(mCharacter)->unk4Bits0;
+            *value = GetTrouble(mCharacter)->satisfaction;
         } else {
             *reaction = mCharacter->GetGoodsReaction(gift->mItem.InventoryItem::mId);
             *value = mCharacter->GetGoodsSatisfaction(gift->mItem.InventoryItem::mId);
@@ -1788,7 +1788,7 @@ void InteractionPages::GetGiftReaction(InteractionGift *gift, int *reaction, int
     case 1:
         if (IsWishedClothes(mCharacter, gift)) {
             *reaction = 5;
-            *value = GetTrouble(mCharacter)->unk4Bits0;
+            *value = GetTrouble(mCharacter)->satisfaction;
         } else {
             *reaction = mCharacter->GetClothesReaction(gift->mItem.InventoryItem::mId);
             *value = mCharacter->GetClothesSatisfaction(gift->mItem.InventoryItem::mId);
@@ -2255,17 +2255,17 @@ void InteractionTouchPage::Update() {
     case STATE_10:
         Update10();
         break;
-    case STATE_11:
-        Update11();
+    case STATE_RESUME_RESIDENT_MUSIC:
+        UpdateResumeResidentMusic();
         break;
     case STATE_12:
         Update12();
         break;
-    case STATE_13:
-        Update13();
+    case STATE_TROUBLE_RECOVERY:
+        UpdateTroubleRecovery();
         break;
-    case STATE_14:
-        Update14();
+    case STATE_CHECK_FACILITY_UNLOCK:
+        UpdateFacilityUnlock();
         break;
     case STATE_WAIT_MESSAGES:
         UpdateWaitMessages();
@@ -2352,7 +2352,7 @@ void InteractionTouchPage::UpdateStart() {
     case 8:
         mMenu->SetDisabled(TRUE);
         mCharacter->SetState(20);
-        SetState(STATE_11);
+        SetState(STATE_RESUME_RESIDENT_MUSIC);
         break;
     case 9: {
         // The room's interior counts as the character's own
@@ -2801,7 +2801,7 @@ void InteractionTouchPage::UpdateRubbed() {
         if (mCharacter->mState == 9 && !mMenuHidden) {
             mCharacter->AddUnknown1C4Once1();
             if (mCharacter->UpdatePatDate()) {
-                mContext->mUnknown18 = 10;
+                mContext->mGiftValue = 10;
                 mContext->mUnknown14 = 12;
                 mMenu->SetEnabled(FALSE);
                 mResult = 2;
@@ -2827,8 +2827,9 @@ void InteractionTouchPage::UpdateIdleRightMenu() {
     } else if (mMenu->mPressedButton == 5) {
         gSceneMemory.mCharacters[0] = mCharacter->mIndex;
         MI_CpuFill8(&gSceneScratch, 0, 100);
-        gSceneScratch.mUnknown00 = 1;
-        gSceneScratch.mUnknown01 = mCharacter->mIndex;
+        u8 *scratch = reinterpret_cast<u8 *>(&gSceneScratch);
+        scratch[0] = 1;
+        scratch[1] = mCharacter->mIndex;
         gSceneManager.RequestScene(0x1A);
     } else if (mContext->mTouch->mPressed) {
         if (mActive && (mTouch->mPartAtPress & InteractionCharacterTouch::PART_BODY) &&
@@ -2909,6 +2910,55 @@ void InteractionTouchPage::UpdateWait9() {
     }
     mMenu->SetRightDisabled(FALSE);
     SetState(STATE_IDLE_RIGHT_MENU);
+}
+
+void InteractionTouchPage::UpdateResumeResidentMusic() {
+    if (mCharacter->mState != 21) {
+        return;
+    }
+    mCharacter->ClearLongActFrom(mContext->mClock->mSeconds);
+    mCharacter->ClearUnknown246();
+    mCharacter->SetState(26);
+    PlayMusic(mCharacter->ChooseMusic());
+    gSoundManager.MoveSeqVolume(0, 127, 120);
+    gSoundManager.LoadGroup(77);
+    SetState(STATE_TROUBLE_RECOVERY);
+}
+
+void InteractionTouchPage::UpdateTroubleRecovery() {
+    if (mContext->mCharacter->mTroubleCategory == 4 && mContext->mCharacter->mTroubleState == 4) {
+        mContext->mGiftValue = GetTrouble(mContext->mCharacter)->satisfaction;
+        mContext->mCharacter->mTroubleEnd = mContext->mClock->mSeconds +
+            gTroubleInfoTables[mContext->mCharacter->mTroubleCategory][mContext->mCharacter->mTroubleId].cooldownMinutes * 60;
+        mContext->mCharacter->mTroubleState = 3;
+        AddTroublesSolved(1);
+        mMenu->SetEnabled(FALSE);
+        mResult = 4;
+        SetState(STATE_DONE);
+    } else {
+        SetState(STATE_CHECK_FACILITY_UNLOCK);
+    }
+}
+
+void InteractionTouchPage::UpdateFacilityUnlock() {
+    switch (mStep) {
+    case 0:
+        mContext->mIslandProgress->Count();
+        if (mContext->mIslandProgress->GetNewFacility(0) != -1) {
+            mStep++;
+            mFrames = 0;
+        } else {
+            SetMenuDisabled(FALSE);
+            SetState(STATE_IDLE);
+        }
+        break;
+    case 1:
+        if (mFrames >= 30) {
+            gSoundManager.StartSeqArc(1, 1, 13);
+            gSceneManager.RequestScene(0x5F);
+        }
+        break;
+    }
 }
 
 void InteractionTouchPage::UpdateWaitMessages() {
@@ -3687,7 +3737,7 @@ void InteractionTalkPage::UpdateTroubleAnswer() {
     mContext->mCharacter->mMood = 3;
     mContext->mCharacter->ResetTroubleProgress();
     mContext->mCharacter->ClearLongActOfPair();
-    mContext->mUnknown18 = -100;
+    mContext->mGiftValue = -100;
     mResult = 9;
     mNextState = STATE_DONE;
 }
@@ -3738,7 +3788,7 @@ void InteractionTalkPage::UpdateRelationAnswer() {
     character->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(character)->cooldownMinutes * 60;
     mContext->mCharacter->mTroubleState = 3;
     AddTroublesSolved(1);
-    mContext->mUnknown18 = GetTrouble(mContext->mCharacter)->unk4Bits0;
+    mContext->mGiftValue = GetTrouble(mContext->mCharacter)->satisfaction;
     mNextState = STATE_WAIT_CHARACTER;
 }
 
@@ -3760,7 +3810,7 @@ void InteractionTalkPage::UpdateSolveOrNot() {
         character->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(character)->cooldownMinutes * 60;
         mContext->mCharacter->mTroubleState = 3;
         AddTroublesSolved(1);
-        mContext->mUnknown18 = GetTrouble(mContext->mCharacter)->unk4Bits0;
+        mContext->mGiftValue = GetTrouble(mContext->mCharacter)->satisfaction;
         mNextState = STATE_WAIT_CHARACTER;
         break;
     }
@@ -3836,10 +3886,10 @@ void InteractionTalkPage::UpdateFourAnswers() {
         character = mContext->mCharacter;
         character->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(character)->cooldownMinutes * 60;
         mContext->mCharacter->mTroubleState = 3;
-        mContext->mUnknown18 = GetTrouble(mContext->mCharacter)->unk4Bits0;
+        mContext->mGiftValue = GetTrouble(mContext->mCharacter)->satisfaction;
         AddTroublesSolved(1);
     } else {
-        mContext->mUnknown18 = 30;
+        mContext->mGiftValue = 30;
     }
     mResult = 7;
     mNextState = STATE_DONE;
@@ -5071,6 +5121,36 @@ void InteractionListPage::PlaceItemModel() {
 
 void InteractionListPage::GetGift(InteractionGift *gift) {
     gift->Set(mGift.mKind, mGift.mItem.InventoryItem::mId);
+}
+
+void InteractionKeyboardPage::Update() {
+    mState = mNextState;
+    switch (mState) {
+    case STATE_OPEN:
+        Open();
+        return;
+    case STATE_TYPING:
+        Type();
+        return;
+    case STATE_CLOSING:
+        mNextState = STATE_DONE;
+        return;
+    case STATE_DONE:
+        MI_CpuClear16(mInitialText, sizeof(mInitialText));
+        mNextState = STATE_NONE;
+        return;
+    }
+}
+
+void InteractionKeyboardPage::Draw() {
+    if (static_cast<u32>(mState - STATE_TYPING) > STATE_CLOSING - STATE_TYPING) {
+        return;
+    }
+    mKeyboard.Draw();
+    mCharBox.Draw();
+    mTitle.Draw();
+    SpriteButton_Draw(&mButton);
+    SpriteButton_Draw(&mButton2);
 }
 
 // --- Page 9 (pages+0x214B0) ---------------------------------------------------------------------------------------

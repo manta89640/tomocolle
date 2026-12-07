@@ -58,10 +58,10 @@ public:
         STATE_PROPOSE = 8,        // The balloon tapped in state 7: after 45 frames the character proposes an activity
         STATE_WAIT_9 = 9,         // Waits for the character's state 17
         STATE_10 = 10,
-        STATE_11 = 11,
+        STATE_RESUME_RESIDENT_MUSIC = 11,
         STATE_12 = 12,
-        STATE_13 = 13,
-        STATE_14 = 14,
+        STATE_TROUBLE_RECOVERY = 13,
+        STATE_CHECK_FACILITY_UNLOCK = 14,
         STATE_WAIT_MESSAGES = 15, // Waits for the scene's message chain, then its return state
         STATE_MESSAGES_0 = 16,    // Message chain 0 once the character is idle, then the idle state
         STATE_MESSAGES_4 = 17,    // The same with chain 4, after choosing the menu's first button
@@ -90,10 +90,10 @@ public:
     void UpdatePropose();
     void UpdateWait9();
     void Update10();
-    void Update11();
+    void UpdateResumeResidentMusic();
     void Update12();
-    void Update13();
-    void Update14();
+    void UpdateTroubleRecovery();
+    void UpdateFacilityUnlock();
     void UpdateWaitMessages();
     void UpdateMessages0();
     void UpdateMessages4();
