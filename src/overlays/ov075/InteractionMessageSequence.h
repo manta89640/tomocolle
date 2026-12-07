@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40MESSAGESEQUENCE_H
-#define OV075_SCENE40MESSAGESEQUENCE_H
+#ifndef OV075_INTERACTIONMESSAGESEQUENCE_H
+#define OV075_INTERACTIONMESSAGESEQUENCE_H
 
 #include <nitro.h>
 
@@ -11,7 +11,7 @@ class SavedCharacter;
 // a table (sMessageEntries, 0x0217D3DC) says in which window its message goes, how long to wait before opening it
 // and after closing it, whether it names the character, and which entry follows. A window stays open until one of
 // its buttons is pressed.
-class Scene40MessageSequence {
+class InteractionMessageSequence {
 public:
     enum State {
         STATE_IDLE = 0,
@@ -59,4 +59,4 @@ public:
     /* 0x4A */ u8 mUnknown4A[0x2];
 }; // 0x4C
 
-#endif // OV075_SCENE40MESSAGESEQUENCE_H
+#endif // OV075_INTERACTIONMESSAGESEQUENCE_H

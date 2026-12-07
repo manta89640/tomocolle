@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40METER_H
-#define OV075_SCENE40METER_H
+#ifndef OV075_INTERACTIONMETER_H
+#define OV075_INTERACTIONMETER_H
 
 #include <nitro.h>
 
@@ -9,16 +9,16 @@
 // The meters of the character's status page (the page at scene+0x5AFEC): a value of 0 to 100 that moves to a
 // target a step a frame, with a sound while it moves and another when it arrives. Three kinds draw it:
 //
-//   Scene40SegmentMeter  10 sprites side by side, each showing up to 10 of the value (the trouble meter)
-//   Scene40LevelMeter    the same with a level shown beside it, the value being the points within the level: the
+//   InteractionSegmentMeter  10 sprites side by side, each showing up to 10 of the value (the trouble meter)
+//   InteractionLevelMeter    the same with a level shown beside it, the value being the points within the level: the
 //                        satisfaction meter (SatisfyLevel, SatisfyMeter), which rolls over to the next level
-//   Scene40SpriteMeter   one sprite whose frame shows the value (the fullness meter)
+//   InteractionSpriteMeter   one sprite whose frame shows the value (the fullness meter)
 //
 // The base has no table in the ROM: its virtual functions are all overridden, and its constructor's store of its
 // table is dead in every derived constructor. The page calls Draw through the table.
 //
 // The names are descriptive: no name of these classes survives in the ROM.
-class Scene40Meter {
+class InteractionMeter {
 public:
     enum State {
         STATE_IDLE,
@@ -27,7 +27,7 @@ public:
         STATE_ARRIVED, // The arrival's sound was played; back to idle in the next frame
     };
 
-    Scene40Meter() {}
+    InteractionMeter() {}
 
     virtual void Draw() = 0;
     virtual void SetPosition(ScreenPoint position) = 0;
@@ -57,9 +57,9 @@ public:
     /* 0x34 */ int mFallEndSound; // When it arrives, moving down
 }; // 0x38
 
-class Scene40SegmentMeter : public Scene40Meter {
+class InteractionSegmentMeter : public InteractionMeter {
 public:
-    Scene40SegmentMeter() {}
+    InteractionSegmentMeter() {}
 
     virtual void Draw();
     virtual void SetPosition(ScreenPoint position);
@@ -72,9 +72,9 @@ public:
     /* 0x6F0 */ int mSpacing; // The segments are 10 times this apart, centred on the position
 }; // 0x6F4
 
-class Scene40LevelMeter : public Scene40SegmentMeter {
+class InteractionLevelMeter : public InteractionSegmentMeter {
 public:
-    Scene40LevelMeter() {}
+    InteractionLevelMeter() {}
 
     virtual void Draw();
     virtual void SetVisible(BOOL visible);
@@ -97,9 +97,9 @@ public:
     /* 0x714 */ ObjTextBox mLevelText;
 }; // 0x8D0
 
-class Scene40SpriteMeter : public Scene40Meter {
+class InteractionSpriteMeter : public InteractionMeter {
 public:
-    Scene40SpriteMeter() {}
+    InteractionSpriteMeter() {}
 
     virtual void Draw();
     virtual void SetPosition(ScreenPoint position);
@@ -111,4 +111,4 @@ public:
     /* 0x38 */ Sprite mSprite;
 }; // 0xE4
 
-#endif // OV075_SCENE40METER_H
+#endif // OV075_INTERACTIONMETER_H

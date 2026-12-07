@@ -988,16 +988,16 @@ r6; the same inline constructor matches in `ChangeRoomScene`'s, and no pragma ar
 Measured on the way:
 
 - **Classes with two item bases.** Several scenes hold a class derived from `InventoryItem` and `ClothesItem`
-  together (`AlbumItems`, `Scene40Items`, overlay 110's `ItemTradeSelection`): the constructor calls both bases'
+  together (`AlbumItems`, `InteractionItems`, overlay 110's `ItemTradeSelection`): the constructor calls both bases'
   constructors and only then stores both of the class's tables (this file's data, one object, the second table
   at +0x24, `relocs.txt` `add:0x8` and `add:0x2c`). With RTTI off, MW writes 0 for a secondary table's offset to
   the top.
-- **Item models of the scenes** (`Scene40ItemModel`, `WeddingGiftModel`, `AlbumItemModel`,
+- **Item models of the scenes** (`InteractionItemModel`, `WeddingGiftModel`, `AlbumItemModel`,
   `ItemTradeItemModel`) derive from `ItemModel` without a virtual function of their own: their tables
   (`ItemModel`'s with the `InventoryItem` part at +0x24) and D0s are this file's, their D1s follow the scene's
   constructor, and with them this file emits `InventoryItem`'s and `ClothesItem`'s inline getters
   (`0x0204ABAC` to `0x0204AD7C`), which the ROM keeps from here.
-- **Lists derived from `ItemListView`.** `ChangeRoomScene`'s and `Scene40`'s lists override all five of its
+- **Lists derived from `ItemListView`.** `ChangeRoomScene`'s and `ResidentInteractionScene`'s lists override all five of its
   virtual functions in their overlays (tables `ov086 0x0214BA84`, `ov075 0x02182CD0`), scene 0x35's derives from
   `ShopItemListView` and overrides `DrawRow` alone (`ov084 0x0214C2C8`; the constructor stores `ItemListView`'s
   table and then the overlay's), and `AlbumScene`'s overrides none and has its table here (`0x02110938`).
@@ -2359,9 +2359,9 @@ with a `$d` mapping symbol, where the delinked object, having no mapping for it,
 
 ## Overlay 75: the touched Mii's states 0x44 to 0xB2
 
-Measured (0x02168354 to 0x021722c8, five functions, `src/overlays/ov075/Scene40.cpp`):
+Measured (0x02168354 to 0x021722c8, five functions, `src/overlays/ov075/ResidentInteractionScene.cpp`):
 
-- The scene's character (Scene40Character, at scene+0x6A22C) is a state machine of 210 states. Its UpdateState
+- The scene's character (InteractionCharacter, at scene+0x6A22C) is a state machine of 210 states. Its UpdateState
   (0x02161D94) copies mNextState (+0x2E8C) to mState (+0x2E84), calls the group function of the state's range (a
   compare tree over 13 ranges) and counts mFrame (+0x2E98). SetState (0x02173E8C) keeps the old state in
   mPrevState (+0x2E88), clears mStep (+0x2E90) and mFrame and sets mEntered (+0x2E94). +0x2E9C (mWait) holds the
@@ -2542,10 +2542,10 @@ from its compiled object comes out with exactly the functions the game has.
 
 ## Visiting a Mii: the scene and its pages' controller (overlay 75, 0x02149A40 to 0x02153EE4)
 
-Measured (ov075-a's range; `src/overlays/ov075/Scene40.cpp`, headers `Scene40.h`, `Scene40Pages.h`,
-`Scene40Context.h`, `Scene40TouchPage.h`, `Scene40MessageSequence.h`):
+Measured (ov075-a's range; `src/overlays/ov075/ResidentInteractionScene.cpp`, headers `ResidentInteractionScene.h`, `InteractionPages.h`,
+`InteractionContext.h`, `InteractionTouchPage.h`, `InteractionMessageSequence.h`):
 
-- **The scene** (`Scene40`, scenes 0x40 and 0x6C, 0x6F908 bytes) visits one saved character
+- **The scene** (`ResidentInteractionScene`, scenes 0x40 and 0x6C, 0x6F908 bytes) visits one saved character
   (`GetVisitedIndex`: gSceneMemory.mCharacters[0], or in scene 0x6C, the tutorial's, the first or second by the
   tutorial's step). `StartLoading` brings the residents' day up to date when it comes from the apartment (scene
   0x11), chooses the day's "touch talk" characters (`ChooseTouchTalkers`), reads the character, mounts its room and
@@ -2555,16 +2555,16 @@ Measured (ov075-a's range; `src/overlays/ov075/Scene40.cpp`, headers `Scene40.h`
 - `Init` opens the seven message files (scene+0x309E4: common, trouble, talk, item, costume, room, miitouch), sets
   up the lower screen, the 3D, the clock, the lists, the money (gGameData's capped counter, given back by `Exit`),
   the speech window, two message windows (one per engine) and the message chain (scene+0x2C908,
-  `Scene40MessageSequence`: 21 entries at 0x0217D3DC, each window, message, delays, name argument and next), fills
-  the **context** (scene+0x30AB0, `Scene40Context`: the addresses of the scene's members the pages use) and starts
+  `InteractionMessageSequence`: 21 entries at 0x0217D3DC, each window, message, delays, name argument and next), fills
+  the **context** (scene+0x30AB0, `InteractionContext`: the addresses of the scene's members the pages use) and starts
   the pages by the scene the game comes from (`Start`: 0x68/0x1E/0x35 the list, 0x1A, 0x5B, the game scenes ...;
-  `Scene40Pages::Start` takes an entry 0 to 27).
+  `InteractionPages::Start` takes an entry 0 to 27).
 - `Update` runs every member, then changes the **upper screen's layout** when a page asks: four layouts, named by
   the files `LoadLayout` loads (SMT BG_up, LTL BG_list with a frame by `mListFrame`, KBD with one of five
   keyboards by `mKeyboardLayout`, SMT BG_down with the presents' sprites); states 4 (fade out by
   `sFadePlanes[new][old]`), 5 (load), 6 (fade in), and the pages are inactive meanwhile.
-- **The pages' controller** (`Scene40Pages`, scene+0x30B50 to +0x69D2C) holds the ten pages, the stylus-on-the-
-  character tracker (`Scene40CharacterTouch`, +0x2C: what the stylus is on (face, head joint, body, nothing), the
+- **The pages' controller** (`InteractionPages`, scene+0x30B50 to +0x69D2C) holds the ten pages, the stylus-on-the-
+  character tracker (`InteractionCharacterTouch`, +0x2C: what the stylus is on (face, head joint, body, nothing), the
   eighth of a turn a stroke goes, and where press, hold, release and flick are in the room at three depths) and the
   menu. Its `Update` runs the current page (`mPage`); each page handler waits for its page's done state and goes on
   by the page's result: the touch page (page 0) to the talk, the gift reactions, the list in four modes (give, give
@@ -2578,7 +2578,7 @@ Measured (ov075-a's range; `src/overlays/ov075/Scene40.cpp`, headers `Scene40.h`
 ## Visiting a Mii: the lower-screen pages of overlay 75 (0x02153EE4 to 0x0215D8E4)
 
 Measured from the code (ov075-b's range; the scene, its controller and its other pages are described by the other
-ranges' agents). The pages are members of one object at scene+0x30B50 (Scene40Pages), each with mState/mNextState
+ranges' agents). The pages are members of one object at scene+0x30B50 (InteractionPages), each with mState/mNextState
 and an mActive flag the pages' SetActive writes; offsets below are the pages object's.
 
 | Page | At | Size | What its code does |
@@ -2593,7 +2593,7 @@ and an mActive flag the pages' SetActive writes; offsets below are the pages obj
 
 Inferred: gSceneScratch (0x0213BAB0) is a member of the original's SceneMemory, which ends at it: this code reaches
 its first bytes both by its own address and as gSceneMemory+0x3C.
-Measured on the touch page (`Scene40TouchPage`): `StartCall` (`0x02150AD4`), `SetMenuDisabled`
+Measured on the touch page (`InteractionTouchPage`): `StartCall` (`0x02150AD4`), `SetMenuDisabled`
 (`0x02150AE4`) and `UpdateMenu` (`0x02150B54`) forward to the menu's `StartCall`, `SetDisabled` and
 `UpdateAvailable`. `HideMenu` (`0x02150AF4`) only acts for a true argument: it sets the hidden flag and hides
 the menu; false does nothing. `RefreshMenu` (`0x02150B18`) refreshes the menu and copies its first five
@@ -2602,12 +2602,12 @@ unknown word at +0x10. `Draw` (`0x02153508`) is empty. All seven match in instru
 
 ## The Mii touch scene's character, profile and meters (overlay 75, 0x0215d818 to 0x02168354)
 
-Measured (from the code of overlay 75; offsets of the scene, `Scene40`, and of the page object `Scene40Pages` at
+Measured (from the code of overlay 75; offsets of the scene, `ResidentInteractionScene`, and of the page object `InteractionPages` at
 scene+0x30B50):
 
-- **The character** (`Scene40Character`, scene+0x6A22C, 0x30F8 bytes) is a `Character` plus the scene's speech
+- **The character** (`InteractionCharacter`, scene+0x6A22C, 0x30F8 bytes) is a `Character` plus the scene's speech
   (TtsPlayer, a SpeechWindow and the pages' context), a thought balloon (0x2BE4) and a cover (bed or curtain,
-  0x2CDC), the present it is given (`Scene40Gift`, 0x2DC4), two head icons (0x2DFC) each placed at the head (with
+  0x2CDC), the present it is given (`InteractionGift`, 0x2DC4), two head icons (0x2DFC) each placed at the head (with
   the head's yaw), the body joint, the feet or the right hand (0x2E7C), and a state machine: `UpdateState`
   (0x02161D94) copies the requested state (0x2E8C) to the current one (0x2E84), runs the function of its range
   (13 functions, 0x00..0x19 to 0xC6..0xD1, at 0x02161E88 .. 0x021733A4) and counts the frames in the state (0x2E98).
@@ -2639,21 +2639,21 @@ keeps a copy of GameData's capped counter and clamps it as `SetCappedCounter` do
 
 ## The Mii touch scene's helpers, talk and data (overlay 75, 0x021722c8 to the end)
 
-Measured (overlay 75, `src/overlays/ov075/Scene40.cpp`, one file: one static initialiser, the five virtual tables
+Measured (overlay 75, `src/overlays/ov075/ResidentInteractionScene.cpp`, one file: one static initialiser, the five virtual tables
 together at 0x02182C88, one `.rodata` pool from 0x0217B420 and then the objects of 64 bytes and more in
 ascending size, with `u8` arrays at their list places):
 
-- **The balloon** (`Scene40Balloon`, character+0x2BE4): model resource 2, "3HB:/balloon.imd"
+- **The balloon** (`InteractionBalloon`, character+0x2BE4): model resource 2, "3HB:/balloon.imd"
   (Mdl/Misc/Tch/mii_tch_balloon). States hidden, shown, appear, disappear; what it shows is chosen from the
   character: a trouble ("wait_etc"), a trouble of category 4 about another character, whose face (the scene's
   second face, scene+0x6D324) is drawn in it ("wait_plain"), something to tell (the record's byte 0x24A,
   "wait_dot"), or a dream when asleep (long act 18 or 15) with the record's byte 0x246 set ("wait_dream"; the
   main program sets that byte by chance when the character falls asleep).
-- **The cover** (`Scene40Cover`, character+0x2CDC, 0xE8 bytes): model resource 4 of archive "3HT", either the bed
+- **The cover** (`InteractionCover`, character+0x2CDC, 0xE8 bytes): model resource 4 of archive "3HT", either the bed
   (goods "Mdl/Goods/gd10", textures "bed01"/"bed02"; long act 18) or the dressing curtain
   ("mii_tch_curtain_3D_LZ.bin" — the remount's path has no directory — with "appear00" played forwards to close
   and backwards to open, and "wait00").
-- **The talk**: tables of 12-byte entries (`Scene40TalkEntry`, `Scene40Talk.h`) by personality kind, each with an
+- **The talk**: tables of 12-byte entries (`InteractionTalkEntry`, `InteractionTalk.h`) by personality kind, each with an
   `int[4]` of counts: first meeting (`sFirstTalks`, the record's bit 0x54.20 not set), touch (`sTouchTalks`),
   one in ten within a week of the last meeting (`sRecentTalks`), and things to tell by the kind in the record's
   byte 0x24A (`sNewsTalks1`, `sNewsTalks2`, `sNewsTalksFE`, 2 becoming 0xFE when the birthday is set). An entry
@@ -2664,11 +2664,11 @@ ascending size, with `u8` arrays at their list places):
 - **The trouble talk**: `GetTroubleMessage` (two messages per trouble from each category's first),
   `sTroubleProgressMessages`, and the target talk by relation (spouse 0, lover 1, best friend 2, friend 3,
   none 4) and meter (0..4): `sTargetMessages` [5][5], `sTargetMessages2` [5], `sTargetMessages3` [5][5][3].
-- **The scene's members 0x69D2C..0x69E54**: the stylus tracker (`Scene40Touch`), the camera and lights (copies
+- **The scene's members 0x69D2C..0x69E54**: the stylus tracker (`InteractionTouch`), the camera and lights (copies
   of overlay 96's `WeddingCamera` and `WeddingLights` for one character) and the falling and bouncing of the
-  character and the item models (`Scene40Physics`, with `Scene40Motion` in each: velocity, at rest, held,
+  character and the item models (`InteractionPhysics`, with `InteractionMotion` in each: velocity, at rest, held,
   offered by the player).
-- **Music**: `Scene40Character::ChooseMusic` (14 kinds by long act, mood and trouble) and `PlayMusic`.
+- **Music**: `InteractionCharacter::ChooseMusic` (14 kinds by long act, mood and trouble) and `PlayMusic`.
 - **`gGameData+0x110`** is a bit for each of the 20 activities (`sActivities`) the character proposed.
 - **`gSceneMemory+0x3C`** is gSceneScratch[0]: this overlay addresses the byte from gSceneMemory and the buffer by
   its own symbol (the mode for scenes 0x31, 0x34, 0x51).

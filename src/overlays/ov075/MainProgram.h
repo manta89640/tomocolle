@@ -2,14 +2,14 @@
 #define OV075_MAINPROGRAM_H
 
 // What overlay 75 uses of the main program that has no shared header yet: declarations private to the overlay,
-// which only Scene40.cpp includes (the scene factory, src/scene/SceneManager.cpp, includes Scene40.h).
+// which only ResidentInteractionScene.cpp includes (the scene factory, src/scene/SceneManager.cpp, includes ResidentInteractionScene.h).
 
 #include <nitro.h>
 
 #include "SceneMemory.h"
 #include "resident/ResidentLife.h"
 #include "save/SaveBlocks.h"
-#include "Scene40Pool.h"
+#include "InteractionPool.h"
 
 struct ArchiveLoader;
 struct ScreenControl;
@@ -48,26 +48,26 @@ s32 _s32_div_f(s32 a, s32 b); // The line into the scene under a point of the to
 // address (gSceneMemory + 0x3C) as well as off its own, so its source saw them as part of gSceneMemory.
 // The bytes after gSceneMemory's 0x3C: the first of gSceneScratch, which this file reaches through gSceneMemory as
 // well (the literal is gSceneMemory's address and the offset is in the instruction)
-struct Scene40SceneMemory {
+struct InteractionSceneMemory {
     /* 0x00 */ u8 mUnknown00[0x20];
     /* 0x20 */ u8 mCharacters[12];
     /* 0x2C */ u16 mUnknown2C[8];
     /* 0x3C */ union { u8 mTalkAnswers[2]; u8 mNextMode; }; // The talk page's answers, for the scene it goes to
 }; // 0x3E
 
-static inline Scene40SceneMemory &GetSceneMemory() {
-    return (Scene40SceneMemory &)gSceneMemory;
+static inline InteractionSceneMemory &GetSceneMemory() {
+    return (InteractionSceneMemory &)gSceneMemory;
 }
 
 // --- The overlay's own, not decompiled yet (other agents' ranges): by address until named ---------------------
 
-class Scene40Character;
-class Scene40ListPage;
-struct Scene40Context;
+class InteractionCharacter;
+class InteractionListPage;
+struct InteractionContext;
 struct ScreenRect;
 struct WindowPoint;
 
-// Plays the scene's music of a kind (Scene40Character::ChooseMusic)
+// Plays the scene's music of a kind (InteractionCharacter::ChooseMusic)
 void PlayMusic(int music);
 
 extern "C" {
@@ -76,15 +76,15 @@ void func_0207b138(void *manager); // Updates a particle system's manager
 }
 
 // The scenes after which the visit starts with page entry 23 (with data_ov075_0217b66c and data_ov075_0217ba94)
-struct Scene40SceneEntry {
+struct InteractionSceneEntry {
     /* 0x0 */ int mSceneId;
     /* 0x4 */ int mUnknown4;
 }; // 0x8
 // The scenes after which the visit starts with page entry 24, and what the touch page gives for each
-struct Scene40PresentEntry {
+struct InteractionPresentEntry {
     /* 0x0 */ int mSceneId;
     /* 0x4 */ u8 mUnknown4;
-    /* 0x5 */ u8 mGiftKind;  // 0 goods, 1 clothes (Scene40Gift's kind), 2 none
+    /* 0x5 */ u8 mGiftKind;  // 0 goods, 1 clothes (InteractionGift's kind), 2 none
     /* 0x6 */ u16 mItem;     // The goods or clothes given, unless mFromMemory
     /* 0x8 */ u8 mFromMemory; // The item is the one the scene left in gSceneMemory.mUnknown2C[0]
     /* 0x9 */ u8 mUnknown9;   // 1: CameFromSceneOfPresentTable counts the scene

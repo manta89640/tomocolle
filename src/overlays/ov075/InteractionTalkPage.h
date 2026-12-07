@@ -1,20 +1,20 @@
-#ifndef OV075_SCENE40TALKPAGE_H
-#define OV075_SCENE40TALKPAGE_H
+#ifndef OV075_INTERACTIONTALKPAGE_H
+#define OV075_INTERACTIONTALKPAGE_H
 
 #include <nitro.h>
 
-#include "Scene40ChoiceList.h"
-#include "Scene40Context.h"
+#include "InteractionChoiceList.h"
+#include "InteractionContext.h"
 
-class Scene40MenuBar;
-class Scene40ProfilePage;
+class InteractionMenuBar;
+class InteractionProfilePage;
 
 // The talk page (pages+0x180, the controller's page 1): the character says something and the player answers with
 // the choice list. mTopic says what the talk is (Start, 0x02153644, switches on it); each state waits for an answer,
 // acts on it, and ends with mResult for the controller (STATE_DONE).
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40TalkPage {
+class InteractionTalkPage {
 public:
     enum State {
         STATE_NONE = 0,
@@ -37,7 +37,7 @@ public:
         STATE_DONE = 17,
     };
 
-    void Init(Scene40Context *context, int *charOffset, Scene40MenuBar *menuBar, Scene40ProfilePage *profilePage);
+    void Init(InteractionContext *context, int *charOffset, InteractionMenuBar *menuBar, InteractionProfilePage *profilePage);
     void Update();
     void UpdateStart();
     void UpdateAnswer();
@@ -64,11 +64,11 @@ public:
     /* 0x0010 */ int mStep;
     /* 0x0014 */ int mChoice; // The last button pressed
     /* 0x0018 */ BOOL mActive;
-    /* 0x001C */ Scene40ChoiceList mChoices;
-    /* 0x1C04 */ Scene40Context *mContext;
-    /* 0x1C08 */ Scene40MenuBar *mMenuBar;
-    /* 0x1C0C */ Scene40ProfilePage *mProfilePage;
+    /* 0x001C */ InteractionChoiceList mChoices;
+    /* 0x1C04 */ InteractionContext *mContext;
+    /* 0x1C08 */ InteractionMenuBar *mMenuBar;
+    /* 0x1C0C */ InteractionProfilePage *mProfilePage;
     /* 0x1C10 */ int mUnknown1C10;
 }; // 0x1C14
 
-#endif // OV075_SCENE40TALKPAGE_H
+#endif // OV075_INTERACTIONTALKPAGE_H

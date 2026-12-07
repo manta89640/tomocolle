@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40TOUCH_H
-#define OV075_SCENE40TOUCH_H
+#ifndef OV075_INTERACTIONTOUCH_H
+#define OV075_INTERACTIONTOUCH_H
 
 #include <nitro.h>
 
@@ -7,14 +7,14 @@
 
 // The stylus on the touch screen, as the scene follows it (scene+0x69D2C): whether it went down, is held or went up
 // this frame, where, which way it moves, how far it has rubbed, how fast it was flicked, and taps in a row.
-// Scene40::Update updates it every frame (Update, 0x02179804).
+// ResidentInteractionScene::Update updates it every frame (Update, 0x02179804).
 //
 // Its points and moves are the main program's ScreenPoint (in pixels, or in 20.12): the overlay's helpers that
 // take a point (ProjectTouchBetween, 0x0215023C) are given these and the pages' screen positions alike.
 //
 // The name is descriptive: no name of this class survives in the ROM.
 
-class Scene40Touch {
+class InteractionTouch {
 public:
     void Init();
     void Update();
@@ -43,4 +43,4 @@ public:
     /* 0xBC */ int mTapFrames; // Frames since it last went down
 }; // 0xC0
 
-#endif // OV075_SCENE40TOUCH_H
+#endif // OV075_INTERACTIONTOUCH_H

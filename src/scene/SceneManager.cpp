@@ -84,7 +84,7 @@ struct PaletteLoader {
 #include "../overlays/ov018/TestNg62Scene.h"
 #include "../overlays/ov019/TestNg63Scene.h"
 #include "../overlays/ov020/Scene3F.h"
-#include "../overlays/ov075/Scene40.h"
+#include "../overlays/ov075/ResidentInteractionScene.h"
 #include "../overlays/ov021/TestNg69Scene.h"
 #include "../overlays/ov076/MiiEditScene.h"
 #include "../overlays/ov022/NameCorrectionScene.h"
@@ -511,7 +511,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x6C:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(75));
-        return new Scene40(sceneId);
+        return new ResidentInteractionScene(sceneId);
     case 0x41:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(21));
@@ -1026,7 +1026,7 @@ TestNg63Scene::TestNg63Scene(int sceneId) : Scene(sceneId) {}
 Scene3F::Scene3F(int sceneId) : Scene(sceneId) {}
 
 // Scenes 0x40 and 0x6C, overlay 75
-Scene40::Scene40(int sceneId) : Scene(sceneId) {}
+ResidentInteractionScene::ResidentInteractionScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x41, overlay 21
 TestNg69Scene::TestNg69Scene(int sceneId) : Scene(sceneId) {}

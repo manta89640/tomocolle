@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40BALLOON_H
-#define OV075_SCENE40BALLOON_H
+#ifndef OV075_INTERACTIONBALLOON_H
+#define OV075_INTERACTIONBALLOON_H
 
 #include <nitro.h>
 
@@ -11,7 +11,7 @@ int ResourceSet_FindIndexByName(void *resourceSet, u32 resType, const char *name
 }
 
 class CharacterBase;
-class Scene40Character;
+class InteractionCharacter;
 
 // The thought balloon over the character's head ("3HB:/balloon.imd", Mdl/Misc/Tch/mii_tch_balloon, model resource
 // 2): it pops up ("appear"), shows what is on the character's mind ("wait_etc", "wait_plain", "wait_dot",
@@ -19,7 +19,7 @@ class Scene40Character;
 // character thinks of another character. It is the character's member at 0x2BE4.
 //
 // The name is descriptive (the model's own): no name of this class survives in the ROM.
-class Scene40Balloon {
+class InteractionBalloon {
 public:
     enum State {
         STATE_HIDDEN,
@@ -37,7 +37,7 @@ public:
         CONTENT_DREAM,   // Asleep (long act 18 or 15) and the record's byte 0x246 is set: "wait_dream"
     };
 
-    void Init(int resourceId, int unk, CharacterBase *face, Scene40Character *character);
+    void Init(int resourceId, int unk, CharacterBase *face, InteractionCharacter *character);
     void Update();
     void UpdatePosition();
     void Draw();
@@ -58,8 +58,8 @@ public:
     /* 0x08 */ BOOL mUnknown08;   // While set the balloon does not appear
     /* 0x0C */ BOOL mCloseQueued; // Asked to go while popping up: it goes as soon as it is shown
     /* 0x10 */ AnimModel mModel;
-    /* 0xF0 */ Scene40Character *mCharacter;
+    /* 0xF0 */ InteractionCharacter *mCharacter;
     /* 0xF4 */ CharacterBase *mFace; // The face the dream shows
 }; // 0xF8
 
-#endif // OV075_SCENE40BALLOON_H
+#endif // OV075_INTERACTIONBALLOON_H

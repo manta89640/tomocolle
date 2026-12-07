@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40LIGHTS_H
-#define OV075_SCENE40LIGHTS_H
+#ifndef OV075_INTERACTIONLIGHTS_H
+#define OV075_INTERACTIONLIGHTS_H
 
 #include <nitro.h>
 
@@ -11,7 +11,7 @@ class Room;
 // WeddingLights.
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40Lights {
+class InteractionLights {
 public:
     void Init(Camera *camera, Room *room);
     void Update();
@@ -24,4 +24,4 @@ public:
     /* 0x10 */ Room *mRoom;
 }; // 0x14
 
-#endif // OV075_SCENE40LIGHTS_H
+#endif // OV075_INTERACTIONLIGHTS_H

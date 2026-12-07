@@ -1812,9 +1812,9 @@ _ZN13TestNg62SceneC1Ei kind:function(arm,size=0xf0) addr:0x02042544
 _ZN13TestNg63SceneC1Ei kind:function(arm,size=0x14c) addr:0x02042634
 _ZN13TestNg63ModelD1Ev kind:function(arm,size=0x3c) addr:0x02042780
 _ZN7Scene3FC1Ei kind:function(arm,size=0x124) addr:0x020427bc
-_ZN7Scene40C1Ei kind:function(arm,size=0x8c0) addr:0x020428e0
-_ZN16Scene40ItemModelC1Ev kind:function(arm,size=0x2c) addr:0x020431a0
-_ZN16Scene40ItemModelD1Ev kind:function(arm,size=0x3c) addr:0x020431cc
+_ZN24ResidentInteractionSceneC1Ei kind:function(arm,size=0x8c0) addr:0x020428e0
+_ZN20InteractionItemModelC1Ev kind:function(arm,size=0x2c) addr:0x020431a0
+_ZN20InteractionItemModelD1Ev kind:function(arm,size=0x3c) addr:0x020431cc
 _ZN13TestNg69SceneC1Ei kind:function(arm,size=0xe8) addr:0x02043208
 _ZN13TestNg69ModelD1Ev kind:function(arm,size=0x3c) addr:0x020432f0
 _ZN12MiiEditSceneC1Ei kind:function(arm,size=0x460) addr:0x0204332c
@@ -1931,7 +1931,7 @@ _ZN11ClothesItem9GetPrice2Ev kind:function(arm,size=0x24) addr:0x0204ad3c
 _ZN11ClothesItem8GetPriceEv kind:function(arm,size=0x24) addr:0x0204ad60
 _ZN5SceneD1Ev kind:function(arm,size=0x4) addr:0x0204ad84
 _ZN20TestDrawMiiAnimModelD0Ev kind:function(arm,size=0x44) addr:0x0204ad88
-_ZN16Scene40ItemModelD0Ev kind:function(arm,size=0x44) addr:0x0204adcc
+_ZN20InteractionItemModelD0Ev kind:function(arm,size=0x44) addr:0x0204adcc
 _ZN14TestNg134ModelD0Ev kind:function(arm,size=0x44) addr:0x0204ae10
 _ZN16WeddingGiftModelD0Ev kind:function(arm,size=0x44) addr:0x0204ae54
 _ZN18ItemTradeItemModelD0Ev kind:function(arm,size=0x44) addr:0x0204ae98
@@ -5379,10 +5379,10 @@ _ZTV12RankingPiece kind:data(any) addr:0x02110994
 _ZTV14AlbumItemModel kind:data(any) addr:0x021109bc
 _ZTV18ItemTradeItemModel kind:data(any) addr:0x021109fc
 _ZTV16WeddingGiftModel kind:data(any) addr:0x02110a3c
-_ZTV16Scene40ItemModel kind:data(any) addr:0x02110a7c
+_ZTV20InteractionItemModel kind:data(any) addr:0x02110a7c
 _ZTV10AlbumItems kind:data(any) addr:0x02110abc
 _ZTV18ItemTradeSelection kind:data(any) addr:0x02110b04
-_ZTV12Scene40Items kind:data(any) addr:0x02110b4c
+_ZTV16InteractionItems kind:data(any) addr:0x02110b4c
 _ZTV16DrawManTestScene kind:data(any) addr:0x02110b94
 gStr_DMN kind:data(any) addr:0x02110bb8
 gStr_Scn_Scene_SceneTestDrawMan_LZ_bin kind:data(any) addr:0x02110bbc

@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40KEYBOARDPAGE_H
-#define OV075_SCENE40KEYBOARDPAGE_H
+#ifndef OV075_INTERACTIONKEYBOARDPAGE_H
+#define OV075_INTERACTIONKEYBOARDPAGE_H
 
 #include <nitro.h>
 
@@ -7,16 +7,16 @@
 #include "keyboard/SoftKeyboard.h"
 #include "text/MessageText.h"
 #include "text/TextCanvas.h"
-#include "Scene40Context.h"
+#include "InteractionContext.h"
 
 // The keyboard page (pages+0x1AAB8, the controller's page 8): the soft keyboard, to type a word the character then
 // says (the text is made speakable and spoken by the TtsPlayer, 0x0215A368). Not decompiled yet: the fields are those
 // its functions and the controller show.
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40KeyboardPage {
+class InteractionKeyboardPage {
 public:
-    void Init(Scene40Context *context, int *charOffset); // 0x02159C1C
+    void Init(InteractionContext *context, int *charOffset); // 0x02159C1C
     void Update(); // 0x02159E58
     void Open();   // 0x02159EC4
     void Type();   // 0x0215A368
@@ -36,10 +36,10 @@ public:
     /* 0x61D4 */ wchar_t mText[17];
     /* 0x61F6 */ wchar_t mText2[17];
     /* 0x6218 */ int mObjCharOffset; // Where the keyboard's sprite characters start (the controller's Init sets it)
-    /* 0x621C */ Scene40Context *mContext;
+    /* 0x621C */ InteractionContext *mContext;
     /* 0x6220 */ MessageText mTitle;
     /* 0x6810 */ SpriteButton mButton;
     /* 0x6904 */ SpriteButton mButton2;
 }; // 0x69F8
 
-#endif // OV075_SCENE40KEYBOARDPAGE_H
+#endif // OV075_INTERACTIONKEYBOARDPAGE_H

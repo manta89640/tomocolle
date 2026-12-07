@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40PROFILEPAGE_H
-#define OV075_SCENE40PROFILEPAGE_H
+#ifndef OV075_INTERACTIONPROFILEPAGE_H
+#define OV075_INTERACTIONPROFILEPAGE_H
 
 #include <nitro.h>
 
@@ -8,12 +8,12 @@
 #include "text/MessageText.h"
 #include "text/TextCanvas.h"
 
-#include "Scene40Meter.h"
+#include "InteractionMeter.h"
 
-struct Scene40Context;
+struct InteractionContext;
 
 // A character the visited one has a relation with, as the relations screen lists them
-struct Scene40Relation {
+struct InteractionRelation {
     /* 0x00 */ int mSortKey;     // By the rank's place in sRelationRankKeys, then by the meter (GetRelationSortKey)
     /* 0x04 */ wchar_t mName[11];
     /* 0x1A */ u8 mIndex;        // The other character's mIndex
@@ -24,7 +24,7 @@ struct Scene40Relation {
 // partner and best friend, and on another screen its relations. L and R switch the screens.
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40ProfilePage {
+class InteractionProfilePage {
 public:
     // mMeterKind: which of the two meters the profile shows
     enum MeterKind {
@@ -39,7 +39,7 @@ public:
         SCREEN_NO_RELATIONS, // The relations screen without any: a message
     };
 
-    void Init(Scene40Context *context, int *charOffset);
+    void Init(InteractionContext *context, int *charOffset);
     void Update();
     void Draw();
     void ChooseMeterKind();
@@ -78,7 +78,7 @@ public:
     /* 0x0008 */ int mScreenCount;
     /* 0x000C */ BOOL mHasRelations;
     /* 0x0010 */ BOOL mSwitchable;    // L and R switch the screens
-    /* 0x0014 */ Scene40Context *mContext;
+    /* 0x0014 */ InteractionContext *mContext;
     /* 0x0018 */ SavedCharacter *mCharacter; // The visited character
     /* 0x001C */ int mMeterKind;
     /* 0x0020 */ Sprite mSprite0020;
@@ -92,9 +92,9 @@ public:
     /* 0x2670 */ ObjTextBox mPartnerName;
     /* 0x282C */ ObjTextBox mBestFriendName;
     /* 0x29E8 */ Sprite mMeterLabel;         // Sequence 24 or 25 by mMeterKind
-    /* 0x2A94 */ Scene40LevelMeter mSatisfactionMeter;
-    /* 0x3364 */ Scene40SegmentMeter mTroubleMeter;
-    /* 0x3A58 */ Scene40SpriteMeter mFullnessMeter;
+    /* 0x2A94 */ InteractionLevelMeter mSatisfactionMeter;
+    /* 0x3364 */ InteractionSegmentMeter mTroubleMeter;
+    /* 0x3A58 */ InteractionSpriteMeter mFullnessMeter;
     /* 0x3B3C */ Sprite mHadItemMarks[8];  // One for each of sHadItemMarkItems that it has had
     /* 0x409C */ MessageText mGroupTitles[9];     // The relations screen's group titles (five used)
     /* 0x760C */ ObjTextBox mRelationNames[11];  // and its lines: a name
@@ -102,7 +102,7 @@ public:
     /* 0x8F10 */ MessageText mRelationTexts[11];  // and what they are to each other
     /* 0xD060 */ MessageText mTextD060;     // Message 19 of the relations screen
     /* 0xD650 */ BOOL mRelationsChanged;      // ShowProfile finds the relations again while it is set (the talk page sets it)
-    /* 0xD654 */ Scene40Relation mRelations[100];
+    /* 0xD654 */ InteractionRelation mRelations[100];
     /* 0xE144 */ int mRelationCount;
     /* 0xE148 */ int mFirstGroup;     // The relations are grouped by rank (GetSortKeyGroup of their sort keys)
     /* 0xE14C */ int mPage;           // The relations' page shown
@@ -115,4 +115,4 @@ public:
     /* 0xE210 */ BOOL mShowUnknown;          // Show "unknown" (message 15 or 12) where there is nothing to show
 }; // 0xE214
 
-#endif // OV075_SCENE40PROFILEPAGE_H
+#endif // OV075_INTERACTIONPROFILEPAGE_H

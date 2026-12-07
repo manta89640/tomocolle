@@ -1,4 +1,4 @@
-#include "Scene40.h"
+#include "ResidentInteractionScene.h"
 #include "MainProgram.h"
 #include "../../scene/MainProgram3d.h"
 #include "GameData.h"
@@ -8,11 +8,11 @@
 #include "sound/SoundManager.h"
 #include <wchar.h>
 #include "save/SaveBlocks.h"
-#include "Scene40Pool.h"
+#include "InteractionPool.h"
 #include "text/TextUtil.h"
-#include "Scene40Context.h"
-#include "Scene40SpeechWindow.h"
-#include "Scene40Camera.h"
+#include "InteractionContext.h"
+#include "InteractionSpeechWindow.h"
+#include "InteractionCamera.h"
 
 
 extern "C" {
@@ -31,23 +31,23 @@ BOOL func_02031d00(SpriteButton *button);                         // Whether it 
 }
 
 // What this scene keeps in the main program's gSceneScratch (an array of bytes there) for the scenes it goes to
-struct Scene40Scratch {
+struct InteractionScratch {
     /* 0x00 */ union {
         u16 mShopItem;
         struct { u8 mUnknown00; u8 mUnknown01; };
     };
     /* 0x02 */ u8 mUnknown02[2];
-    /* 0x04 */ BOOL mMenuAvailable[5]; // The menu's first five buttons, as Scene40MenuBar::Refresh takes them back
+    /* 0x04 */ BOOL mMenuAvailable[5]; // The menu's first five buttons, as InteractionMenuBar::Refresh takes them back
     /* 0x18 */ u8 mUnknown18[0x58];
 };
 
 // 0x70
 
-extern Scene40Scratch gSceneScratch;
+extern InteractionScratch gSceneScratch;
 
 // The things the character can propose to do (each a scene of its own, which overlay 75 requests), and how many
 // saved characters each needs
-struct Scene40Activity {
+struct InteractionActivity {
     /* 0x0 */ int mScene;
     /* 0x4 */ u8 mMinCharacters;
     /* 0x5 */ u8 mUnknown5;
@@ -59,7 +59,7 @@ struct Scene40Activity {
 
 // 0xC
 
-static const Scene40Activity sActivities[20] = {
+static const InteractionActivity sActivities[20] = {
     {24, 2, 0, 9, 0, 0, 1},    {28, 2, 0, 166, 0, 0, 1},  {43, 2, 1, 14, 1, 0, 1},   {50, 4, 0, 218, 0, 0, 1},
     {54, 1, 1, 24, 1, 0, 1},   {55, 3, 0, 169, 0, 0, 1},  {58, 1, 0, 35, 0, 0, 1},   {61, 2, 1, 104, 0, 0, 1},
     {76, 2, 0, 167, 0, 0, 1},  {77, 2, 0, 151, 0, 0, 1},  {80, 1, 0, 0, 0, 1, 1},    {82, 1, 0, 164, 0, 0, 1},
@@ -77,7 +77,7 @@ struct ArchiveName {
     char mName[4];
 };
 
-#define sItemArchiveName SCENE40_POOL(ArchiveName, 0x14) // TEMP pool: "IM?", the item models' archives with a digit
+#define sItemArchiveName INTERACTION_POOL(ArchiveName, 0x14) // TEMP pool: "IM?", the item models' archives with a digit
 
 // The saved game's flags and counters that the scene changes (defined at their place, 0x02150540)
 static void SetGameFlags(u32 flags, BOOL set);
@@ -95,13 +95,13 @@ static const int sReturnScenesA[3] = {89, 59, 124};
 
 static const int sReturnScenesB[9] = {130, 131, 132, 133, 134, 135, 183, 185, 184};
 
-static const Scene40SceneEntry sReturnScenesC[7] = {{83, 0xA01}, {117, 0xA01}, {122, 0x501}, {137, 0x501}, {138, 0xA01}, {146, 0xA01}, {147, 0xA03}};
+static const InteractionSceneEntry sReturnScenesC[7] = {{83, 0xA01}, {117, 0xA01}, {122, 0x501}, {137, 0x501}, {138, 0xA01}, {146, 0xA01}, {147, 0xA03}};
 
 // The planes each change of layout fades, by the new layout and the old
 static const int sFadePlanes[4][4] = {{0, 16191, 16191, 16191}, {16191, 0, 16128, 16128}, {16191, 16128, 0, 16128}, {16191, 16128, 16128, 0}};
 
 // The scenes after which the visit starts with the pages' entry 24, and what the touch page does for each
-static const Scene40PresentEntry sPresentScenes[20] = {
+static const InteractionPresentEntry sPresentScenes[20] = {
     {24, 2, 0, 9, 0, 1, {0, 0}},
     {28, 2, 0, 166, 0, 1, {0, 0}},
     {43, 2, 1, 270, 0, 1, {0, 0}},
@@ -133,20 +133,20 @@ static const ScreenRect sWindowRect1 = {20, 20, 216, 152};
 
 static const ScreenRect sWindowArea1 = {20, 20, 216, 152};
 
-#define sWindowButtonPosition0 SCENE40_POOL(WindowPoint, 0xA4) // TEMP pool
+#define sWindowButtonPosition0 INTERACTION_POOL(WindowPoint, 0xA4) // TEMP pool
 
-#define sWindowButtonSize0 SCENE40_POOL(WindowPoint, 0x18C)    // TEMP pool
+#define sWindowButtonSize0 INTERACTION_POOL(WindowPoint, 0x18C)    // TEMP pool
 
-#define sWindowTextPosition0 SCENE40_POOL(WindowPoint, 0x9C)   // TEMP pool
+#define sWindowTextPosition0 INTERACTION_POOL(WindowPoint, 0x9C)   // TEMP pool
 
-#define sWindowButtonPosition1 SCENE40_POOL(WindowPoint, 0x1B4) // TEMP pool
+#define sWindowButtonPosition1 INTERACTION_POOL(WindowPoint, 0x1B4) // TEMP pool
 
-#define sWindowButtonSize1 SCENE40_POOL(WindowPoint, 0x84)     // TEMP pool
+#define sWindowButtonSize1 INTERACTION_POOL(WindowPoint, 0x84)     // TEMP pool
 
-#define sWindowTextPosition1 SCENE40_POOL(WindowPoint, 0x3C)   // TEMP pool
+#define sWindowTextPosition1 INTERACTION_POOL(WindowPoint, 0x3C)   // TEMP pool
 
-// The chains of messages of the two windows (Scene40MessageSequence)
-static const Scene40MessageSequence::Entry sMessageEntries[21] = {
+// The chains of messages of the two windows (InteractionMessageSequence)
+static const InteractionMessageSequence::Entry sMessageEntries[21] = {
     {0, 0, 103, 60, 0, 0, 21},
     {1, 0, 106, 30, 30, 1, 21},
     {2, 0, 111, 60, 30, 0, 21},
@@ -216,7 +216,7 @@ static inline const ClothesInfo *GetClothesInfo(u16 id) {
 
 // The character to visit, its room, and the archives of the scene; after the apartment (scene 0x11) the residents'
 // day goes on first, as the island's scenes do it
-void Scene40::StartLoading() {
+void ResidentInteractionScene::StartLoading() {
     RTCDate date;
     RTCTime time;
     s64 now = Clock_GetDateTime(gGameClock[0], &date, &time);
@@ -287,7 +287,7 @@ void Scene40::StartLoading() {
     for (int i = 0; i < 3; i++) {
         name = archiveName;
         name.mName[2] = '0' + i;
-        Scene40ItemModel *model = &mItemModels[i];
+        InteractionItemModel *model = &mItemModels[i];
         model->SetItem(name.mName, 0);
         ArchiveManager_MountCompressed(&gArchiveManager, model->mArchiveName, model->mArchivePath, 0);
     }
@@ -301,7 +301,7 @@ void Scene40::StartLoading() {
             keepMusic = TRUE;
         }
     } else if (CameFromSceneOfTable(gSceneManager.mPreviousSceneId)) {
-        Scene40Scratch *scratch = &gSceneScratch;
+        InteractionScratch *scratch = &gSceneScratch;
         if (scratch->mUnknown00 == 2 && scratch->mUnknown01 == 0) {
             keepMusic = TRUE;
         }
@@ -323,7 +323,7 @@ void Scene40::StartLoading() {
     PlayMusic(mCharacter.ChooseMusic());
 }
 
-void Scene40::Init() {
+void ResidentInteractionScene::Init() {
     mScreenState = LAYOUT_SMT_UP;
     mMainCharOffset = 0x100;
     mSubCharOffset = 0x190;
@@ -452,11 +452,11 @@ void Scene40::Init() {
 }
 
 // Does nothing
-void Scene40::Unused0214a884() {}
+void ResidentInteractionScene::Unused0214a884() {}
 
 // The lower screen: its sprites, background, the windows' frame and the dialogue background, and the graphics
 // state LoadLayout restores; and the upper screen's sprite cells
-void Scene40::InitLowerScreen() {
+void ResidentInteractionScene::InitLowerScreen() {
     ObjResourceManager_LoadCell(&gObjResourceManager, "SMT:/Obj_down.nce", 16, 0);
     VramTransferQueue_LoadFile(&gVramTransferQueue, "SMT:/Obj_down.ncg", 16, 0, 0, 0, -1);
     PaletteLoader_LoadFile(&gPaletteLoader, "SMT:/Obj_down.ncl", 16, -1, -1, -1);
@@ -476,7 +476,7 @@ void Scene40::InitLowerScreen() {
 
 // Every frame: everything the scene holds, then the change of the upper screen's layout that the pages asked for:
 // fade out, load, fade in
-void Scene40::Update() {
+void ResidentInteractionScene::Update() {
     mClock.UpdateIfArchiveIdle();
     mCamera.Update();
     mLights.Update();
@@ -538,7 +538,7 @@ void Scene40::Update() {
 }
 
 // The layout that LoadLayout's request shows
-int Scene40::GetLayout(int request) {
+int ResidentInteractionScene::GetLayout(int request) {
     int layout = LAYOUT_SMT_UP;
     switch (request) {
     case 0:
@@ -560,7 +560,7 @@ int Scene40::GetLayout(int request) {
 
 // Loads the upper screen's backgrounds and sprites of a layout (request 1 to 4: LAYOUT_SMT_UP to LAYOUT_SMT_DOWN)
 // over the state InitLowerScreen saved, and returns the layout
-int Scene40::LoadLayout(int request) {
+int ResidentInteractionScene::LoadLayout(int request) {
     int layout = LAYOUT_SMT_UP;
     switch (request) {
     case 0:
@@ -662,7 +662,7 @@ int Scene40::LoadLayout(int request) {
 }
 
 // For the first nine frames the room and the character are updated from here as well
-void Scene40::Draw() {
+void ResidentInteractionScene::Draw() {
     MessageWindow_Draw(&mWindows[0]);
     MessageWindow_Draw(&mWindows[1]);
     mPages.Draw();
@@ -698,7 +698,7 @@ void Scene40::Draw() {
 // local pointer to the camera is worse.
 // Saves what the scene changed (the character, with the date of this meeting, and the lists of clothes, goods and
 // interiors), keeps the camera for the next scene, and unmounts the scene's archives
-void Scene40::Exit() {
+void ResidentInteractionScene::Exit() {
     RTCDate date;
     date.year = mClock.mDate.year;
     date.month = mClock.mDate.month;
@@ -752,7 +752,7 @@ void Scene40::Exit() {
 
 // The first page, by the scene the game comes from (and in the tutorial's scene, by the tutorial's step); then the
 // scene runs a first frame at once
-void Scene40::Start() {
+void ResidentInteractionScene::Start() {
     if (gSceneManager.mPreviousSceneId == 0x68) {
         mScreenState = LAYOUT_LIST;
         mPages.mListFrame = 0;
@@ -847,7 +847,7 @@ void Scene40::Start() {
         LoadLayout(1);
         mPages.Start(0);
     } else if (gSceneManager.mPreviousSceneId == 0x38) {
-        Scene40Scratch *scratch = &gSceneScratch;
+        InteractionScratch *scratch = &gSceneScratch;
         switch (scratch->mUnknown00) {
         case 0:
             switch (scratch->mUnknown01) {
@@ -932,7 +932,7 @@ void Scene40::Start() {
 
 // Which saved character the scene visits: in the tutorial's scene the first or the second, by the step; otherwise
 // the first of the scene memory's, or the first saved character when there is none
-int Scene40::GetVisitedIndex() {
+int ResidentInteractionScene::GetVisitedIndex() {
     u8 index;
     if (mSceneId == 0x6C) {
         switch (gSceneMemory.mTutorialStep) {
@@ -959,7 +959,7 @@ int Scene40::GetVisitedIndex() {
 }
 
 // Whether the scene the game comes from is one of a set of twelve, or of the next table's
-BOOL Scene40::CameFromSceneOfTables(int sceneId) {
+BOOL ResidentInteractionScene::CameFromSceneOfTables(int sceneId) {
     BOOL found = FALSE;
     for (int i = 0; i < 3; i++) {
         if (sceneId == sReturnScenesA[i]) {
@@ -974,7 +974,7 @@ BOOL Scene40::CameFromSceneOfTables(int sceneId) {
     return found | CameFromSceneOfTable(sceneId);
 }
 
-BOOL Scene40::CameFromSceneOfTable(int sceneId) {
+BOOL ResidentInteractionScene::CameFromSceneOfTable(int sceneId) {
     BOOL found = FALSE;
     for (int i = 0; i < 7; i++) {
         if (sceneId == sReturnScenesC[i].mSceneId) {
@@ -984,7 +984,7 @@ BOOL Scene40::CameFromSceneOfTable(int sceneId) {
     return found;
 }
 
-BOOL Scene40::CameFromSceneOfPresentTable(int sceneId) {
+BOOL ResidentInteractionScene::CameFromSceneOfPresentTable(int sceneId) {
     BOOL found = FALSE;
     for (int i = 0; i < 20; i++) {
         if (sPresentScenes[i].mUnknown9 == 1 && sceneId == sPresentScenes[i].mSceneId) {
@@ -995,13 +995,13 @@ BOOL Scene40::CameFromSceneOfPresentTable(int sceneId) {
 }
 
 // Does nothing
-void Scene40::Unused0214ca80() {}
+void ResidentInteractionScene::Unused0214ca80() {}
 
 // --- The scene's lower-screen pages (scene+0x30B50) ----------------------------------------------------------------
 
 // Every page from the context. The pages of the sub engine all start their sprites at the same character offset
 // (one is shown at a time); the offset left after them is the furthest any went, where the keyboard's go.
-void Scene40Pages::Init(int *mainCharOffset, int *subCharOffset, Scene40Context *context) {
+void InteractionPages::Init(int *mainCharOffset, int *subCharOffset, InteractionContext *context) {
     int start = *subCharOffset;
     int end = 0;
     mContext = context;
@@ -1050,7 +1050,7 @@ void Scene40Pages::Init(int *mainCharOffset, int *subCharOffset, Scene40Context 
 }
 
 // The page asked for last, unless the scene is changing the upper screen; the menu every frame
-void Scene40Pages::Update() {
+void InteractionPages::Update() {
     mRequestedLayout = 0;
     if (!mWaitingForLayout) {
         mPage = mNextPage;
@@ -1091,22 +1091,22 @@ void Scene40Pages::Update() {
 }
 
 // The touch page: when it is done, what it asked for (its mResult)
-void Scene40Pages::UpdateTouchPage() {
+void InteractionPages::UpdateTouchPage() {
     mProfilePage.Update();
     mCounter.Update();
     mTouchPage.Update();
-    if (mTouchPage.mLastState != Scene40TouchPage::STATE_DONE) {
+    if (mTouchPage.mLastState != InteractionTouchPage::STATE_DONE) {
         return;
     }
     switch (mTouchPage.mResult) {
     case 0:
         if (mContext->mSceneId == 0x40) {
             mTalkPage.mTopic = 0;
-            mTalkPage.mNextState = Scene40TalkPage::STATE_START;
+            mTalkPage.mNextState = InteractionTalkPage::STATE_START;
             mNextPage = PAGE_TALK;
         } else if (mContext->mSceneId == 0x6C) {
             mTalkPage.mTopic = 4;
-            mTalkPage.mNextState = Scene40TalkPage::STATE_START;
+            mTalkPage.mNextState = InteractionTalkPage::STATE_START;
             mNextPage = PAGE_TALK;
         }
         mTouchPage.SetMenuDisabled(TRUE);
@@ -1114,11 +1114,11 @@ void Scene40Pages::UpdateTouchPage() {
     case 1:
         if (mContext->mSceneId == 0x40) {
             mTalkPage.mTopic = 0;
-            mTalkPage.mNextState = Scene40TalkPage::STATE_START;
+            mTalkPage.mNextState = InteractionTalkPage::STATE_START;
             mNextPage = PAGE_TALK;
         } else if (mContext->mSceneId == 0x6C) {
             mTalkPage.mTopic = 4;
-            mTalkPage.mNextState = Scene40TalkPage::STATE_START;
+            mTalkPage.mNextState = InteractionTalkPage::STATE_START;
             mNextPage = PAGE_TALK;
         }
         break;
@@ -1156,9 +1156,9 @@ void Scene40Pages::UpdateTouchPage() {
         mNextPage = PAGE_GIFT;
         break;
     case 5:
-        mListPage.mMode = Scene40ListPage::MODE_GIVE;
+        mListPage.mMode = InteractionListPage::MODE_GIVE;
         mListPage.mTab = 0;
-        mListPage.mNextState = Scene40ListPage::STATE_OPEN;
+        mListPage.mNextState = InteractionListPage::STATE_OPEN;
         mTouchPage.SetMenuDisabled(TRUE);
         mWaitingForLayout = TRUE;
         mRequestedLayout = 2;
@@ -1166,9 +1166,9 @@ void Scene40Pages::UpdateTouchPage() {
         mNextPage = PAGE_LIST_GIVE;
         break;
     case 6:
-        mListPage.mMode = Scene40ListPage::MODE_DRESS;
+        mListPage.mMode = InteractionListPage::MODE_DRESS;
         mListPage.mTab = 0;
-        mListPage.mNextState = Scene40ListPage::STATE_OPEN;
+        mListPage.mNextState = InteractionListPage::STATE_OPEN;
         mTouchPage.SetMenuDisabled(TRUE);
         mWaitingForLayout = TRUE;
         mRequestedLayout = 2;
@@ -1264,24 +1264,24 @@ void Scene40Pages::UpdateTouchPage() {
 }
 
 // The talk page: when it is done, what its answer leads to (its mResult)
-void Scene40Pages::UpdateTalkPage() {
+void InteractionPages::UpdateTalkPage() {
     mProfilePage.Update();
     mCounter.Update();
     mTalkPage.Update();
-    if (mTalkPage.mState != Scene40TalkPage::STATE_DONE) {
+    if (mTalkPage.mState != InteractionTalkPage::STATE_DONE) {
         return;
     }
     switch (mTalkPage.mResult) {
     case 0:
         mTouchPage.SetMenuDisabled(FALSE);
         mTouchPage.mEntry = 0;
-        mTouchPage.mState = Scene40TouchPage::STATE_START;
+        mTouchPage.mState = InteractionTouchPage::STATE_START;
         mNextPage = PAGE_TOUCH;
         break;
     case 1:
-        mListPage.mMode = Scene40ListPage::MODE_GIVE;
+        mListPage.mMode = InteractionListPage::MODE_GIVE;
         mListPage.mTab = 0;
-        mListPage.mNextState = Scene40ListPage::STATE_OPEN;
+        mListPage.mNextState = InteractionListPage::STATE_OPEN;
         mWaitingForLayout = TRUE;
         mRequestedLayout = 2;
         mListFrame = 0;
@@ -1317,9 +1317,9 @@ void Scene40Pages::UpdateTalkPage() {
         mNextPage = PAGE_KEYBOARD;
         break;
     case 5:
-        mListPage.mMode = Scene40ListPage::MODE_DRESS_2;
+        mListPage.mMode = InteractionListPage::MODE_DRESS_2;
         mListPage.mTab = 0;
-        mListPage.mNextState = Scene40ListPage::STATE_OPEN;
+        mListPage.mNextState = InteractionListPage::STATE_OPEN;
         mWaitingForLayout = TRUE;
         mRequestedLayout = 2;
         mListFrame = 1;
@@ -1367,7 +1367,7 @@ void Scene40Pages::UpdateTalkPage() {
         break;
     case 10:
         mTouchPage.mEntry = 13;
-        mTouchPage.mState = Scene40TouchPage::STATE_START;
+        mTouchPage.mState = InteractionTouchPage::STATE_START;
         mNextPage = PAGE_TOUCH;
         break;
     }
@@ -1375,11 +1375,11 @@ void Scene40Pages::UpdateTalkPage() {
 
 // The gift page: when it is done, the option page (if the gift was the one asked for and the first panel is not
 // all done), the reaction to finishing it, or back to the touch page
-void Scene40Pages::UpdateGiftPage() {
+void InteractionPages::UpdateGiftPage() {
     mProfilePage.Update();
     mCounter.Update();
     mGiftPage.Update();
-    if (mGiftPage.mState != Scene40GiftPage::STATE_RESET) {
+    if (mGiftPage.mState != InteractionGiftPage::STATE_RESET) {
         return;
     }
     BOOL gotTarget = mGiftPage.mUnknown6C;
@@ -1409,36 +1409,36 @@ void Scene40Pages::UpdateGiftPage() {
     }
     mProfilePage.SetSwitchable(TRUE);
     mTouchPage.mEntry = 2;
-    mTouchPage.mState = Scene40TouchPage::STATE_START;
+    mTouchPage.mState = InteractionTouchPage::STATE_START;
     mNextPage = PAGE_TOUCH;
 }
 
 // The present page: when it is done, back to the touch page
-void Scene40Pages::UpdatePresentPage() {
+void InteractionPages::UpdatePresentPage() {
     mProfilePage.Update();
     mPresentPage.Update();
-    if (mPresentPage.mState != Scene40PresentPage::STATE_DONE) {
+    if (mPresentPage.mState != InteractionPresentPage::STATE_DONE) {
         return;
     }
     mTouchPage.SetMenuDisabled(FALSE);
     mTouchPage.mEntry = 2;
-    mTouchPage.mState = Scene40TouchPage::STATE_START;
+    mTouchPage.mState = InteractionTouchPage::STATE_START;
     mNextPage = PAGE_TOUCH;
 }
 
 // The list of what to give: once chosen, back to the scene's own upper screen; once closed, the gift's reaction
-void Scene40Pages::UpdateListGivePage() {
+void InteractionPages::UpdateListGivePage() {
     mListPage.Update();
-    if (mListPage.mState == Scene40ListPage::STATE_CHOSEN) {
+    if (mListPage.mState == InteractionListPage::STATE_CHOSEN) {
         mRequestedLayout = 1;
         mWaitingForLayout = TRUE;
         return;
     }
-    if (mListPage.mState != Scene40ListPage::STATE_CLOSE) {
+    if (mListPage.mState != InteractionListPage::STATE_CLOSE) {
         return;
     }
     if (mListPage.mChosen) {
-        Scene40Gift gift;
+        InteractionGift gift;
         int reaction;
         int value;
         mListPage.GetGift(&gift);
@@ -1456,42 +1456,42 @@ void Scene40Pages::UpdateListGivePage() {
     }
     mTouchPage.SetMenuDisabled(FALSE);
     mTouchPage.mEntry = 0;
-    mTouchPage.mState = Scene40TouchPage::STATE_START;
+    mTouchPage.mState = InteractionTouchPage::STATE_START;
     mProfilePage.ShowProfile();
     mNextPage = PAGE_TOUCH;
 }
 
-void Scene40Pages::UpdateListGiveFromShopPage() {
+void InteractionPages::UpdateListGiveFromShopPage() {
     mListPage.Update();
-    if (mListPage.mState == Scene40ListPage::STATE_CHOSEN) {
+    if (mListPage.mState == InteractionListPage::STATE_CHOSEN) {
         mRequestedLayout = 1;
         mWaitingForLayout = TRUE;
         return;
     }
-    if (mListPage.mState != Scene40ListPage::STATE_CLOSE) {
+    if (mListPage.mState != InteractionListPage::STATE_CLOSE) {
         return;
     }
     mTouchPage.SetMenuDisabled(FALSE);
     mTouchPage.mEntry = 1;
-    mTouchPage.mState = Scene40TouchPage::STATE_START;
+    mTouchPage.mState = InteractionTouchPage::STATE_START;
     mProfilePage.ShowProfile();
     mProfilePage.SetSwitchable(TRUE);
     mNextPage = PAGE_TOUCH;
 }
 
-void Scene40Pages::UpdateListDressPage() {
+void InteractionPages::UpdateListDressPage() {
     mListPage.Update();
-    if (mListPage.mState == Scene40ListPage::STATE_CHOSEN) {
+    if (mListPage.mState == InteractionListPage::STATE_CHOSEN) {
         mRequestedLayout = 1;
         mWaitingForLayout = TRUE;
         return;
     }
-    if (mListPage.mState != Scene40ListPage::STATE_CLOSE) {
+    if (mListPage.mState != InteractionListPage::STATE_CLOSE) {
         return;
     }
     if (mListPage.mChosen) {
         mTouchPage.mEntry = 1;
-        mTouchPage.mState = Scene40TouchPage::STATE_START;
+        mTouchPage.mState = InteractionTouchPage::STATE_START;
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(TRUE);
         mNextPage = PAGE_TOUCH;
@@ -1499,24 +1499,24 @@ void Scene40Pages::UpdateListDressPage() {
     }
     mTouchPage.SetMenuDisabled(FALSE);
     mTouchPage.mEntry = 0;
-    mTouchPage.mState = Scene40TouchPage::STATE_START;
+    mTouchPage.mState = InteractionTouchPage::STATE_START;
     mProfilePage.ShowProfile();
     mProfilePage.SetSwitchable(TRUE);
     mNextPage = PAGE_TOUCH;
 }
 
-void Scene40Pages::UpdateListDress2Page() {
+void InteractionPages::UpdateListDress2Page() {
     mListPage.Update();
-    if (mListPage.mState == Scene40ListPage::STATE_CHOSEN) {
+    if (mListPage.mState == InteractionListPage::STATE_CHOSEN) {
         mRequestedLayout = 1;
         mWaitingForLayout = TRUE;
         return;
     }
-    if (mListPage.mState != Scene40ListPage::STATE_CLOSE) {
+    if (mListPage.mState != InteractionListPage::STATE_CLOSE) {
         return;
     }
     mTouchPage.mEntry = 1;
-    mTouchPage.mState = Scene40TouchPage::STATE_START;
+    mTouchPage.mState = InteractionTouchPage::STATE_START;
     mProfilePage.ShowProfile();
     mProfilePage.SetSwitchable(FALSE);
     mNextPage = PAGE_TOUCH;
@@ -1524,7 +1524,7 @@ void Scene40Pages::UpdateListDress2Page() {
 
 // The keyboard: once typed, back to the scene's upper screen (or the option page's); once closed, what was typed
 // goes to the character: a motto (with a present for it) or a word it is taught
-void Scene40Pages::UpdateKeyboardPage() {
+void InteractionPages::UpdateKeyboardPage() {
     mKeyboardPage.Update();
     if (mKeyboardPage.mState == 3) {
         switch (mKeyboardPage.mUnknown0008) {
@@ -1557,7 +1557,7 @@ void Scene40Pages::UpdateKeyboardPage() {
         switch (mKeyboardPage.mUnknown0010) {
         case 0: {
             wcscpy(mCharacter->mMotto, mKeyboardPage.mText);
-            Scene40Gift gift;
+            InteractionGift gift;
             gift.Set(4, 0);
             mGiftPage.mReaction = 1;
             mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
@@ -1573,7 +1573,7 @@ void Scene40Pages::UpdateKeyboardPage() {
         case 1:
             mTouchPage.SetMenuDisabled(FALSE);
             mTouchPage.mEntry = 0;
-            mTouchPage.mState = Scene40TouchPage::STATE_START;
+            mTouchPage.mState = InteractionTouchPage::STATE_START;
             mProfilePage.ShowProfile();
             mProfilePage.SetSwitchable(TRUE);
             mNextPage = PAGE_TOUCH;
@@ -1589,7 +1589,7 @@ void Scene40Pages::UpdateKeyboardPage() {
         case 0:
             mCharacter->SetTaughtWord(mKeyboardPage.mText);
             mTalkPage.mTopic = 1;
-            mTalkPage.mNextState = Scene40TalkPage::STATE_START;
+            mTalkPage.mNextState = InteractionTalkPage::STATE_START;
             mProfilePage.ShowProfile();
             mProfilePage.SetSwitchable(TRUE);
             mNextPage = PAGE_TALK;
@@ -1598,7 +1598,7 @@ void Scene40Pages::UpdateKeyboardPage() {
             mCharacter->SetState(0);
             mTouchPage.SetMenuDisabled(FALSE);
             mTouchPage.mEntry = 0;
-            mTouchPage.mState = Scene40TouchPage::STATE_START;
+            mTouchPage.mState = InteractionTouchPage::STATE_START;
             mProfilePage.ShowProfile();
             mProfilePage.SetSwitchable(TRUE);
             mNextPage = PAGE_TOUCH;
@@ -1609,7 +1609,7 @@ void Scene40Pages::UpdateKeyboardPage() {
         switch (mKeyboardPage.mUnknown0010) {
         case 0: {
             wcscpy(mCharacter->mMotto, mKeyboardPage.mText);
-            Scene40Gift gift;
+            InteractionGift gift;
             gift.Set(4, 0);
             mGiftPage.mReaction = 2;
             mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
@@ -1632,7 +1632,7 @@ void Scene40Pages::UpdateKeyboardPage() {
     case 3:
         mTouchPage.SetMenuDisabled(FALSE);
         mTouchPage.mEntry = 0;
-        mTouchPage.mState = Scene40TouchPage::STATE_START;
+        mTouchPage.mState = InteractionTouchPage::STATE_START;
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(TRUE);
         mNextPage = PAGE_TOUCH;
@@ -1643,7 +1643,7 @@ void Scene40Pages::UpdateKeyboardPage() {
 
 // The option page: once chosen, back to the scene's upper screen; once closed, the present chosen (a reaction),
 // or the keyboard for a motto
-void Scene40Pages::UpdateOptionPage() {
+void InteractionPages::UpdateOptionPage() {
     mOptionPage.Update();
     if (mOptionPage.mState == 10) {
         switch (mOptionPage.mResult) {
@@ -1664,7 +1664,7 @@ void Scene40Pages::UpdateOptionPage() {
     switch (mOptionPage.mResult) {
     case 0:
     case 1: {
-        Scene40Gift gift;
+        InteractionGift gift;
         gift.Set(mOptionPage.mGift.mKind, mOptionPage.mGift.mItem.InventoryItem::mId);
         mGiftPage.mReaction = 2;
         mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
@@ -1689,7 +1689,7 @@ void Scene40Pages::UpdateOptionPage() {
 }
 
 // The pages take touches only while the scene is not changing the upper screen
-void Scene40Pages::SetActive(BOOL active) {
+void InteractionPages::SetActive(BOOL active) {
     if (active == mActive) {
         return;
     }
@@ -1703,7 +1703,7 @@ void Scene40Pages::SetActive(BOOL active) {
     mOptionPage.mActive = active;
 }
 
-void Scene40Pages::HideMenu(BOOL hide) {
+void InteractionPages::HideMenu(BOOL hide) {
     if (!hide) {
         return;
     }
@@ -1711,7 +1711,7 @@ void Scene40Pages::HideMenu(BOOL hide) {
 }
 
 // Whether the gift is the goods the character's trouble asks for: the very item, or one of the kinds it names
-BOOL Scene40Pages::IsWishedGoods(SavedCharacter *character, Scene40Gift *gift) {
+BOOL InteractionPages::IsWishedGoods(SavedCharacter *character, InteractionGift *gift) {
     BOOL wished = FALSE;
     if (character->IsInTrouble() &&
         gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].kind == 1) {
@@ -1735,9 +1735,9 @@ BOOL Scene40Pages::IsWishedGoods(SavedCharacter *character, Scene40Gift *gift) {
 }
 
 // The same for clothes, of the kinds the trouble names
-BOOL Scene40Pages::IsWishedClothes(SavedCharacter *character, Scene40Gift *gift) {
+BOOL InteractionPages::IsWishedClothes(SavedCharacter *character, InteractionGift *gift) {
     BOOL wished = FALSE;
-    Scene40Character *visited = mCharacter;
+    InteractionCharacter *visited = mCharacter;
     if (visited->IsInTrouble() && gTroubleInfoTables[visited->mTroubleCategory][visited->mTroubleId].kind == 3) {
         if (gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].hasTarget) {
             if (gift->mItem.InventoryItem::mId == character->mTroubleTarget) {
@@ -1760,7 +1760,7 @@ BOOL Scene40Pages::IsWishedClothes(SavedCharacter *character, Scene40Gift *gift)
 
 // How the character reacts to a gift and what it is worth to it: its favourite goods are worth at least what the
 // trouble promises when they are the goods it asks for; goods or clothes it asks for are worth that
-void Scene40Pages::GetGiftReaction(Scene40Gift *gift, int *reaction, int *value) {
+void InteractionPages::GetGiftReaction(InteractionGift *gift, int *reaction, int *value) {
     switch (gift->mGiftKind) {
     case 0:
         if (mCharacter->mFavoriteItem == gift->mItem.InventoryItem::mId) {
@@ -1806,8 +1806,8 @@ void Scene40Pages::GetGiftReaction(Scene40Gift *gift, int *reaction, int *value)
 }
 
 // Back from one of the games 0x82 to 0x87 that was played to the end: the character forgets which it was
-BOOL Scene40Pages::TakeGameResult() {
-    Scene40Scratch *const scratch = &gSceneScratch;
+BOOL InteractionPages::TakeGameResult() {
+    InteractionScratch *const scratch = &gSceneScratch;
     BOOL taken = FALSE;
     switch (gSceneManager.mPreviousSceneId) {
     case 0x82:
@@ -1826,7 +1826,7 @@ BOOL Scene40Pages::TakeGameResult() {
 }
 
 // The page shown: the first four together with the touch page's, and the menu
-void Scene40Pages::Draw() {
+void InteractionPages::Draw() {
     mCounter.Draw();
     switch (mPage) {
     case PAGE_TOUCH:
@@ -1857,7 +1857,7 @@ void Scene40Pages::Draw() {
 
 // --- What the stylus does to the character (the pages' +0x2C) --------------------------------------------------------
 
-void Scene40CharacterTouch::Init(Scene40Touch *tracker, Scene40Character *character) {
+void InteractionCharacterTouch::Init(InteractionTouch *tracker, InteractionCharacter *character) {
     mTracker = tracker;
     mCharacter = character;
 }
@@ -1888,7 +1888,7 @@ static inline ScreenPoint ToFx(ScreenPoint a) {
 }
 
 // Where the stylus is in the room, and which way it strokes and is flicked
-void Scene40CharacterTouch::Update() {
+void InteractionCharacterTouch::Update() {
     if (mTracker->mPressed) {
         Clear();
         mStroke = 0;
@@ -1958,7 +1958,7 @@ void Scene40CharacterTouch::Update() {
     }
 }
 
-void Scene40CharacterTouch::Clear() {
+void InteractionCharacterTouch::Clear() {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 5; j++) {
             VecFx32 zero = {0, 0, 0};
@@ -1971,7 +1971,7 @@ void Scene40CharacterTouch::Clear() {
 }
 
 // What of the character is under a point of the touch screen
-int Scene40CharacterTouch::HitTest(const ScreenPoint *point) {
+int InteractionCharacterTouch::HitTest(const ScreenPoint *point) {
     int parts = 0;
     ModelResources_SetTouchLine(gModelResources, point->x, point->y);
     if (mCharacter->HitTestFace()) {
@@ -2086,7 +2086,7 @@ static void AddTroublesSolved(int count) {
 
 // --- The chain of messages in the two windows (scene+0x2C908) -----------------------------------------------------
 
-void Scene40MessageSequence::Init(MessageWindow *window0, MessageWindow *window1) {
+void InteractionMessageSequence::Init(MessageWindow *window0, MessageWindow *window1) {
     mEntry = 0;
     mState = STATE_IDLE;
     mLastState = STATE_IDLE;
@@ -2100,11 +2100,11 @@ void Scene40MessageSequence::Init(MessageWindow *window0, MessageWindow *window1
     mWindows[1] = window1;
 }
 
-void Scene40MessageSequence::SetCharacter(SavedCharacter *character) {
+void InteractionMessageSequence::SetCharacter(SavedCharacter *character) {
     MiiData_GetName(character, mName);
 }
 
-void Scene40MessageSequence::Update() {
+void InteractionMessageSequence::Update() {
     int state = mState;
     mLastState = state;
     switch (state) {
@@ -2200,7 +2200,7 @@ void Scene40MessageSequence::Update() {
 
 // --- The page the scene starts on (the pages' +0xFC) --------------------------------------------------------------
 
-void Scene40TouchPage::Init(Scene40Context *context, Scene40CharacterTouch *touch, Scene40MenuBar *menu) {
+void InteractionTouchPage::Init(InteractionContext *context, InteractionCharacterTouch *touch, InteractionMenuBar *menu) {
     mContext = context;
     mCharacter = context->mCharacter;
     mTracker = mContext->mTouch;
@@ -2220,7 +2220,7 @@ void Scene40TouchPage::Init(Scene40Context *context, Scene40CharacterTouch *touc
 }
 
 // The state the controller gave, then one frame of it
-void Scene40TouchPage::Update() {
+void InteractionTouchPage::Update() {
     mTouch->Update();
     int state = mState;
     mLastState = state;
@@ -2283,16 +2283,16 @@ void Scene40TouchPage::Update() {
 }
 
 // The page forwards calling and availability to the menu it was given by Init.
-void Scene40TouchPage::StartCall() {
+void InteractionTouchPage::StartCall() {
     mMenu->StartCall();
 }
 
-void Scene40TouchPage::SetMenuDisabled(BOOL disabled) {
+void InteractionTouchPage::SetMenuDisabled(BOOL disabled) {
     mMenu->SetDisabled(disabled);
 }
 
 // Only a request to hide changes the page; showing it again is handled by its state updates.
-void Scene40TouchPage::HideMenu(BOOL hide) {
+void InteractionTouchPage::HideMenu(BOOL hide) {
     if (!hide) {
         return;
     }
@@ -2300,19 +2300,19 @@ void Scene40TouchPage::HideMenu(BOOL hide) {
     mMenu->SetVisible(FALSE);
 }
 
-void Scene40TouchPage::RefreshMenu() {
+void InteractionTouchPage::RefreshMenu() {
     mMenu->Refresh();
     for (int i = 0; i < 5; i++) {
         mContext->mMenuAvailable[i] = mMenu->mAvailable[i];
     }
 }
 
-void Scene40TouchPage::UpdateMenu() {
+void InteractionTouchPage::UpdateMenu() {
     mMenu->UpdateAvailable();
 }
 
 // How the page starts, by the controller's entry: the menu, the character's state and the page's first state
-void Scene40TouchPage::UpdateStart() {
+void InteractionTouchPage::UpdateStart() {
     mTouching = FALSE;
     mCharacter->mBalloon.mUnknown08 = FALSE;
     switch (mEntry) {
@@ -2387,7 +2387,7 @@ void Scene40TouchPage::UpdateStart() {
 }
 
 // The menu and the stylus: a button of the menu, or the stylus down, held and up on the character
-void Scene40TouchPage::UpdateIdle() {
+void InteractionTouchPage::UpdateIdle() {
     mMenu->SetEnabled(mActive);
     if (mMenu->mTouchedButton != -1) {
         UpdateMenuChoice();
@@ -2405,7 +2405,7 @@ void Scene40TouchPage::UpdateIdle() {
 }
 
 // A button of the menu: the list to give (5), the clothes (6), the motto (7) for the controller, or another scene
-void Scene40TouchPage::UpdateMenuChoice() {
+void InteractionTouchPage::UpdateMenuChoice() {
     if (mMenu->mPressedButton == 0) {
         mMenu->SetEnabled(FALSE);
         mResult = 5;
@@ -2447,8 +2447,8 @@ void Scene40TouchPage::UpdateMenuChoice() {
 
 // The stylus comes down: on the balloon over the head (the character talks, or tells what it has to tell), on the
 // face or the head (the sprite under the stylus), or beside the character (it turns its head there)
-void Scene40TouchPage::UpdatePress() {
-    if (mActive && (mTouch->mPartAtPress & Scene40CharacterTouch::PART_BODY) && mCharacter->mBalloon.mState == 1) {
+void InteractionTouchPage::UpdatePress() {
+    if (mActive && (mTouch->mPartAtPress & InteractionCharacterTouch::PART_BODY) && mCharacter->mBalloon.mState == 1) {
         mCharacter->ShowBalloon(3);
         mCharacter->mBalloon.mUnknown08 = TRUE;
         gSceneMemory.mCharacters[0] = mCharacter->mIndex;
@@ -2477,17 +2477,17 @@ void Scene40TouchPage::UpdatePress() {
             mCharacter->SetState(28);
             mCharacter->mBalloon.mUnknown08 = FALSE;
         }
-    } else if (mTouch->mPartAtPress & Scene40CharacterTouch::PART_FACE) {
+    } else if (mTouch->mPartAtPress & InteractionCharacterTouch::PART_FACE) {
         mContext->mSprite->mVisible = TRUE;
         Sprite_SetSequence(mContext->mSprite, 26, TRUE);
         ScreenPoint point = mContext->mTouch->mPressPoint;
         mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-    } else if (mTouch->mPartAtPress & Scene40CharacterTouch::PART_HEAD) {
+    } else if (mTouch->mPartAtPress & InteractionCharacterTouch::PART_HEAD) {
         mContext->mSprite->mVisible = TRUE;
         Sprite_SetSequence(mContext->mSprite, 26, TRUE);
         ScreenPoint point = mContext->mTouch->mPressPoint;
         mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-    } else if (mTouch->mPartAtPress & Scene40CharacterTouch::PART_NONE) {
+    } else if (mTouch->mPartAtPress & InteractionCharacterTouch::PART_NONE) {
         if (mCharacter->mState == 0) {
             VecFx32 target;
             SetVecFields(&target, mTouch->mDepths[2].mPress);
@@ -2505,13 +2505,13 @@ void Scene40TouchPage::UpdatePress() {
 // The stylus held on the character: a stroke on the face (down: the character is patted and the camera turns to
 // it; up: it is tickled), a long rub on the face, the scene's sprite following the stylus on the face or the head;
 // beside the character, its head following the stylus
-void Scene40TouchPage::UpdateHold() {
+void InteractionTouchPage::UpdateHold() {
     BOOL handled = FALSE;
-    if (mTouch->mPart & Scene40CharacterTouch::PART_FACE) {
+    if (mTouch->mPart & InteractionCharacterTouch::PART_FACE) {
         switch (mTouch->mStroke) {
         case 1: {
             VecFx32 pos = mCharacter->CharacterModel::mPos;
-            if ((mTouch->mPartAtPress & Scene40CharacterTouch::PART_FACE) && pos.x > -0x3800 && pos.x < 0x3800 &&
+            if ((mTouch->mPartAtPress & InteractionCharacterTouch::PART_FACE) && pos.x > -0x3800 && pos.x < 0x3800 &&
                 pos.z > -0x3800 && pos.z < 0x3800) {
                 gSoundManager.StartSeqArc(1, 35, 2);
                 mCharacter->SetState(1);
@@ -2525,7 +2525,7 @@ void Scene40TouchPage::UpdateHold() {
             break;
         }
         case 2:
-            if (mTouch->mPartAtPress & Scene40CharacterTouch::PART_FACE) {
+            if (mTouch->mPartAtPress & InteractionCharacterTouch::PART_FACE) {
                 gSoundManager.StartSeqArc(1, 35, 5);
                 mCharacter->SetState(3);
                 mCharacter->AddUnknown1C4Once0();
@@ -2534,7 +2534,7 @@ void Scene40TouchPage::UpdateHold() {
             }
             break;
         }
-        if ((mTouch->mPartAtPress & Scene40CharacterTouch::PART_FACE) && !handled && mTracker->mDistance > 80) {
+        if ((mTouch->mPartAtPress & InteractionCharacterTouch::PART_FACE) && !handled && mTracker->mDistance > 80) {
             if (mCharacter->mState == 0) {
                 mCharacter->SetState(7);
                 SetState(STATE_RUBBED);
@@ -2548,14 +2548,14 @@ void Scene40TouchPage::UpdateHold() {
         mContext->mSprite->mVisible = TRUE;
         ScreenPoint point = mContext->mTouch->mPoint;
         mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-    } else if (mTouch->mPart & Scene40CharacterTouch::PART_HEAD) {
+    } else if (mTouch->mPart & InteractionCharacterTouch::PART_HEAD) {
         mContext->mSprite->mVisible = TRUE;
         ScreenPoint point = mContext->mTouch->mPoint;
         mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-    } else if (mTouch->mPart & Scene40CharacterTouch::PART_BODY) {
+    } else if (mTouch->mPart & InteractionCharacterTouch::PART_BODY) {
         Sprite_SetSequence(mContext->mSprite, 26, TRUE);
         mContext->mSprite->mVisible = FALSE;
-    } else if (mTouch->mPart & Scene40CharacterTouch::PART_NONE) {
+    } else if (mTouch->mPart & InteractionCharacterTouch::PART_NONE) {
         Sprite_SetSequence(mContext->mSprite, 26, TRUE);
         mContext->mSprite->mVisible = FALSE;
     }
@@ -2586,12 +2586,12 @@ void Scene40TouchPage::UpdateHold() {
 // The stylus goes up: a flick across the face (or head) from beside the character in one of four ways makes it
 // react (its states 4, 5, 22, 23); a tap without moving on the head or the face plays a game, by whether it faces
 // the camera and its mood; otherwise its head stops following the stylus
-void Scene40TouchPage::UpdateRelease() {
+void InteractionTouchPage::UpdateRelease() {
     BOOL handled = FALSE;
-    if (((mTouch->mPartsTouched & Scene40CharacterTouch::PART_NONE) &&
-         (mTouch->mPartsTouched & Scene40CharacterTouch::PART_FACE)) ||
-        ((mTouch->mPartsTouched & Scene40CharacterTouch::PART_NONE) &&
-         (mTouch->mPartsTouched & Scene40CharacterTouch::PART_HEAD))) {
+    if (((mTouch->mPartsTouched & InteractionCharacterTouch::PART_NONE) &&
+         (mTouch->mPartsTouched & InteractionCharacterTouch::PART_FACE)) ||
+        ((mTouch->mPartsTouched & InteractionCharacterTouch::PART_NONE) &&
+         (mTouch->mPartsTouched & InteractionCharacterTouch::PART_HEAD))) {
         ScreenPoint velocity = mTracker->mVelocity;
         switch (mTouch->mStroke) {
         case 1:
@@ -2624,13 +2624,13 @@ void Scene40TouchPage::UpdateRelease() {
             }
             break;
         }
-    } else if (mTouch->mPart & Scene40CharacterTouch::PART_HEAD) {
+    } else if (mTouch->mPart & InteractionCharacterTouch::PART_HEAD) {
         ScreenPoint velocity = mTracker->mVelocity;
         if (MATH_ABS(velocity.x) + MATH_ABS(velocity.y) < 2 && !mMenuHidden) {
             mCharacter->UpdateCameraAngle();
             if (mCharacter->IsFacingCameraLoosely()) {
                 if (IsCharacterNotIn2Or24Or25()) {
-                    PlayGame3B();
+                    OpenStomachView();
                     handled = TRUE;
                 }
             } else if (IsCharacterMood0Or1() && IsCharacterNotIn2Or24Or25()) {
@@ -2638,7 +2638,7 @@ void Scene40TouchPage::UpdateRelease() {
                 handled = TRUE;
             }
         }
-    } else if (mTouch->mPart & Scene40CharacterTouch::PART_FACE) {
+    } else if (mTouch->mPart & InteractionCharacterTouch::PART_FACE) {
         ScreenPoint velocity = mTracker->mVelocity;
         if (MATH_ABS(velocity.x) + MATH_ABS(velocity.y) < 1 && !mMenuHidden) {
             mCharacter->UpdateCameraAngle();
@@ -2668,12 +2668,12 @@ void Scene40TouchPage::UpdateRelease() {
 }
 
 // Does nothing (the idle state calls it last)
-void Scene40TouchPage::Unused02151ab0() {}
+void InteractionTouchPage::Unused02151ab0() {}
 
 // The character dragged by the stylus: it hangs from the point under the stylus by its neck. Pulled out of the
 // room (beyond 3.7 across) it is dropped where it is; pushed down into the floor it lands on its feet (its state 3,
 // the page's state 4); let go, it is thrown with the stylus's flick
-void Scene40TouchPage::UpdateDragged() {
+void InteractionTouchPage::UpdateDragged() {
     VecFx32 fling;
     VecFx32 pos;
     BOOL letGo = FALSE;
@@ -2724,7 +2724,7 @@ void Scene40TouchPage::UpdateDragged() {
 
 // The character pressed down under the stylus: moved off it onto the body or beside it, the character stands up
 // again (the stylus let go likewise); pulled up by more than 0.1 above where it would hang, it is dragged again
-void Scene40TouchPage::UpdatePressedDown() {
+void InteractionTouchPage::UpdatePressedDown() {
     if (mTracker->mHeld && mTouching) {
         ScreenPoint point = mContext->mTouch->mPoint;
         mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
@@ -2733,7 +2733,7 @@ void Scene40TouchPage::UpdatePressedDown() {
         VEC_Subtract(&pos, &mCharacter->CharacterModel::mPos, &pos);
         VEC_Subtract(&mTouch->mDepths[0].mHold, &pos, &pos);
         pos.y -= 0x800;
-        if ((mTouch->mPart & Scene40CharacterTouch::PART_BODY) || (mTouch->mPart & Scene40CharacterTouch::PART_NONE)) {
+        if ((mTouch->mPart & InteractionCharacterTouch::PART_BODY) || (mTouch->mPart & InteractionCharacterTouch::PART_NONE)) {
             mTouching = FALSE;
             mContext->mSprite->mVisible = FALSE;
             mCharacter->SetState(0);
@@ -2759,12 +2759,12 @@ void Scene40TouchPage::UpdatePressedDown() {
 // The face rubbed: the head wobbles with each move of the stylus, with a sound for a fast move across or up and
 // down; moved onto the body or beside the character, or let go, the rub ends (in the character's state 9, the menu
 // shown, it may end in a date to pat it again: the talk page with result 2)
-void Scene40TouchPage::UpdateRubbed() {
+void InteractionTouchPage::UpdateRubbed() {
     BOOL done = FALSE;
     if (mTracker->mHeld && mTouching) {
         ScreenPoint point = mContext->mTouch->mPoint;
         mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-        if ((mTouch->mPart & Scene40CharacterTouch::PART_BODY) || (mTouch->mPart & Scene40CharacterTouch::PART_NONE)) {
+        if ((mTouch->mPart & InteractionCharacterTouch::PART_BODY) || (mTouch->mPart & InteractionCharacterTouch::PART_NONE)) {
             done = TRUE;
         } else {
             int dx = gTouchInput.mPoint.x - gTouchInput.mLastPoint.x;
@@ -2820,7 +2820,7 @@ void Scene40TouchPage::UpdateRubbed() {
 // The idle state with the menu's left part disabled: its right buttons (another scene, the apartment), the balloon
 // (state 8), the scene's sprite over the face or head; let go over the face of a character in long act 18, it goes
 // to scene 0x8E
-void Scene40TouchPage::UpdateIdleRightMenu() {
+void InteractionTouchPage::UpdateIdleRightMenu() {
     mMenu->SetEnabled(mActive);
     if (mMenu->mPressedButton == 6) {
         gSceneManager.RequestScene(0x11);
@@ -2831,41 +2831,41 @@ void Scene40TouchPage::UpdateIdleRightMenu() {
         gSceneScratch.mUnknown01 = mCharacter->mIndex;
         gSceneManager.RequestScene(0x1A);
     } else if (mContext->mTouch->mPressed) {
-        if (mActive && (mTouch->mPartAtPress & Scene40CharacterTouch::PART_BODY) &&
+        if (mActive && (mTouch->mPartAtPress & InteractionCharacterTouch::PART_BODY) &&
             mCharacter->mBalloon.mState == 1) {
             mCharacter->ShowBalloon(3);
             mMenu->SetRightDisabled(TRUE);
             gSoundManager.StartSeqArc(1, 26, 11);
             SetState(STATE_PROPOSE);
-        } else if (mTouch->mPartAtPress & Scene40CharacterTouch::PART_FACE) {
+        } else if (mTouch->mPartAtPress & InteractionCharacterTouch::PART_FACE) {
             mContext->mSprite->mVisible = TRUE;
             Sprite_SetSequence(mContext->mSprite, 26, TRUE);
             ScreenPoint point = mContext->mTouch->mPressPoint;
             mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-        } else if (mTouch->mPart & Scene40CharacterTouch::PART_HEAD) { // Where it is, not where it came down
+        } else if (mTouch->mPart & InteractionCharacterTouch::PART_HEAD) { // Where it is, not where it came down
             mContext->mSprite->mVisible = TRUE;
             Sprite_SetSequence(mContext->mSprite, 26, TRUE);
             ScreenPoint point = mContext->mTouch->mPressPoint;
             mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
         }
     } else if (mContext->mTouch->mHeld) {
-        if (mTouch->mPart & Scene40CharacterTouch::PART_FACE) {
+        if (mTouch->mPart & InteractionCharacterTouch::PART_FACE) {
             mContext->mSprite->mVisible = TRUE;
             ScreenPoint point = mContext->mTouch->mPoint;
             mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-        } else if (mTouch->mPart & Scene40CharacterTouch::PART_HEAD) {
+        } else if (mTouch->mPart & InteractionCharacterTouch::PART_HEAD) {
             mContext->mSprite->mVisible = TRUE;
             ScreenPoint point = mContext->mTouch->mPoint;
             mContext->mSprite->SetPositionFromVec(point.x << FX32_SHIFT, point.y << FX32_SHIFT);
-        } else if (mTouch->mPart & Scene40CharacterTouch::PART_BODY) {
+        } else if (mTouch->mPart & InteractionCharacterTouch::PART_BODY) {
             Sprite_SetSequence(mContext->mSprite, 26, TRUE);
             mContext->mSprite->mVisible = FALSE;
-        } else if (mTouch->mPart & Scene40CharacterTouch::PART_NONE) {
+        } else if (mTouch->mPart & InteractionCharacterTouch::PART_NONE) {
             Sprite_SetSequence(mContext->mSprite, 26, TRUE);
             mContext->mSprite->mVisible = FALSE;
         }
     } else if (mContext->mTouch->mReleased) {
-        if ((mTouch->mPart & Scene40CharacterTouch::PART_FACE) && mCharacter->mLongActState == 18) {
+        if ((mTouch->mPart & InteractionCharacterTouch::PART_FACE) && mCharacter->mLongActState == 18) {
             MI_CpuFill8(&gSceneScratch, 0, 100);
             GetSceneMemory().mNextMode = 0;
             gSceneMemory.mCharacters[0] = mCharacter->mIndex;
@@ -2876,7 +2876,7 @@ void Scene40TouchPage::UpdateIdleRightMenu() {
 }
 
 // After 45 frames: the scene of an activity the character proposes, with it alone
-void Scene40TouchPage::UpdatePropose() {
+void InteractionTouchPage::UpdatePropose() {
     mWaitFrames = 45;
     if (mFrames < mWaitFrames) {
         return;
@@ -2890,7 +2890,7 @@ void Scene40TouchPage::UpdatePropose() {
     gSceneManager.RequestScene(sActivities[activity].mScene);
 }
 
-void Scene40TouchPage::UpdateWaitIdle() {
+void InteractionTouchPage::UpdateWaitIdle() {
     if (mCharacter->mState != 0) {
         return;
     }
@@ -2898,7 +2898,7 @@ void Scene40TouchPage::UpdateWaitIdle() {
     SetState(STATE_IDLE);
 }
 
-void Scene40TouchPage::UpdateWait9() {
+void InteractionTouchPage::UpdateWait9() {
     if (mCharacter->mState != 17) {
         return;
     }
@@ -2911,16 +2911,16 @@ void Scene40TouchPage::UpdateWait9() {
     SetState(STATE_IDLE_RIGHT_MENU);
 }
 
-void Scene40TouchPage::UpdateWaitMessages() {
-    Scene40MessageSequence *sequence = mContext->mMessageSequence;
-    if (sequence->mLastState != Scene40MessageSequence::STATE_DONE) {
+void InteractionTouchPage::UpdateWaitMessages() {
+    InteractionMessageSequence *sequence = mContext->mMessageSequence;
+    if (sequence->mLastState != InteractionMessageSequence::STATE_DONE) {
         return;
     }
     mState = sequence->mReturnState;
     mFrames = 0;
 }
 
-void Scene40TouchPage::UpdateMessages0() {
+void InteractionTouchPage::UpdateMessages0() {
     switch (mStep) {
     case 0:
         if (mContext->mCharacter->mState != 0) {
@@ -2929,7 +2929,7 @@ void Scene40TouchPage::UpdateMessages0() {
         mContext->mMessageSequence->mReturnState = STATE_MESSAGES_0;
         mState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 0;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -2938,7 +2938,7 @@ void Scene40TouchPage::UpdateMessages0() {
     }
 }
 
-void Scene40TouchPage::UpdateMessages4() {
+void InteractionTouchPage::UpdateMessages4() {
     switch (mStep) {
     case 0:
         if (mContext->mCharacter->mState != 0) {
@@ -2948,7 +2948,7 @@ void Scene40TouchPage::UpdateMessages4() {
         mContext->mMessageSequence->mReturnState = STATE_MESSAGES_4;
         mState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 4;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -2957,7 +2957,7 @@ void Scene40TouchPage::UpdateMessages4() {
     }
 }
 
-void Scene40TouchPage::SetState(int state) {
+void InteractionTouchPage::SetState(int state) {
     mState = state;
     mStep = 0;
     mFrames = 0;
@@ -2966,7 +2966,7 @@ void Scene40TouchPage::SetState(int state) {
 
 // Coming back from a scene that gives the character something (sPresentScenes): the gift, taken by one of the
 // scene's item models, placed a little to the side of the character and in front of it, and held there
-void Scene40TouchPage::PlaceGift() {
+void InteractionTouchPage::PlaceGift() {
     int index = FindPresentScene(gSceneManager.mPreviousSceneId);
     mUnknown60 = FALSE;
     if (sPresentScenes[index].mGiftKind == 2) {
@@ -3004,11 +3004,11 @@ void Scene40TouchPage::PlaceGift() {
     SetVecFields(&mContext->mItemModels->mPosition, placed);
 }
 
-BOOL Scene40TouchPage::IsCharacterMood0Or1() {
+BOOL InteractionTouchPage::IsCharacterMood0Or1() {
     return SavedCharacter::Is0Or1(mCharacter->mMood);
 }
 
-BOOL Scene40TouchPage::IsCharacterNotIn2Or24Or25() {
+BOOL InteractionTouchPage::IsCharacterNotIn2Or24Or25() {
     if (mCharacter->mState == 2 || mCharacter->mState == 24 || mCharacter->mState == 25) {
         return FALSE;
     }
@@ -3016,7 +3016,7 @@ BOOL Scene40TouchPage::IsCharacterNotIn2Or24Or25() {
 }
 
 // One of the games: by the character's game (scenes 0x82 to 0x86), or 0xB7 or 0xB9 at even odds
-void Scene40TouchPage::PlayGame() {
+void InteractionTouchPage::PlayGame() {
     MI_CpuFill8(&gSceneScratch, 0, 100);
     BOOL requested = FALSE;
     GetSceneMemory().mNextMode = 0;
@@ -3053,14 +3053,14 @@ void Scene40TouchPage::PlayGame() {
     mCharacter->AddUnknown1C4Once0();
 }
 
-void Scene40TouchPage::PlayGame3B() {
+void InteractionTouchPage::OpenStomachView() {
     MI_CpuFill8(&gSceneScratch, 0, 100);
     GetSceneMemory().mNextMode = 0;
     gSceneManager.RequestScene(0x3B);
     mCharacter->AddUnknown1C4Once0();
 }
 
-void Scene40TouchPage::PlayGame87() {
+void InteractionTouchPage::PlayGame87() {
     MI_CpuFill8(&gSceneScratch, 0, 100);
     GetSceneMemory().mNextMode = 0;
     if (mCharacter->mUnknown24E == 1) {
@@ -3072,7 +3072,7 @@ void Scene40TouchPage::PlayGame87() {
 }
 
 // The index of a scene in sPresentScenes, or -1
-int Scene40TouchPage::FindPresentScene(int sceneId) {
+int InteractionTouchPage::FindPresentScene(int sceneId) {
     int index = -1;
     for (int i = 0; i < 20; i++) {
         if (sceneId == sPresentScenes[i].mSceneId) {
@@ -3082,12 +3082,12 @@ int Scene40TouchPage::FindPresentScene(int sceneId) {
     return index;
 }
 
-void Scene40TouchPage::Draw() {}
+void InteractionTouchPage::Draw() {}
 
 // --- The scene's character ------------------------------------------------------------------------------------------
 
 // With speaking set, the lips follow the scene's speech
-void Scene40Character::Update(BOOL speaking) {
+void InteractionCharacter::Update(BOOL speaking) {
     Character::Update();
     PlaceHeadIcons();
     mHeadIcons[0].Update();
@@ -3109,7 +3109,7 @@ void Scene40Character::Update(BOOL speaking) {
 // objdiff scores this 99.5% though its instructions and relocations equal the original's (checked with objdump
 // against the delinked object; check_relocs lists nothing): the two functions it calls are byte for byte the same,
 // and the report seems to pair one call with the other's.
-void Scene40Character::Draw() {
+void InteractionCharacter::Draw() {
     Character::Draw();
     mBalloon.Draw();
     mCover.Draw();
@@ -3117,14 +3117,14 @@ void Scene40Character::Draw() {
 
 // --- The scene's list: the shops' item list with a mark beside each row ------------------------------------------
 
-void Scene40ListView::Draw() {
+void InteractionListView::Draw() {
     for (int i = 0; i < mRowCount; i++) {
         Sprite_Draw(&mMarks[i]);
     }
     ItemListView::Draw();
 }
 
-void Scene40ListView::SetVisible(BOOL visible) {
+void InteractionListView::SetVisible(BOOL visible) {
     ItemListView::SetVisible(visible);
     for (int i = 0; i < mRowCount; i++) {
         mMarks[i].mVisible = visible;
@@ -3132,7 +3132,7 @@ void Scene40ListView::SetVisible(BOOL visible) {
 }
 
 // A row's mark shows that the character has had the row's item: a bit of its record for each
-void Scene40ListView::DrawRow(int row, int item) {
+void InteractionListView::DrawRow(int row, int item) {
     ItemListView::DrawRow(row, item);
     BOOL visible = TRUE;
     switch (mMarkKind) {
@@ -3152,24 +3152,24 @@ void Scene40ListView::DrawRow(int row, int item) {
     mMarks[row].mVisible = visible;
 }
 
-void Scene40ListView::ClearRow(int row) {
+void InteractionListView::ClearRow(int row) {
     ItemListView::ClearRow(row);
     mMarks[row].mVisible = FALSE;
 }
 
 // --- The scene's clock ------------------------------------------------------------------------------------------
 
-Scene40Clock::Scene40Clock() {
+InteractionClock::InteractionClock() {
     MI_CpuClear32(&mDate, sizeof(mDate));
     MI_CpuClear32(&mTime, sizeof(mTime));
     mSeconds = 0;
 }
 
-void Scene40Clock::Update() {
+void InteractionClock::Update() {
     mSeconds = Clock_GetDateTime(gGameClock[0], &mDate, &mTime);
 }
 
-void Scene40Clock::UpdateIfArchiveIdle() {
+void InteractionClock::UpdateIfArchiveIdle() {
     if (!ArchiveManager_IsIdle(&gArchiveManager)) {
         return;
     }
@@ -3196,7 +3196,7 @@ void Camera_UpdateEye(Camera *camera);                         // Whether it is 
 // Of ov075-c
 // Of ov075-e
 void func_ov075_0214fc00(void *object);                       // Draws the object at 0x30B50 of the scene
-int func_ov075_02176454(Scene40Character *character); // Chooses one of gStr_S_ov075
+int func_ov075_02176454(InteractionCharacter *character); // Chooses one of gStr_S_ov075
 }
 
 extern MATHRandContext16 gRandom;
@@ -3211,13 +3211,13 @@ static inline int ToPersonalityKind(int personality) {
 
 
 // A game the talk page can go to (gStr_S_ov075, 0x0217BBC0; 0x02176454 chooses one)
-struct Scene40Game {
+struct InteractionGame {
     /* 0x0 */ int mSceneId;
     /* 0x4 */ u8 mUnknown4[4];
 };
 
 // 0x8
-extern "C" const Scene40Game gStr_S_ov075[];
+extern "C" const InteractionGame gStr_S_ov075[];
 
 // Where on the screen the mannequin and an item model are shown
 static const ScreenPoint sMannequinScreenPoint = {190, 172};
@@ -3254,8 +3254,8 @@ static inline void SetBodyScaleZ(fx32 z, Mannequin *body) {
 
 // --- The talk page (pages+0x180) ----------------------------------------------------------------------------------
 
-void Scene40TalkPage::Init(Scene40Context *context, int *charOffset, Scene40MenuBar *menuBar,
-                         Scene40ProfilePage *profilePage) {
+void InteractionTalkPage::Init(InteractionContext *context, int *charOffset, InteractionMenuBar *menuBar,
+                         InteractionProfilePage *profilePage) {
     mContext = context;
     mChoices.Init(charOffset, mContext->mTroubleMessages);
     mMenuBar = menuBar;
@@ -3266,7 +3266,7 @@ void Scene40TalkPage::Init(Scene40Context *context, int *charOffset, Scene40Menu
     mUnknown1C10 = TRUE;
 }
 
-void Scene40TalkPage::Update() {
+void InteractionTalkPage::Update() {
     switch (mState = mNextState) {
     case STATE_NONE:
         break;
@@ -3324,11 +3324,11 @@ void Scene40TalkPage::Update() {
 }
 
 // The topic selects the character's response and the next set of answers.
-void Scene40TalkPage::UpdateStart() {
+void InteractionTalkPage::UpdateStart() {
     switch (mTopic) {
     case 0: {
         mContext->mCharacter->SetState(0x86);
-        Scene40Character *character = mContext->mCharacter;
+        InteractionCharacter *character = mContext->mCharacter;
         if (character->IsInTrouble() && GetTrouble(character)->kind == 18) {
             if (!mContext->mCharacter->mUnknown2ED0) {
                 mNextState = STATE_WAIT_QUESTION;
@@ -3394,7 +3394,7 @@ void Scene40TalkPage::UpdateStart() {
     }
 }
 
-void Scene40TalkPage::UpdateAnswer() {
+void InteractionTalkPage::UpdateAnswer() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -3571,7 +3571,7 @@ void Scene40TalkPage::UpdateAnswer() {
     }
 }
 
-void Scene40TalkPage::UpdateSecondAnswer() {
+void InteractionTalkPage::UpdateSecondAnswer() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         MI_CpuFill8(&gSceneScratch, 0, 100);
@@ -3588,7 +3588,7 @@ void Scene40TalkPage::UpdateSecondAnswer() {
     mNextState = STATE_DONE;
 }
 
-void Scene40TalkPage::UpdateFirstOfTwo() {
+void InteractionTalkPage::UpdateFirstOfTwo() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         MI_CpuFill8(&gSceneScratch, 0, 100);
@@ -3606,7 +3606,7 @@ void Scene40TalkPage::UpdateFirstOfTwo() {
     mNextState = STATE_SECOND_OF_TWO;
 }
 
-void Scene40TalkPage::UpdateSecondOfTwo() {
+void InteractionTalkPage::UpdateSecondOfTwo() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         GetSceneMemory().mTalkAnswers[1] = mChoices.mPressed;
@@ -3623,7 +3623,7 @@ void Scene40TalkPage::UpdateSecondOfTwo() {
     mNextState = STATE_YES_NO;
 }
 
-void Scene40TalkPage::UpdateYesNo() {
+void InteractionTalkPage::UpdateYesNo() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -3648,7 +3648,7 @@ void Scene40TalkPage::UpdateYesNo() {
     mProfilePage->SetSwitchable(FALSE);
 }
 
-void Scene40TalkPage::UpdateTroubleAnswer() {
+void InteractionTalkPage::UpdateTroubleAnswer() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -3682,7 +3682,7 @@ void Scene40TalkPage::UpdateTroubleAnswer() {
     mContext->mCharacter->mTroubleId = 3;
     mContext->mCharacter->mTroubleState = 1;
     mContext->mCharacter->mTroubleTarget = target;
-    Scene40Character *character = mContext->mCharacter;
+    InteractionCharacter *character = mContext->mCharacter;
     character->mTroubleEnd = now + GetTrouble(character)->minutes * 60;
     mContext->mCharacter->mMood = 3;
     mContext->mCharacter->ResetTroubleProgress();
@@ -3692,7 +3692,7 @@ void Scene40TalkPage::UpdateTroubleAnswer() {
     mNextState = STATE_DONE;
 }
 
-void Scene40TalkPage::UpdateWaitQuestion() {
+void InteractionTalkPage::UpdateWaitQuestion() {
     if (mContext->mCharacter->mState != 0xAC) {
         return;
     }
@@ -3703,14 +3703,14 @@ void Scene40TalkPage::UpdateWaitQuestion() {
 }
 
 // The answer moves the character's relation meter with the trouble's target up or down by 40
-void Scene40TalkPage::UpdateRelationAnswer() {
+void InteractionTalkPage::UpdateRelationAnswer() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
         mChoices.Close();
         mChoice = mChoices.mPressed;
         mContext->mCharacter->mUnknown2EE0[2] = mChoices.mPressed;
-        Scene40Character *character = mContext->mCharacter;
+        InteractionCharacter *character = mContext->mCharacter;
         int answer = mChoices.mPressed;
         u16 target = character->mTroubleTarget;
         int meter = character->mRelationMeter[target];
@@ -3734,7 +3734,7 @@ void Scene40TalkPage::UpdateRelationAnswer() {
         return;
     }
     mContext->mCharacter->SetState(0xAE);
-    Scene40Character *character = mContext->mCharacter;
+    InteractionCharacter *character = mContext->mCharacter;
     character->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(character)->cooldownMinutes * 60;
     mContext->mCharacter->mTroubleState = 3;
     AddTroublesSolved(1);
@@ -3742,7 +3742,7 @@ void Scene40TalkPage::UpdateRelationAnswer() {
     mNextState = STATE_WAIT_CHARACTER;
 }
 
-void Scene40TalkPage::UpdateSolveOrNot() {
+void InteractionTalkPage::UpdateSolveOrNot() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -3756,7 +3756,7 @@ void Scene40TalkPage::UpdateSolveOrNot() {
     switch (mChoices.mAnswer) {
     case 0: {
         mContext->mCharacter->SetState(0xB0);
-        Scene40Character *character = mContext->mCharacter;
+        InteractionCharacter *character = mContext->mCharacter;
         character->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(character)->cooldownMinutes * 60;
         mContext->mCharacter->mTroubleState = 3;
         AddTroublesSolved(1);
@@ -3779,7 +3779,7 @@ void Scene40TalkPage::UpdateSolveOrNot() {
 }
 
 // Yes goes to one of the games, chosen by the character, with the character for it
-void Scene40TalkPage::UpdatePlayOrNot() {
+void InteractionTalkPage::UpdatePlayOrNot() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -3806,7 +3806,7 @@ void Scene40TalkPage::UpdatePlayOrNot() {
     }
 }
 
-void Scene40TalkPage::UpdateFourAnswers() {
+void InteractionTalkPage::UpdateFourAnswers() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -3831,7 +3831,7 @@ void Scene40TalkPage::UpdateFourAnswers() {
         mContext->mCharacter->SetState(0x6C);
         break;
     }
-    Scene40Character *character = mContext->mCharacter;
+    InteractionCharacter *character = mContext->mCharacter;
     if (character->IsInTrouble() && GetTrouble(character)->kind == 13) {
         character = mContext->mCharacter;
         character->mTroubleEnd = mContext->mClock->mSeconds + GetTrouble(character)->cooldownMinutes * 60;
@@ -3845,14 +3845,14 @@ void Scene40TalkPage::UpdateFourAnswers() {
     mNextState = STATE_DONE;
 }
 
-void Scene40TalkPage::UpdateWaitMessages() {
-    Scene40MessageSequence *sequence = mContext->mMessageSequence;
-    if (sequence->mLastState == Scene40MessageSequence::STATE_DONE) {
+void InteractionTalkPage::UpdateWaitMessages() {
+    InteractionMessageSequence *sequence = mContext->mMessageSequence;
+    if (sequence->mLastState == InteractionMessageSequence::STATE_DONE) {
         mNextState = sequence->mReturnState;
     }
 }
 
-void Scene40TalkPage::UpdateWaitCharacter() {
+void InteractionTalkPage::UpdateWaitCharacter() {
     if (mContext->mCharacter->mState != 0x33) {
         return;
     }
@@ -3860,7 +3860,7 @@ void Scene40TalkPage::UpdateWaitCharacter() {
     mNextState = STATE_DONE;
 }
 
-void Scene40TalkPage::UpdateLeaveA() {
+void InteractionTalkPage::UpdateLeaveA() {
     switch (mStep) {
     case 0:
         if (mContext->mCharacter->mState != 0xC9) {
@@ -3870,7 +3870,7 @@ void Scene40TalkPage::UpdateLeaveA() {
         mContext->mMessageSequence->mReturnState = STATE_LEAVE_A;
         mNextState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 1;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -3879,7 +3879,7 @@ void Scene40TalkPage::UpdateLeaveA() {
     }
 }
 
-void Scene40TalkPage::UpdateLeaveB() {
+void InteractionTalkPage::UpdateLeaveB() {
     switch (mStep) {
     case 0:
         if (mContext->mCharacter->mState != 0xCD) {
@@ -3889,7 +3889,7 @@ void Scene40TalkPage::UpdateLeaveB() {
         mContext->mMessageSequence->mReturnState = STATE_LEAVE_B;
         mNextState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 3;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -3898,14 +3898,14 @@ void Scene40TalkPage::UpdateLeaveB() {
     }
 }
 
-void Scene40TalkPage::Draw() {
+void InteractionTalkPage::Draw() {
     mChoices.Draw();
 }
 
 // --- The gift page (pages+0x1D94) ---------------------------------------------------------------------------------
 
-void Scene40GiftPage::Init(Scene40Context *context, Scene40CharacterTouch *touch, Scene40ProfilePage *profile,
-                           Scene40CounterDisplay *counter) {
+void InteractionGiftPage::Init(InteractionContext *context, InteractionCharacterTouch *touch, InteractionProfilePage *profile,
+                           InteractionCounterDisplay *counter) {
     mContext = context;
     mCharacter = context->mCharacter;
     mTouch = touch;
@@ -3927,7 +3927,7 @@ void Scene40GiftPage::Init(Scene40Context *context, Scene40CharacterTouch *touch
     mReaction = 0;
 }
 
-void Scene40GiftPage::Update() {
+void InteractionGiftPage::Update() {
     switch (mState = mNextState) {
     case STATE_NONE:
         break;
@@ -3981,7 +3981,7 @@ void Scene40GiftPage::Update() {
 }
 
 // The player holds the item out to the character: it follows the screen point until the stylus comes down
-void Scene40GiftPage::UpdateHoldItem() {
+void InteractionGiftPage::UpdateHoldItem() {
     mTouch->Update();
     PlaceItemModel();
     if (!mContext->mTouch->mPressed) {
@@ -3992,25 +3992,25 @@ void Scene40GiftPage::UpdateHoldItem() {
     mNextState = STATE_3;
 }
 
-void Scene40GiftPage::UpdateWaitMessages() {
+void InteractionGiftPage::UpdateWaitMessages() {
     if (mContext->mMessageSequence->mReturnState == STATE_HOLD_THEN_B) {
         mTouch->Update();
         PlaceItemModel();
     }
-    Scene40MessageSequence *sequence = mContext->mMessageSequence;
-    if (sequence->mLastState == Scene40MessageSequence::STATE_DONE) {
+    InteractionMessageSequence *sequence = mContext->mMessageSequence;
+    if (sequence->mLastState == InteractionMessageSequence::STATE_DONE) {
         mNextState = sequence->mReturnState;
         mUnknown08 = 0;
     }
 }
 
-void Scene40GiftPage::UpdateLeaveA() {
+void InteractionGiftPage::UpdateLeaveA() {
     switch (mStep) {
     case 0:
         mContext->mMessageSequence->mReturnState = STATE_LEAVE_A;
         mNextState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 2;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -4026,7 +4026,7 @@ void Scene40GiftPage::UpdateLeaveA() {
     }
 }
 
-void Scene40GiftPage::UpdateHoldThenB() {
+void InteractionGiftPage::UpdateHoldThenB() {
     mTouch->Update();
     PlaceItemModel();
     switch (mStep) {
@@ -4034,7 +4034,7 @@ void Scene40GiftPage::UpdateHoldThenB() {
         mContext->mMessageSequence->mReturnState = STATE_HOLD_THEN_B;
         mNextState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 5;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -4043,13 +4043,13 @@ void Scene40GiftPage::UpdateHoldThenB() {
     }
 }
 
-void Scene40GiftPage::UpdateLeaveB() {
+void InteractionGiftPage::UpdateLeaveB() {
     switch (mStep) {
     case 0:
         mContext->mMessageSequence->mReturnState = STATE_LEAVE_B;
         mNextState = STATE_WAIT_MESSAGES;
         mContext->mMessageSequence->mEntry = 6;
-        mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+        mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
         mStep++;
         break;
     case 1:
@@ -4058,15 +4058,15 @@ void Scene40GiftPage::UpdateLeaveB() {
     }
 }
 
-void Scene40GiftPage::Draw() {
+void InteractionGiftPage::Draw() {
 }
 
-void Scene40GiftPage::SetLucky(BOOL lucky) {
+void InteractionGiftPage::SetLucky(BOOL lucky) {
     SetLucky(lucky, 1000);
 }
 
 // Lucky with a chance of chance in a thousand
-void Scene40GiftPage::SetLucky(BOOL lucky, int chance) {
+void InteractionGiftPage::SetLucky(BOOL lucky, int chance) {
     if (chance > MATH_Rand16(&gRandom, 1000) && lucky) {
         mLucky = TRUE;
         return;
@@ -4074,18 +4074,18 @@ void Scene40GiftPage::SetLucky(BOOL lucky, int chance) {
     mLucky = FALSE;
 }
 
-void Scene40GiftPage::SetValue(int value) {
+void InteractionGiftPage::SetValue(int value) {
     mValue = value;
 }
 
-void Scene40GiftPage::SetItem(int item, int value) {
+void InteractionGiftPage::SetItem(int item, int value) {
     mItem = item;
     mValue = value;
 }
 
 // Whether the gift solves the character's trouble (kind 1 for goods, 3 for clothes); if so the trouble ends, and with
 // a count above 0 it counts as solved and makes the character lucky with a chance of 400 in a thousand
-BOOL Scene40GiftPage::SolveTrouble(Scene40Gift *gift, int count) {
+BOOL InteractionGiftPage::SolveTrouble(InteractionGift *gift, int count) {
     s64 now = mContext->mClock->mSeconds;
     BOOL solved = FALSE;
     switch (gift->mGiftKind) {
@@ -4097,7 +4097,7 @@ BOOL Scene40GiftPage::SolveTrouble(Scene40Gift *gift, int count) {
         break;
     }
     if (solved) {
-        Scene40Character *character = mCharacter;
+        InteractionCharacter *character = mCharacter;
         const TroubleInfo *trouble = GetTrouble(character);
         if (trouble->hasTarget != 0 && gift->mItem.InventoryItem::mId == character->mTroubleTarget) {
             if (trouble->kind == 1 && gift->mGiftKind == 0) {
@@ -4117,7 +4117,7 @@ BOOL Scene40GiftPage::SolveTrouble(Scene40Gift *gift, int count) {
 }
 
 // The character's state for the item it was given (mItem: 0 to 19)
-void Scene40GiftPage::StartCharacterReaction() {
+void InteractionGiftPage::StartCharacterReaction() {
     mCharacter->mUnknown2EB4 = mItem;
     switch (mItem) {
     case 18:
@@ -4175,7 +4175,7 @@ void Scene40GiftPage::StartCharacterReaction() {
 }
 
 // The music of the reaction to the item given (mItem), in its sound group
-void Scene40GiftPage::PlayReactionMusic() {
+void InteractionGiftPage::PlayReactionMusic() {
     int sequence;
     int group = 107;
     switch (mItem) {
@@ -4251,7 +4251,7 @@ void Scene40GiftPage::PlayReactionMusic() {
     gSoundManager.LoadGroup(77);
 }
 
-void Scene40GiftPage::PlaceItemModel() {
+void InteractionGiftPage::PlaceItemModel() {
     Camera_UpdateEye(&gCamera);
     VecFx32 position;
     ProjectTouchBetween(&sItemScreenPoint, &position, 0x3000, 0x4000);
@@ -4260,7 +4260,7 @@ void Scene40GiftPage::PlaceItemModel() {
 
 // --- The present page (pages+0x1E1C) -------------------------------------------------------------------------------
 
-void Scene40PresentPage::Init(Scene40Context *context, Scene40CharacterTouch *touch) {
+void InteractionPresentPage::Init(InteractionContext *context, InteractionCharacterTouch *touch) {
     mContext = context;
     mCharacter = context->mCharacter;
     mBoxes[0] = context->mModels[0];
@@ -4274,7 +4274,7 @@ void Scene40PresentPage::Init(Scene40Context *context, Scene40CharacterTouch *to
     mUnknown124 = FALSE;
 }
 
-void Scene40PresentPage::Update() {
+void InteractionPresentPage::Update() {
     mState = mNextState;
     mTouch->Update();
     switch (mState) {
@@ -4311,7 +4311,7 @@ void Scene40PresentPage::Update() {
 }
 
 // Puts an item of each group in the boxes
-void Scene40PresentPage::Start() {
+void InteractionPresentPage::Start() {
     mNextState = STATE_START;
     for (int i = 0; i < 3; i++) {
         mItems[i] = ChooseItemInGroup(1, 4, i);
@@ -4321,7 +4321,7 @@ void Scene40PresentPage::Start() {
     }
 }
 
-void Scene40PresentPage::UpdateStart() {
+void InteractionPresentPage::UpdateStart() {
     mCharacter->SetState(0xB4);
     mNextState = STATE_SHOW_BOXES;
 }
@@ -4357,7 +4357,7 @@ static inline ModelAnimation *GetPresentBoxAnimation(AnimModel *box, const char 
 }
 
 // The character has set out the boxes. Project their screen positions into the room and keep their hit radii.
-void Scene40PresentPage::UpdateShowBoxes() {
+void InteractionPresentPage::UpdateShowBoxes() {
     if (mCharacter->mState != 0xB6) {
         return;
     }
@@ -4382,7 +4382,7 @@ void Scene40PresentPage::UpdateShowBoxes() {
     mNextState = STATE_CHOOSE;
 }
 
-void Scene40PresentPage::UpdateChoose() {
+void InteractionPresentPage::UpdateChoose() {
     if (!gTouchInput.mTouched) {
         return;
     }
@@ -4419,7 +4419,7 @@ void Scene40PresentPage::UpdateChoose() {
 }
 
 // Open the chosen box first, then the other two; wait for the last opening animation before lifting the items.
-void Scene40PresentPage::UpdateOpen() {
+void InteractionPresentPage::UpdateOpen() {
     switch (mStep) {
     case 0:
         if (!GetPresentBoxAnimation(mBoxes[mChosenBox], "open")->mFinished) {
@@ -4462,7 +4462,7 @@ static inline void SetPresentMarkPosition(Sprite *sprite, ScreenPoint point, fx3
 }
 
 // NOT MATCHING: behavior is transcribed; register allocation and stack copies still differ from the original.
-void Scene40PresentPage::UpdateRise() {
+void InteractionPresentPage::UpdateRise() {
     mFrames++;
     VecFx32 position;
     for (int i = 0; i < 3; i++) {
@@ -4491,7 +4491,7 @@ void Scene40PresentPage::UpdateRise() {
     mNextState = STATE_GIVE;
 }
 
-void Scene40PresentPage::UpdateEnd() {
+void InteractionPresentPage::UpdateEnd() {
     mFrames++;
     switch (mStep) {
     case 0:
@@ -4540,7 +4540,7 @@ void Scene40PresentPage::UpdateEnd() {
             mContext->mMessageSequence->mReturnState = STATE_END;
             mNextState = STATE_WAIT_MESSAGES;
             mContext->mMessageSequence->mEntry = 20;
-            mContext->mMessageSequence->mState = Scene40MessageSequence::STATE_START;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
             mStep++;
         }
         break;
@@ -4554,15 +4554,15 @@ void Scene40PresentPage::UpdateEnd() {
     }
 }
 
-void Scene40PresentPage::UpdateWaitMessages() {
-    Scene40MessageSequence *sequence = mContext->mMessageSequence;
-    if (sequence->mLastState == Scene40MessageSequence::STATE_DONE) {
+void InteractionPresentPage::UpdateWaitMessages() {
+    InteractionMessageSequence *sequence = mContext->mMessageSequence;
+    if (sequence->mLastState == InteractionMessageSequence::STATE_DONE) {
         mNextState = sequence->mReturnState;
         mFrames = 0;
     }
 }
 
-void Scene40PresentPage::Draw() {
+void InteractionPresentPage::Draw() {
     for (int i = 0; i < 3; i++) {
         mBoxes[i]->Draw();
     }
@@ -4572,7 +4572,7 @@ void Scene40PresentPage::Draw() {
 // --- The list page (pages+0x1F44) ----------------------------------------------------------------------------------
 
 
-void Scene40ListPage::Init(Scene40Context *context, int *charOffset) {
+void InteractionListPage::Init(InteractionContext *context, int *charOffset) {
     mContext = context;
     mNextState = STATE_NONE;
     mState = STATE_NONE;
@@ -4614,7 +4614,7 @@ void Scene40ListPage::Init(Scene40Context *context, int *charOffset) {
     mList.mCharacter = context->mCharacter;
     mList.SetMessageFile(context->mItemMessages);
     mList.SetMode(ItemListView::MODE_COUNT);
-    mList.mMarkKind = Scene40ListView::MARK_NONE;
+    mList.mMarkKind = InteractionListView::MARK_NONE;
     mList.SetVisible(FALSE);
 
     mListTabs.Init(2);
@@ -4660,7 +4660,7 @@ void Scene40ListPage::Init(Scene40Context *context, int *charOffset) {
     mCloseButton.mVisible = FALSE;
 }
 
-void Scene40ListPage::Update() {
+void InteractionListPage::Update() {
     switch (mState = mNextState) {
     case STATE_NONE:
         break;
@@ -4679,7 +4679,7 @@ void Scene40ListPage::Update() {
     }
 }
 
-void Scene40ListPage::Open() {
+void InteractionListPage::Open() {
     mContext->mPhysics->TakeFreeItem(&mItemModel);
     mContext->mSpeechWindow->Hide();
     PaletteLoader_SetBackdrop(&gPaletteLoader, 0x77DC, 0x100);
@@ -4724,12 +4724,12 @@ void Scene40ListPage::Open() {
             if (item != 0xFFFF) {
                 switch (shownTab) {
                 case 0:
-                    filterTab = Scene40GoodsTabs::FindTab(GetGoodsInfo(item)->mFlags);
+                    filterTab = InteractionGoodsTabs::FindTab(GetGoodsInfo(item)->mFlags);
                     break;
                 case 1:
                     break;
                 case 2:
-                    filterTab = Scene40ClothesTabs::FindTab(GetClothesInfo(item)->mKind);
+                    filterTab = InteractionClothesTabs::FindTab(GetClothesInfo(item)->mKind);
                     break;
                 case 3:
                     break;
@@ -4745,7 +4745,7 @@ void Scene40ListPage::Open() {
                 }
             }
         } else {
-            Scene40Character *character = mContext->mCharacter;
+            InteractionCharacter *character = mContext->mCharacter;
             if (character->mTroubleState == 2) {
                 switch (character->mTroubleCategory) {
                 case 0:
@@ -4799,7 +4799,7 @@ void Scene40ListPage::Open() {
         mOkButton.mText.DrawAll();
         mList.SetMode(ItemListView::MODE_NAME);
         mList.SetMessageFile(mContext->mCostumeMessages);
-        mList.mMarkKind = Scene40ListView::MARK_NONE;
+        mList.mMarkKind = InteractionListView::MARK_NONE;
         mList.SetVisible(TRUE);
         mList.SetItems(mItems, mItemCount);
         mList.mTouchable = TRUE;
@@ -4810,7 +4810,7 @@ void Scene40ListPage::Open() {
     mNextState = STATE_CHOOSE;
 }
 
-void Scene40ListPage::Choose() {
+void InteractionListPage::Choose() {
     mListTabs.Update();
     if (mListTabs.mPressed != 0) {
         ShowList(mListTabs.mSelected, -1);
@@ -4927,7 +4927,7 @@ void Scene40ListPage::Choose() {
     }
 }
 
-void Scene40ListPage::Close() {
+void InteractionListPage::Close() {
     mItemModel->Hide();
     mItemModel = NULL;
     mMannequin->SetVisible(FALSE);
@@ -4942,7 +4942,7 @@ void Scene40ListPage::Close() {
     mNextState = STATE_NONE;
 }
 
-void Scene40ListPage::Draw() {
+void InteractionListPage::Draw() {
     mTitle.Draw();
     mList.Draw();
     TextButton_Draw(&mOkButton);
@@ -4955,7 +4955,7 @@ void Scene40ListPage::Draw() {
 
 // The list of a tab: filterTab chooses the goods' filter or the kind of clothes, -1 for the first (for clothes, the
 // character's sex's)
-void Scene40ListPage::ShowList(int tab, int filterTab) {
+void InteractionListPage::ShowList(int tab, int filterTab) {
     if (filterTab == -1) {
         filterTab = 0;
         if (tab == 2 && MiiData_GetSex(mContext->mCharacter) != 0) {
@@ -4969,7 +4969,7 @@ void Scene40ListPage::ShowList(int tab, int filterTab) {
         mClothesTabs.SetVisible(FALSE);
         mInventory->GetOwned(mItems, &mItemCount, 1, mGoodsTabs.GetFilter());
         mList.SetMessageFile(mContext->mItemMessages);
-        mList.mMarkKind = Scene40ListView::MARK_ITEMS;
+        mList.mMarkKind = InteractionListView::MARK_ITEMS;
         mList.SetItems(mItems, mItemCount);
         mShopButton.mVisible = mContext->mSceneId == 0x40 ? TRUE : FALSE;
         mGift.Set(0, 0);
@@ -4979,7 +4979,7 @@ void Scene40ListPage::ShowList(int tab, int filterTab) {
         mClothesTabs.SetVisible(FALSE);
         mInventory->GetOwned(mItems, &mItemCount, 3);
         mList.SetMessageFile(mContext->mItemMessages);
-        mList.mMarkKind = Scene40ListView::MARK_ITEMS;
+        mList.mMarkKind = InteractionListView::MARK_ITEMS;
         mList.SetItems(mItems, mItemCount);
         mShopButton.mVisible = FALSE;
         mGift.Set(0, 0);
@@ -4990,7 +4990,7 @@ void Scene40ListPage::ShowList(int tab, int filterTab) {
         mClothesTabs.Select(filterTab);
         mClothesList->GetOwned(mItems, &mItemCount, mClothesTabs.GetKind());
         mList.SetMessageFile(mContext->mCostumeMessages);
-        mList.mMarkKind = Scene40ListView::MARK_CLOTHES;
+        mList.mMarkKind = InteractionListView::MARK_CLOTHES;
         mList.SetItems(mItems, mItemCount);
         mShopButton.mVisible = gIslandState.GetUnknown44(10) ? TRUE : FALSE;
         mGift.Set(1, 0);
@@ -5000,7 +5000,7 @@ void Scene40ListPage::ShowList(int tab, int filterTab) {
         mClothesTabs.SetVisible(FALSE);
         mInteriors->GetOwnedFrom8(mItems, &mItemCount);
         mList.SetMessageFile(mContext->mRoomMessages);
-        mList.mMarkKind = Scene40ListView::MARK_INTERIORS;
+        mList.mMarkKind = InteractionListView::MARK_INTERIORS;
         mList.SetItems(mItems, mItemCount);
         mShopButton.mVisible = gIslandState.GetUnknown44(11) ? TRUE : FALSE;
         mGift.Set(2, 0);
@@ -5009,7 +5009,7 @@ void Scene40ListPage::ShowList(int tab, int filterTab) {
 }
 
 // Shows the item touched: goods on an item model, clothes on the mannequin
-void Scene40ListPage::ShowItem(u16 id) {
+void InteractionListPage::ShowItem(u16 id) {
     SpriteButton_SetDisabled(&mOkButton, mList.mItems[mList.mSelected]->mCount <= 0);
     switch (mGift.mKind) {
     case 0:
@@ -5033,7 +5033,7 @@ void Scene40ListPage::ShowItem(u16 id) {
     }
 }
 
-void Scene40ListPage::DressMannequin(u16 clothes) {
+void InteractionListPage::DressMannequin(u16 clothes) {
     ModelResources_ReleaseModel(gModelResources, 12);
     ArchiveManager_Unmount(&gArchiveManager, "3MM");
     mMannequin->SetArchive("3MM", clothes, MiiData_GetSex(mContext->mCharacter));
@@ -5045,7 +5045,7 @@ void Scene40ListPage::DressMannequin(u16 clothes) {
 }
 
 // Puts the mannequin where the screen point shows, turned a little and sized by its distance from the camera
-void Scene40ListPage::PlaceMannequin() {
+void InteractionListPage::PlaceMannequin() {
     VecFx32 position;
     ProjectTouchBetween(&sMannequinScreenPoint, &position, 0x3000, 0x4000);
     fx32 distance = GetCameraDistanceScale(&position);
@@ -5062,20 +5062,20 @@ void Scene40ListPage::PlaceMannequin() {
     mMannequin->mHeadScale.z = FX_Mul(scale, gMannequinHeadScale.z);
 }
 
-void Scene40ListPage::PlaceItemModel() {
+void InteractionListPage::PlaceItemModel() {
     Camera_UpdateEye(&gCamera);
     VecFx32 position;
     ProjectTouchBetween(&sItemScreenPoint, &position, 0x3000, 0x4000);
     mItemModel->SetPosition(position);
 }
 
-void Scene40ListPage::GetGift(Scene40Gift *gift) {
+void InteractionListPage::GetGift(InteractionGift *gift) {
     gift->Set(mGift.mKind, mGift.mItem.InventoryItem::mId);
 }
 
 // --- Page 9 (pages+0x214B0) ---------------------------------------------------------------------------------------
 
-void Scene40OptionPage::Draw() {
+void InteractionOptionPage::Draw() {
     mTitle.Draw();
     for (int i = 0; i < 4; i++) {
         Sprite_Draw(&mSpritesA[i]);
@@ -5098,7 +5098,7 @@ void Scene40OptionPage::Draw() {
 // The goods of the third panel
 static const int sOptionGoods[8] = {236, 241, 243, 242, 239, 240, 237, 238};
 
-void Scene40OptionPage::UpdateChooseB() {
+void InteractionOptionPage::UpdateChooseB() {
     if (SpriteButton_Update(&mBackButton)) {
         mNextState = 7;
         mFrames = 0;
@@ -5119,7 +5119,7 @@ void Scene40OptionPage::UpdateChooseB() {
     mFrames = 0;
 }
 
-void Scene40OptionPage::UpdateChooseC() {
+void InteractionOptionPage::UpdateChooseC() {
     if (SpriteButton_Update(&mBackButton)) {
         mNextState = 7;
         mFrames = 0;
@@ -5140,15 +5140,15 @@ void Scene40OptionPage::UpdateChooseC() {
     mFrames = 0;
 }
 
-void Scene40OptionPage::UpdateEndWithResult3() {
+void InteractionOptionPage::UpdateEndWithResult3() {
     mResult = 3;
     mNextState = 10;
     mFrames = 0;
 }
 
-void Scene40OptionPage::UpdateWaitMessages() {
-    Scene40MessageSequence *sequence = mContext->mMessageSequence;
-    if (sequence->mLastState == Scene40MessageSequence::STATE_DONE) {
+void InteractionOptionPage::UpdateWaitMessages() {
+    InteractionMessageSequence *sequence = mContext->mMessageSequence;
+    if (sequence->mLastState == InteractionMessageSequence::STATE_DONE) {
         mNextState = sequence->mReturnState;
         mFrames = 0;
     }
@@ -5158,8 +5158,8 @@ void Scene40OptionPage::UpdateWaitMessages() {
 static const int sOptionDoneGoods[8] = {236, 241, 243, 242, 239, 240, 237, 238};
 
 // Marks what the character has done
-void Scene40OptionPage::UpdateDone() {
-    Scene40Character *character = mContext->mCharacter;
+void InteractionOptionPage::UpdateDone() {
+    InteractionCharacter *character = mContext->mCharacter;
     int count = 0;
     for (int i = 0; i < 6; i++) {
         if ((character->mUnknown299 >> (i & 31)) & 1) {
@@ -5196,7 +5196,7 @@ void Scene40OptionPage::UpdateDone() {
     }
 }
 
-BOOL Scene40OptionPage::IsAllDone() {
+BOOL InteractionOptionPage::IsAllDone() {
     BOOL all = TRUE;
     for (int i = 0; i < 4; i++) {
         if (!mDoneA[i]) {
@@ -5206,7 +5206,7 @@ BOOL Scene40OptionPage::IsAllDone() {
     return all;
 }
 
-void Scene40Button::SetSequences(u16 sequence, u16 pressedSequence, u16 doneSequence) {
+void InteractionButton::SetSequences(u16 sequence, u16 pressedSequence, u16 doneSequence) {
     mSequence = sequence;
     mPressedSequence = pressedSequence;
     mDoneSequence = doneSequence;
@@ -5214,7 +5214,7 @@ void Scene40Button::SetSequences(u16 sequence, u16 pressedSequence, u16 doneSequ
 }
 
 // A button marked done shows its done sequence
-void Scene40Button::SetDone(BOOL done) {
+void InteractionButton::SetDone(BOOL done) {
     SpriteButton_Reset(this);
     if (done) {
         Sprite_SetSequence(this, mDoneSequence, TRUE);
@@ -5226,13 +5226,13 @@ void Scene40Button::SetDone(BOOL done) {
 
 // --- The list page's tabs ------------------------------------------------------------------------------------------
 
-static const u16 sListTabSequences[Scene40ListTabs::TAB_COUNT] = {41, 47, 43, 45};
+static const u16 sListTabSequences[InteractionListTabs::TAB_COUNT] = {41, 47, 43, 45};
 
-static const u16 sListTabPressedSequences[Scene40ListTabs::TAB_COUNT] = {42, 48, 44, 46};
+static const u16 sListTabPressedSequences[InteractionListTabs::TAB_COUNT] = {42, 48, 44, 46};
 
-static const ScreenPoint sListTabPositions[Scene40ListTabs::TAB_COUNT] = {{23, 13}, {158, 13}, {68, 13}, {113, 13}};
+static const ScreenPoint sListTabPositions[InteractionListTabs::TAB_COUNT] = {{23, 13}, {158, 13}, {68, 13}, {113, 13}};
 
-void Scene40ListTabs::Init(int resource) {
+void InteractionListTabs::Init(int resource) {
     mPressed = 0;
     mSelected = 0;
     for (int i = 0; i < TAB_COUNT; i++) {
@@ -5250,7 +5250,7 @@ void Scene40ListTabs::Init(int resource) {
 }
 
 // A list's tab is there when the player owns some of it or the island has the shop that sells it
-void Scene40ListTabs::UpdateAvailable(Scene40Context *context) {
+void InteractionListTabs::UpdateAvailable(InteractionContext *context) {
     u8 built = gIslandState.GetUnknown44(3);
     BOOL owned = context->mInventory->HasAnyOwnedKind1();
     mAvailable[0] = owned | (built != 0);
@@ -5265,7 +5265,7 @@ void Scene40ListTabs::UpdateAvailable(Scene40Context *context) {
     mAvailable[3] = owned | (built != 0);
 }
 
-void Scene40ListTabs::Update() {
+void InteractionListTabs::Update() {
     mPressed = 0;
     if (SpriteButton_Update(&mTabs[0])) {
         mPressed = 1 << 0;
@@ -5286,19 +5286,19 @@ void Scene40ListTabs::Update() {
     }
 }
 
-void Scene40ListTabs::Draw() {
+void InteractionListTabs::Draw() {
     for (int i = 0; i < TAB_COUNT; i++) {
         SpriteButton_Draw(&mTabs[i]);
     }
 }
 
-void Scene40ListTabs::SetVisible(BOOL visible) {
+void InteractionListTabs::SetVisible(BOOL visible) {
     for (int i = 0; i < TAB_COUNT; i++) {
         mTabs[i].mVisible = visible & mAvailable[i];
     }
 }
 
-void Scene40ListTabs::Select(int tab) {
+void InteractionListTabs::Select(int tab) {
     for (int i = 0; i < TAB_COUNT; i++) {
         SpriteButton_SetSelected(&mTabs[i], FALSE);
     }
@@ -5306,15 +5306,15 @@ void Scene40ListTabs::Select(int tab) {
     SpriteButton_SetSelected(&mTabs[tab], TRUE);
 }
 
-static const u16 sGoodsTabSequences[Scene40GoodsTabs::TAB_COUNT] = {37, 39, 20, 22};
+static const u16 sGoodsTabSequences[InteractionGoodsTabs::TAB_COUNT] = {37, 39, 20, 22};
 
-static const u16 sGoodsTabPressedSequences[Scene40GoodsTabs::TAB_COUNT] = {38, 40, 21, 23};
+static const u16 sGoodsTabPressedSequences[InteractionGoodsTabs::TAB_COUNT] = {38, 40, 21, 23};
 
-static const ScreenPoint sGoodsTabPositions[Scene40GoodsTabs::TAB_COUNT] = {{32, 41}, {88, 41}, {144, 41}, {200, 41}};
+static const ScreenPoint sGoodsTabPositions[InteractionGoodsTabs::TAB_COUNT] = {{32, 41}, {88, 41}, {144, 41}, {200, 41}};
 
-static const u32 sGoodsTabFilters[Scene40GoodsTabs::TAB_COUNT] = {1, 2, 8, 16};
+static const u32 sGoodsTabFilters[InteractionGoodsTabs::TAB_COUNT] = {1, 2, 8, 16};
 
-void Scene40GoodsTabs::Init(int resource) {
+void InteractionGoodsTabs::Init(int resource) {
     for (int i = 0; i < TAB_COUNT; i++) {
         Sprite_Init(&mTabs[i], resource, sGoodsTabSequences[i], 128, 96, TRUE);
         SpriteButton_SetSequences(&mTabs[i], sGoodsTabSequences[i], sGoodsTabPressedSequences[i]);
@@ -5330,7 +5330,7 @@ void Scene40GoodsTabs::Init(int resource) {
     Select(0);
 }
 
-void Scene40GoodsTabs::Update() {
+void InteractionGoodsTabs::Update() {
     mPressed = -1;
     for (int i = 0; i < TAB_COUNT; i++) {
         if (SpriteButton_Update(&mTabs[i])) {
@@ -5341,19 +5341,19 @@ void Scene40GoodsTabs::Update() {
     }
 }
 
-void Scene40GoodsTabs::Draw() {
+void InteractionGoodsTabs::Draw() {
     for (int i = 0; i < TAB_COUNT; i++) {
         SpriteButton_Draw(&mTabs[i]);
     }
 }
 
-void Scene40GoodsTabs::SetVisible(BOOL visible) {
+void InteractionGoodsTabs::SetVisible(BOOL visible) {
     for (int i = 0; i < TAB_COUNT; i++) {
         mTabs[i].mVisible = visible;
     }
 }
 
-void Scene40GoodsTabs::Select(int tab) {
+void InteractionGoodsTabs::Select(int tab) {
     for (int i = 0; i < TAB_COUNT; i++) {
         SpriteButton_SetSelected(&mTabs[i], FALSE);
     }
@@ -5361,11 +5361,11 @@ void Scene40GoodsTabs::Select(int tab) {
     mSelected = tab;
 }
 
-u32 Scene40GoodsTabs::GetFilter() {
+u32 InteractionGoodsTabs::GetFilter() {
     return sGoodsTabFilters[mSelected];
 }
 
-int Scene40GoodsTabs::FindTab(u32 filter) {
+int InteractionGoodsTabs::FindTab(u32 filter) {
     int tab = 0;
     switch (filter & 0x1F) {
     case 1:
@@ -5384,17 +5384,17 @@ int Scene40GoodsTabs::FindTab(u32 filter) {
     return tab;
 }
 
-static const u16 sClothesTabSequences[Scene40ClothesTabs::TAB_COUNT] = {24, 26, 28, 30, 32};
+static const u16 sClothesTabSequences[InteractionClothesTabs::TAB_COUNT] = {24, 26, 28, 30, 32};
 
-static const u16 sClothesTabPressedSequences[Scene40ClothesTabs::TAB_COUNT] = {25, 27, 29, 31, 33};
+static const u16 sClothesTabPressedSequences[InteractionClothesTabs::TAB_COUNT] = {25, 27, 29, 31, 33};
 
-static const ScreenPoint sClothesTabPositions[Scene40ClothesTabs::TAB_COUNT] = {
+static const ScreenPoint sClothesTabPositions[InteractionClothesTabs::TAB_COUNT] = {
     {26, 41}, {72, 41}, {118, 41}, {164, 41}, {210, 41},
 };
 
-static const int sClothesTabKinds[Scene40ClothesTabs::TAB_COUNT] = {0, 1, 2, 3, 4};
+static const int sClothesTabKinds[InteractionClothesTabs::TAB_COUNT] = {0, 1, 2, 3, 4};
 
-void Scene40ClothesTabs::Init(int resource) {
+void InteractionClothesTabs::Init(int resource) {
     for (int i = 0; i < TAB_COUNT; i++) {
         Sprite_Init(&mTabs[i], resource, sClothesTabSequences[i], 128, 96, TRUE);
         SpriteButton_SetSequences(&mTabs[i], sClothesTabSequences[i], sClothesTabPressedSequences[i]);
@@ -5410,7 +5410,7 @@ void Scene40ClothesTabs::Init(int resource) {
     Select(0);
 }
 
-void Scene40ClothesTabs::Update() {
+void InteractionClothesTabs::Update() {
     mPressed = -1;
     for (int i = 0; i < TAB_COUNT; i++) {
         if (SpriteButton_Update(&mTabs[i])) {
@@ -5421,19 +5421,19 @@ void Scene40ClothesTabs::Update() {
     }
 }
 
-void Scene40ClothesTabs::Draw() {
+void InteractionClothesTabs::Draw() {
     for (int i = 0; i < TAB_COUNT; i++) {
         SpriteButton_Draw(&mTabs[i]);
     }
 }
 
-void Scene40ClothesTabs::SetVisible(BOOL visible) {
+void InteractionClothesTabs::SetVisible(BOOL visible) {
     for (int i = 0; i < TAB_COUNT; i++) {
         mTabs[i].mVisible = visible;
     }
 }
 
-void Scene40ClothesTabs::Select(int tab) {
+void InteractionClothesTabs::Select(int tab) {
     for (int i = 0; i < TAB_COUNT; i++) {
         SpriteButton_SetSelected(&mTabs[i], FALSE);
     }
@@ -5441,11 +5441,11 @@ void Scene40ClothesTabs::Select(int tab) {
     mSelected = tab;
 }
 
-int Scene40ClothesTabs::GetKind() {
+int InteractionClothesTabs::GetKind() {
     return sClothesTabKinds[mSelected];
 }
 
-int Scene40ClothesTabs::FindTab(int kind) {
+int InteractionClothesTabs::FindTab(int kind) {
     int tab = 0;
     switch (kind) {
     case 0:
@@ -5469,7 +5469,7 @@ int Scene40ClothesTabs::FindTab(int kind) {
 
 // --- The scene's speech window (scene+0x163B0) ---------------------------------------------------------------------
 
-void Scene40SpeechWindow::Update() {
+void InteractionSpeechWindow::Update() {
     SpeechWindow::Update();
     if (mEnabled && gScreenControl.mUnknown44 == 0) {
         return;
@@ -5477,7 +5477,7 @@ void Scene40SpeechWindow::Update() {
     Hide();
 }
 
-void Scene40SpeechWindow::Show(u32 message, int mode, int frames) {
+void InteractionSpeechWindow::Show(u32 message, int mode, int frames) {
     if (!mEnabled) {
         return;
     }
@@ -5491,32 +5491,32 @@ void Scene40SpeechWindow::Show(u32 message, int mode, int frames) {
 
 // Each button's sequence, pressed sequence, place and touch rectangle in pixels and sound; the first button's
 // values are written out in Init as well
-static const u16 sMenuSequences[Scene40MenuBar::BUTTON_COUNT] = {4, 7, 2, 11, 9, 28, 0};
+static const u16 sMenuSequences[InteractionMenuBar::BUTTON_COUNT] = {4, 7, 2, 11, 9, 28, 0};
 
-static const u16 sMenuPressedSequences[Scene40MenuBar::BUTTON_COUNT] = {6, 8, 3, 12, 10, 29, 1};
+static const u16 sMenuPressedSequences[InteractionMenuBar::BUTTON_COUNT] = {6, 8, 3, 12, 10, 29, 1};
 
-static const ScreenPoint sMenuPositions[Scene40MenuBar::BUTTON_COUNT] = {
+static const ScreenPoint sMenuPositions[InteractionMenuBar::BUTTON_COUNT] = {
     {18, 13}, {18, 109}, {18, 37}, {18, 85}, {18, 61}, {207, 13}, {242, 13},
 };
 
-static const ScreenPoint sMenuTouchSizes[Scene40MenuBar::BUTTON_COUNT] = {
+static const ScreenPoint sMenuTouchSizes[InteractionMenuBar::BUTTON_COUNT] = {
     {32, 22}, {32, 22}, {32, 22}, {32, 22}, {32, 22}, {32, 22}, {24, 22},
 };
 
-static const int sMenuSounds[Scene40MenuBar::BUTTON_COUNT] = {10, 10, 10, 10, 10, 10, 12};
+static const int sMenuSounds[InteractionMenuBar::BUTTON_COUNT] = {10, 10, 10, 10, 10, 10, 12};
 
-void Scene40CallButton::Reset() {
+void InteractionCallButton::Reset() {
     SpriteButton_Reset(this);
     mCallState = CALL_NONE;
     mCallFrames = 0;
 }
 
-void Scene40CallButton::SetSequences(u16 sequence, u16 pressedSequence, u16 callSequence) {
+void InteractionCallButton::SetSequences(u16 sequence, u16 pressedSequence, u16 callSequence) {
     SpriteButton_SetSequences(this, sequence, pressedSequence);
     mCallSequence = callSequence;
 }
 
-void Scene40CallButton::StartCall() {
+void InteractionCallButton::StartCall() {
     if (!mVisible) {
         return;
     }
@@ -5525,7 +5525,7 @@ void Scene40CallButton::StartCall() {
 }
 
 // Whether it was pressed; a touch stops the call
-BOOL Scene40CallButton::Update() {
+BOOL InteractionCallButton::Update() {
     BOOL pressed = SpriteButton_Update(this);
     BOOL selected = func_02031d00(this);
     if (pressed | selected) {
@@ -5534,7 +5534,7 @@ BOOL Scene40CallButton::Update() {
     return pressed;
 }
 
-void Scene40CallButton::UpdateCall() {
+void InteractionCallButton::UpdateCall() {
     switch (mCallState) {
     case CALL_NONE:
         break;
@@ -5564,14 +5564,14 @@ void Scene40CallButton::UpdateCall() {
     }
 }
 
-void Scene40CallButton::SetDisabled(BOOL disabled) {
+void InteractionCallButton::SetDisabled(BOOL disabled) {
     SpriteButton_SetDisabled(this, disabled);
     if (disabled) {
         mCallState = CALL_NONE;
     }
 }
 
-void Scene40ButtonFlash::Update() {
+void InteractionButtonFlash::Update() {
     if (!mVisible) {
         return;
     }
@@ -5580,7 +5580,7 @@ void Scene40ButtonFlash::Update() {
     }
 }
 
-void Scene40ButtonFlash::Play() {
+void InteractionButtonFlash::Play() {
     if (mVisible) {
         return;
     }
@@ -5588,7 +5588,7 @@ void Scene40ButtonFlash::Play() {
     Sprite_SetPlaying(this, TRUE);
 }
 
-void Scene40MenuBar::Init(Scene40Context *context) {
+void InteractionMenuBar::Init(InteractionContext *context) {
     mUnknown000 = 0;
     mUnknown004 = 0;
     mTouchedButton = -1;
@@ -5632,7 +5632,7 @@ void Scene40MenuBar::Init(Scene40Context *context) {
     mFlash.mVisible = FALSE;
 }
 
-void Scene40MenuBar::Update() {
+void InteractionMenuBar::Update() {
     mTouchedButton = -1;
     mPressedButton = -1;
     mFlash.Update();
@@ -5653,7 +5653,7 @@ void Scene40MenuBar::Update() {
     }
 }
 
-void Scene40MenuBar::SetEnabled(BOOL enabled) {
+void InteractionMenuBar::SetEnabled(BOOL enabled) {
     if (enabled != mEnabled) {
         mEnabled = enabled;
     }
@@ -5661,7 +5661,7 @@ void Scene40MenuBar::SetEnabled(BOOL enabled) {
 
 // Shows the buttons whose offer is there; coming back from scene 0x38 or 0x40, the first five are as that scene
 // left them
-void Scene40MenuBar::Refresh() {
+void InteractionMenuBar::Refresh() {
     UpdateAvailable();
     if (gSceneManager.mPreviousSceneId == 0x38) {
         for (int i = 0; i < 5; i++) {
@@ -5677,7 +5677,7 @@ void Scene40MenuBar::Refresh() {
     }
 }
 
-void Scene40MenuBar::UpdateAvailable() {
+void InteractionMenuBar::UpdateAvailable() {
     mAvailable[0] = mContext->mSceneId != 0x6C;
     mAvailable[1] = MATH_CountPopulation(mCharacter->mUnknown299) != 0;
     mAvailable[2] = mCharacter->CountOwnedClothes() > 1;
@@ -5687,19 +5687,19 @@ void Scene40MenuBar::UpdateAvailable() {
     mAvailable[6] = TRUE;
 }
 
-void Scene40MenuBar::Draw() {
+void InteractionMenuBar::Draw() {
     Sprite_Draw(&mFlash);
     for (int i = 0; i < BUTTON_COUNT; i++) {
         SpriteButton_Draw(mButtonList[i]);
     }
 }
 
-void Scene40MenuBar::StartCall() {
+void InteractionMenuBar::StartCall() {
     mCallButton.StartCall();
 }
 
 // Shows the button chosen and plays the flash over it
-void Scene40MenuBar::Choose(int button) {
+void InteractionMenuBar::Choose(int button) {
     SetButtonVisible(button, TRUE);
     ScreenPoint position = mButtonList[button]->GetPixelPosition();
     mFlash.SetPositionFromVec(position.x << FX32_SHIFT, position.y << FX32_SHIFT);
@@ -5707,31 +5707,31 @@ void Scene40MenuBar::Choose(int button) {
     gSoundManager.StartSeqArc(1, 10, 17);
 }
 
-void Scene40MenuBar::SetButtonVisible(int button, BOOL visible) {
+void InteractionMenuBar::SetButtonVisible(int button, BOOL visible) {
     mButtonList[button]->mVisible = visible;
 }
 
-void Scene40MenuBar::SetVisible(BOOL visible) {
+void InteractionMenuBar::SetVisible(BOOL visible) {
     for (int i = 0; i < BUTTON_COUNT; i++) {
         mButtonList[i]->mVisible = visible;
     }
 }
 
-void Scene40MenuBar::SetDisabled(BOOL disabled) {
+void InteractionMenuBar::SetDisabled(BOOL disabled) {
     mCallButton.SetDisabled(disabled);
     for (int i = 1; i < BUTTON_COUNT; i++) {
         SpriteButton_SetDisabled(mButtonList[i], disabled);
     }
 }
 
-void Scene40MenuBar::SetLeftDisabled(BOOL disabled) {
+void InteractionMenuBar::SetLeftDisabled(BOOL disabled) {
     mCallButton.SetDisabled(disabled);
     for (int i = 1; i < 5; i++) {
         SpriteButton_SetDisabled(mButtonList[i], disabled);
     }
 }
 
-void Scene40MenuBar::SetRightDisabled(BOOL disabled) {
+void InteractionMenuBar::SetRightDisabled(BOOL disabled) {
     for (int i = 5; i <= 6; i++) {
         SpriteButton_SetDisabled(mButtonList[i], disabled);
     }
@@ -5764,8 +5764,8 @@ extern const char *const sWaitAnimations[4][5]; // The standing animations ("wai
 extern const char *const sWalkAnimations[4][5]; // The walking animations ("walk00".."walk10"), by personality kind and mood
 extern MATHRandContext16 gRandom;
 void func_ov075_0214fc00(void *object);                       // Draws the object at 0x30B50 of the scene
-void func_ov075_02174a14(Scene40Character *character);
-void func_ov075_02174b38(Scene40Character *character, int item);
+void func_ov075_02174a14(InteractionCharacter *character);
+void func_ov075_02174b38(InteractionCharacter *character, int item);
 }
 
 static inline int Random(int max) {
@@ -5776,16 +5776,16 @@ static inline int Random(int max) {
 extern const s16 sMoodHeadIcons[5];
 
 // The answers of the talk page
-extern const Scene40ChoiceSet sChoiceSets[];
+extern const InteractionChoiceSet sChoiceSets[];
 
 // By set
 extern const int sTroubleChoiceSets[];
 
 // The set of each kind of trouble
-extern const Scene40ChoiceSet sTroubleChoices[];
+extern const InteractionChoiceSet sTroubleChoices[];
 
 // Set 10's answers, by trouble id
-extern const Scene40ChoiceSet sSpecialChoiceSets[];
+extern const InteractionChoiceSet sSpecialChoiceSets[];
 
 // Puts a text canvas at a point in pixels (as src/shop/Shop.cpp's)
 static inline void SetCanvasPosition(ObjTextCanvas *canvas, ScreenPoint position) {
@@ -5811,7 +5811,7 @@ static inline void SetModelScale(Model *model, VecFx32 scale) {
 
 // --- The talk page's answers --------------------------------------------------------------------------------------
 
-void Scene40ChoiceList::Init(int *charOffset, MessageFile *file) {
+void InteractionChoiceList::Init(int *charOffset, MessageFile *file) {
     mState = STATE_HIDDEN;
     mCount = 0;
     mSet = 0;
@@ -5836,7 +5836,7 @@ void Scene40ChoiceList::Init(int *charOffset, MessageFile *file) {
     }
 }
 
-void Scene40ChoiceList::Update() {
+void InteractionChoiceList::Update() {
     mPressed = -1;
     mFinished = -1;
     mOpened = FALSE;
@@ -5879,7 +5879,7 @@ void Scene40ChoiceList::Update() {
     }
 }
 
-void Scene40ChoiceList::Draw() {
+void InteractionChoiceList::Draw() {
     for (int i = 0; i < mCount; i++) {
         TextButton_Draw(&mButtons[i]);
     }
@@ -5888,7 +5888,7 @@ void Scene40ChoiceList::Draw() {
 // The buttons are 24 pixels apart, the last at y 136 however many there are. The three functions that place them
 // write the position each in its own way (SetPosition of an FxVec2 or SetPositionFromVec): each form leaves the
 // position's dead copies in other stack slots, and these are the forms that give the original's.
-void Scene40ChoiceList::SetChoices(int set) {
+void InteractionChoiceList::SetChoices(int set) {
     mSet = set;
     mCount = sChoiceSets[set].mCount;
     for (int i = 0; i < mCount; i++) {
@@ -5900,7 +5900,7 @@ void Scene40ChoiceList::SetChoices(int set) {
 }
 
 // The answers to a trouble: the set of its kind; set 10 has answers of the trouble's own
-void Scene40ChoiceList::SetChoicesForTrouble(int category, int id) {
+void InteractionChoiceList::SetChoicesForTrouble(int category, int id) {
     mTroubleKind = gTroubleInfoTables[category][id].kind;
     mSet = sTroubleChoiceSets[mTroubleKind];
     mCount = sChoiceSets[mSet].mCount;
@@ -5921,7 +5921,7 @@ void Scene40ChoiceList::SetChoicesForTrouble(int category, int id) {
     }
 }
 
-void Scene40ChoiceList::SetSpecialChoices(int index) {
+void InteractionChoiceList::SetSpecialChoices(int index) {
     mSet = 23;
     mCount = sSpecialChoiceSets[index].mCount;
     for (int i = 0; i < mCount; i++) {
@@ -5932,24 +5932,24 @@ void Scene40ChoiceList::SetSpecialChoices(int index) {
     }
 }
 
-void Scene40ChoiceList::Open() {
+void InteractionChoiceList::Open() {
     mTimer = 0;
     mState = STATE_OPENING;
 }
 
-void Scene40ChoiceList::Close() {
+void InteractionChoiceList::Close() {
     mTimer = 0;
     mState = STATE_CLOSING;
 }
 
 // --- The scene's list: the shops' item list with a mark beside each row ------------------------------------------
 
-void Scene40ListView::Init() {
+void InteractionListView::Init() {
     ItemListView::Init();
     mMarkKind = MARK_NONE;
 }
 
-void Scene40ListView::InitMarks(int resource, int sequence) {
+void InteractionListView::InitMarks(int resource, int sequence) {
     for (int i = 0; i < mRowCount; i++) {
         Sprite_Init(&mMarks[i], resource, sequence, 0x80, 0x60, TRUE);
         mMarks[i].SetPosition(FxVec2(0, 0));
@@ -5959,7 +5959,7 @@ void Scene40ListView::InitMarks(int resource, int sequence) {
 
 // --- The clothes the character owns, for the list page -------------------------------------------------------------
 
-void Scene40ClothesList::LoadOwnedBy(SavedCharacter *character) {
+void InteractionClothesList::LoadOwnedBy(SavedCharacter *character) {
     int i;
     mCount = 0;
     for (i = 0; i < CLOTHES_SIZE; i++) {
@@ -5977,7 +5977,7 @@ void Scene40ClothesList::LoadOwnedBy(SavedCharacter *character) {
     }
 }
 
-void Scene40ClothesList::GetOwned(Item **list, int *count, int kind) {
+void InteractionClothesList::GetOwned(Item **list, int *count, int kind) {
     *count = 0;
     int n = 0;
     for (int i = 0; i < mCount; i++) {
@@ -5992,7 +5992,7 @@ void Scene40ClothesList::GetOwned(Item **list, int *count, int kind) {
 
 static s32 CompareClothesSortKeys(void *a, void *b);
 
-void Scene40ClothesList::Sort() {
+void InteractionClothesList::Sort() {
     u32 buffer[200];
     MATH_QSort(mList, mCount, sizeof(ClothesItem *), CompareClothesSortKeys, buffer);
 }
@@ -6003,7 +6003,7 @@ static s32 CompareClothesSortKeys(void *a, void *b) {
 
 // --- The meters of the character's status page -------------------------------------------------------------------
 
-void Scene40Meter::Init() {
+void InteractionMeter::Init() {
     mTarget = 0;
     mValue = 0;
     mFull = FALSE;
@@ -6018,7 +6018,7 @@ void Scene40Meter::Init() {
 }
 
 // One frame of moving the value to the target
-void Scene40Meter::Update() {
+void InteractionMeter::Update() {
     mFull = FALSE;
     mEmpty = FALSE;
     switch (mState) {
@@ -6074,25 +6074,25 @@ void Scene40Meter::Update() {
     }
 }
 
-void Scene40Meter::SetMoveSounds(int seqArc, int riseSound, int fallSound) {
+void InteractionMeter::SetMoveSounds(int seqArc, int riseSound, int fallSound) {
     mSeqArc = seqArc;
     mRiseSound = riseSound;
     mFallSound = fallSound;
 }
 
-void Scene40Meter::SetArriveSounds(int seqArc, int riseSound, int fallSound) {
+void InteractionMeter::SetArriveSounds(int seqArc, int riseSound, int fallSound) {
     mSeqArc = seqArc;
     mRiseEndSound = riseSound;
     mFallEndSound = fallSound;
 }
 
-void Scene40Meter::SetSteps(int riseStep, int fallStep) {
+void InteractionMeter::SetSteps(int riseStep, int fallStep) {
     mRiseStep = riseStep;
     mFallStep = fallStep;
 }
 
 // Shows a value at once
-void Scene40Meter::SetValue(int value) {
+void InteractionMeter::SetValue(int value) {
     if (value > 100) {
         value = 100;
     } else if (value < 0) {
@@ -6103,7 +6103,7 @@ void Scene40Meter::SetValue(int value) {
 }
 
 // Where Update moves the value to
-void Scene40Meter::SetTarget(int value) {
+void InteractionMeter::SetTarget(int value) {
     if (value > 100) {
         value = 100;
     } else if (value < 0) {
@@ -6112,11 +6112,11 @@ void Scene40Meter::SetTarget(int value) {
     mTarget = value;
 }
 
-#define sSegmentMeterPosition SCENE40_POOL(ScreenPoint, 0x6C) // TEMP pool
+#define sSegmentMeterPosition INTERACTION_POOL(ScreenPoint, 0x6C) // TEMP pool
 
 // Sets the meter's sprites up, 2 pixels a segment apart, at the default position, showing 0
-void Scene40SegmentMeter::Init(int resource, int sequence) {
-    Scene40Meter::Init();
+void InteractionSegmentMeter::Init(int resource, int sequence) {
+    InteractionMeter::Init();
     ScreenPoint position = sSegmentMeterPosition;
     mSpacing = 2;
     for (int i = 0; i < 10; i++) {
@@ -6129,13 +6129,13 @@ void Scene40SegmentMeter::Init(int resource, int sequence) {
     }
 }
 
-void Scene40SegmentMeter::Draw() {
+void InteractionSegmentMeter::Draw() {
     for (int i = 0; i < 10; i++) {
         Sprite_Draw(&mSegments[i]);
     }
 }
 
-void Scene40SegmentMeter::SetPosition(ScreenPoint position) {
+void InteractionSegmentMeter::SetPosition(ScreenPoint position) {
     for (int i = 0; i < 10; i++) {
         int offset = mSpacing * (i * 10 - 50);
         mSegments[i].SetPosition(FxVec2((offset + position.x) << FX32_SHIFT, position.y << FX32_SHIFT));
@@ -6143,7 +6143,7 @@ void Scene40SegmentMeter::SetPosition(ScreenPoint position) {
 }
 
 // Each segment shows up to 10 of the value, as its frame
-void Scene40SegmentMeter::Show(int value) {
+void InteractionSegmentMeter::Show(int value) {
     value = MATH_CLAMP(value, 0, 100);
     for (int i = 0; i < 10; i++) {
         int frame = MATH_CLAMP(value - i * 10, 0, 10);
@@ -6151,22 +6151,22 @@ void Scene40SegmentMeter::Show(int value) {
     }
 }
 
-void Scene40SegmentMeter::SetVisible(BOOL visible) {
+void InteractionSegmentMeter::SetVisible(BOOL visible) {
     for (int i = 0; i < 10; i++) {
         mSegments[i].mVisible = visible;
     }
 }
 
-#define sLevelTextPosition SCENE40_POOL(ScreenPoint, 0x2C) // TEMP pool
+#define sLevelTextPosition INTERACTION_POOL(ScreenPoint, 0x2C) // TEMP pool
 
 static const ScreenPoint sLevelMeterPosition = {151, 33};
 
 // The profile page's trouble meter stands where the level meter's segments do. A copy made at run time by the file's
-// static initialiser (0x02182aa4), so it is in .data and zero in the ROM; Scene40ProfilePage::Init passes it.
+// static initialiser (0x02182aa4), so it is in .data and zero in the ROM; InteractionProfilePage::Init passes it.
 static ScreenPoint sTroubleMeterPosition = sLevelMeterPosition;
 
 // Level 1 with no points; the level's text box and the segments (resource 1, sequence 1)
-void Scene40LevelMeter::Init(int *charOffset) {
+void InteractionLevelMeter::Init(int *charOffset) {
     mLevel = mTargetLevel = 1;
     mPoints = mTargetPoints = 0;
     mTotal = mTargetTotal = mLevel * 100 + mPoints;
@@ -6177,14 +6177,14 @@ void Scene40LevelMeter::Init(int *charOffset) {
     mLevelText.mSprite.mOverwritePalette = 0;
     mLevelText.mSprite.mVisible = TRUE;
     *charOffset += mLevelText.GetCharCount();
-    Scene40SegmentMeter::Init(1, 1);
-    Scene40SegmentMeter::SetPosition(sLevelMeterPosition);
+    InteractionSegmentMeter::Init(1, 1);
+    InteractionSegmentMeter::SetPosition(sLevelMeterPosition);
 }
 
 // When the points arrive at the target, a full meter goes on to the next level
-void Scene40LevelMeter::Update() {
+void InteractionLevelMeter::Update() {
     mLevelChanged = FALSE;
-    Scene40Meter::Update();
+    InteractionMeter::Update();
     if (mState != STATE_ARRIVED) {
         return;
     }
@@ -6197,13 +6197,13 @@ void Scene40LevelMeter::Update() {
     }
 }
 
-void Scene40LevelMeter::Draw() {
-    Scene40SegmentMeter::Draw();
+void InteractionLevelMeter::Draw() {
+    InteractionSegmentMeter::Draw();
     mLevelText.Draw();
 }
 
 // Shows a level and its points at once
-void Scene40LevelMeter::SetLevel(int level, int points) {
+void InteractionLevelMeter::SetLevel(int level, int points) {
     mLevel = mTargetLevel = level;
     mPoints = mTargetPoints = points;
     mTotal = mTargetTotal = mLevel * 100 + points;
@@ -6214,7 +6214,7 @@ void Scene40LevelMeter::SetLevel(int level, int points) {
 
 // Sets where the meter goes: to the end of the meter if the target is in another level, else to its points. With
 // beyondTop, a character at level 99 may go on to 100.
-void Scene40LevelMeter::SetTargetLevel(int level, int points, BOOL beyondTop) {
+void InteractionLevelMeter::SetTargetLevel(int level, int points, BOOL beyondTop) {
     mTargetLevel = level;
     mTargetPoints = points;
     mTargetTotal = mTargetLevel * 100 + points;
@@ -6239,7 +6239,7 @@ void Scene40LevelMeter::SetTargetLevel(int level, int points, BOOL beyondTop) {
 }
 
 // Starts the meter moving; after a level went up it starts from empty
-void Scene40LevelMeter::Start() {
+void InteractionLevelMeter::Start() {
     if (mTotal <= mTargetTotal) {
         SetValue(mPoints = 0);
         if (mTargetTotal - mTotal >= 100) {
@@ -6252,7 +6252,7 @@ void Scene40LevelMeter::Start() {
 }
 
 // "Ｌｖ" and the level, at most 99
-void Scene40LevelMeter::ShowLevel(int level) {
+void InteractionLevelMeter::ShowLevel(int level) {
     wchar_t text[10] = L"Ｌｖ";
     wchar_t number[10];
     if (level > 99) {
@@ -6266,28 +6266,28 @@ void Scene40LevelMeter::ShowLevel(int level) {
     mLevelText.Redraw();
 }
 
-void Scene40LevelMeter::SetVisible(BOOL visible) {
-    Scene40SegmentMeter::SetVisible(visible);
+void InteractionLevelMeter::SetVisible(BOOL visible) {
+    InteractionSegmentMeter::SetVisible(visible);
     mLevelText.mSprite.mVisible = visible;
 }
 
 // Shows the frame of the value: the sprite has 33 of them
-void Scene40SpriteMeter::Init(int resource, int sequence) {
+void InteractionSpriteMeter::Init(int resource, int sequence) {
     Sprite_Init(&mSprite, resource, sequence, 0x80, 0x60, TRUE);
     mSprite.mOverwritePalette = 1;
     Sprite_SetFrame(&mSprite, 0);
     NNS_G2dStopAnimCtrl(NNS_G2dGetCellAnimationAnimCtrl(&mSprite.mAnim));
 }
 
-void Scene40SpriteMeter::Draw() {
+void InteractionSpriteMeter::Draw() {
     Sprite_Draw(&mSprite);
 }
 
-void Scene40SpriteMeter::SetPosition(ScreenPoint position) {
+void InteractionSpriteMeter::SetPosition(ScreenPoint position) {
     mSprite.SetPosition(FxVec2(position.x << FX32_SHIFT, position.y << FX32_SHIFT));
 }
 
-void Scene40SpriteMeter::Show(int value) {
+void InteractionSpriteMeter::Show(int value) {
     if (value > 100) {
         value = 100;
     } else if (value < 0) {
@@ -6302,13 +6302,13 @@ void Scene40SpriteMeter::Show(int value) {
     Sprite_SetFrame(&mSprite, (u16)frame);
 }
 
-void Scene40SpriteMeter::SetVisible(BOOL visible) {
+void InteractionSpriteMeter::SetVisible(BOOL visible) {
     mSprite.mVisible = visible;
 }
 
 // --- The present the character receives -------------------------------------------------------------------------
 
-void Scene40Gift::Set(int kind, int id) {
+void InteractionGift::Set(int kind, int id) {
     mKind = kind;
     switch (kind) {
     case 0:
@@ -6402,7 +6402,7 @@ extern const u32 sGroupTitleMessages[];
 
 // By relation group (0x0217ba70)                // Falling thresholds of the relation meter (0x0217b8f4)
 
-void Scene40ProfilePage::Update() {
+void InteractionProfilePage::Update() {
     mSatisfactionMeter.Update();
     mTroubleMeter.Update();
     ShowFullness();
@@ -6431,7 +6431,7 @@ void Scene40ProfilePage::Update() {
     }
 }
 
-void Scene40ProfilePage::Draw() {
+void InteractionProfilePage::Draw() {
     mTitle.Draw();
     Sprite_Draw(&mMeterLabel);
     switch (mMeterKind) {
@@ -6469,14 +6469,14 @@ void Scene40ProfilePage::Draw() {
 }
 
 // The trouble meter while the character has a trouble that progresses, else the satisfaction meter
-void Scene40ProfilePage::ChooseMeterKind() {
+void InteractionProfilePage::ChooseMeterKind() {
     mMeterKind = METER_SATISFACTION;
     if (mCharacter->IsProgressingTrouble()) {
         mMeterKind = METER_TROUBLE;
     }
 }
 
-void Scene40ProfilePage::ShowMeterLabel() {
+void InteractionProfilePage::ShowMeterLabel() {
     switch (mMeterKind) {
     case METER_SATISFACTION:
         Sprite_SetSequence(&mMeterLabel, 24, TRUE);
@@ -6487,7 +6487,7 @@ void Scene40ProfilePage::ShowMeterLabel() {
     }
 }
 
-void Scene40ProfilePage::Refresh() {
+void InteractionProfilePage::Refresh() {
     ShowMeters();
     ShowFullness();
     ShowFavoriteFoods();
@@ -6510,7 +6510,7 @@ void Scene40ProfilePage::Refresh() {
     RedrawTexts();
 }
 
-void Scene40ProfilePage::ShowMeters() {
+void InteractionProfilePage::ShowMeters() {
     if (mMeterKind == METER_TROUBLE) {
         mTroubleMeter.SetValue(GetTroubleMeterValue());
     }
@@ -6518,21 +6518,21 @@ void Scene40ProfilePage::ShowMeters() {
 }
 
 // Starts the meters moving to the character's values now
-void Scene40ProfilePage::MoveMeters(BOOL beyondTop) {
+void InteractionProfilePage::MoveMeters(BOOL beyondTop) {
     if (mMeterKind == METER_TROUBLE) {
         mTroubleMeter.SetTarget(GetTroubleMeterValue());
-        mTroubleMeter.mState = Scene40Meter::STATE_START;
+        mTroubleMeter.mState = InteractionMeter::STATE_START;
     }
     mSatisfactionMeter.SetTargetLevel(mCharacter->mSatisfyLevel, mCharacter->mSatisfyMeter, beyondTop);
-    mSatisfactionMeter.mState = Scene40Meter::STATE_START;
+    mSatisfactionMeter.mState = InteractionMeter::STATE_START;
 }
 
-void Scene40ProfilePage::ShowFullness() {
+void InteractionProfilePage::ShowFullness() {
     mFullnessMeter.SetValue(mCharacter->GetFullness(mContext->mClock->mSeconds));
 }
 
 // The trouble meter shows 100 less half the trouble's progress (0 to 200)
-int Scene40ProfilePage::GetTroubleMeterValue() {
+int InteractionProfilePage::GetTroubleMeterValue() {
     int value = 100;
     if (mCharacter->IsProgressingTroubleInState2()) {
         value = 100 - (int)mCharacter->GetTroubleProgress(mContext->mClock->mSeconds) / 2;
@@ -6544,7 +6544,7 @@ int Scene40ProfilePage::GetTroubleMeterValue() {
     return value;
 }
 
-void Scene40ProfilePage::ShowFavoriteFoods() {
+void InteractionProfilePage::ShowFavoriteFoods() {
     for (int i = 0; i < 3; i++) {
         u8 food = mCharacter->GetUnknown292(i);
         if (food != 0xFF) {
@@ -6561,7 +6561,7 @@ void Scene40ProfilePage::ShowFavoriteFoods() {
     }
 }
 
-void Scene40ProfilePage::ShowFavoriteItem() {
+void InteractionProfilePage::ShowFavoriteItem() {
     u8 item = mCharacter->mFavoriteItem;
     if (mCharacter->mUnknown1C8.m[item >> 5] & (1 << (item & 31))) {
         mFavoriteItem.mMessageFile = mContext->mItemMessages;
@@ -6576,7 +6576,7 @@ void Scene40ProfilePage::ShowFavoriteItem() {
     }
 }
 
-void Scene40ProfilePage::ShowDislikedItem() {
+void InteractionProfilePage::ShowDislikedItem() {
     u8 item = mCharacter->mDislikedItem;
     if (mCharacter->mUnknown1C8.m[item >> 5] & (1 << (item & 31))) {
         mDislikedItem.mMessageFile = mContext->mItemMessages;
@@ -6592,7 +6592,7 @@ void Scene40ProfilePage::ShowDislikedItem() {
 }
 
 // The lover or spouse's name, and for a spouse the icon of their sex
-void Scene40ProfilePage::ShowPartner() {
+void InteractionProfilePage::ShowPartner() {
     int partner = mCharacter->FindCouplePartner();
     if (partner != -1) {
         SavedCharacter other;
@@ -6616,7 +6616,7 @@ void Scene40ProfilePage::ShowPartner() {
     }
 }
 
-void Scene40ProfilePage::ShowBestFriend() {
+void InteractionProfilePage::ShowBestFriend() {
     int friendIndex = mCharacter->FindBestFriend();
     if (friendIndex != -1) {
         SavedCharacter other;
@@ -6631,14 +6631,14 @@ void Scene40ProfilePage::ShowBestFriend() {
     }
 }
 
-void Scene40ProfilePage::ShowHadItemMarks() {
+void InteractionProfilePage::ShowHadItemMarks() {
     for (int i = 0; i < 8; i++) {
         int item = sHadItemMarkItems[i];
         mHadItemMarks[i].mVisible = (mCharacter->mUnknown1C8.m[item >> 5] >> (item & 31)) & 1;
     }
 }
 
-void Scene40ProfilePage::RedrawTexts() {
+void InteractionProfilePage::RedrawTexts() {
     for (int i = 0; i < 3; i++) {
         ClearMessageText(&mFavoriteFoods[i]);
         mFavoriteFoods[i].DrawAll();
@@ -6652,7 +6652,7 @@ void Scene40ProfilePage::RedrawTexts() {
     ShowBestFriend();
 }
 
-void Scene40ProfilePage::ShowTitle() {
+void InteractionProfilePage::ShowTitle() {
     wchar_t name[11];
     mTitle.mMessage = 17;
     MiiData_GetName(mCharacter, name);
@@ -6661,7 +6661,7 @@ void Scene40ProfilePage::ShowTitle() {
     mTitle.DrawAll();
 }
 
-void Scene40ProfilePage::ShowRelationsTitle() {
+void InteractionProfilePage::ShowRelationsTitle() {
     wchar_t name[11];
     mTitle.mMessage = 18;
     MiiData_GetName(mCharacter, name);
@@ -6673,7 +6673,7 @@ void Scene40ProfilePage::ShowRelationsTitle() {
     mText8920.DrawAll();
 }
 
-void Scene40ProfilePage::ShowProfile() {
+void InteractionProfilePage::ShowProfile() {
     ShowProfileScreen();
     mScreenIndex = 0;
     if (mRelationsChanged) {
@@ -6681,7 +6681,7 @@ void Scene40ProfilePage::ShowProfile() {
     }
 }
 
-void Scene40ProfilePage::SetSwitchable(BOOL switchable) {
+void InteractionProfilePage::SetSwitchable(BOOL switchable) {
     mSwitchable = switchable;
     if (switchable) {
         Sprite_SetSequence(&mSprite00CC, 27, TRUE);
@@ -6691,7 +6691,7 @@ void Scene40ProfilePage::SetSwitchable(BOOL switchable) {
 }
 
 // The profile: its parts shown, the relations' hidden, and the upper screen's background
-void Scene40ProfilePage::ShowProfileScreen() {
+void InteractionProfilePage::ShowProfileScreen() {
     mScreen = SCREEN_REDRAW;
     ShowTitle();
     mSprite0020.mVisible = TRUE;
@@ -6729,7 +6729,7 @@ void Scene40ProfilePage::ShowProfileScreen() {
 }
 
 // The relations (or, without any, a message): the profile's parts hidden
-void Scene40ProfilePage::ShowRelationsScreen() {
+void InteractionProfilePage::ShowRelationsScreen() {
     if (mHasRelations) {
         mScreen = SCREEN_RELATIONS;
     } else {
@@ -6769,15 +6769,15 @@ void Scene40ProfilePage::ShowRelationsScreen() {
     ScreenLoader_LoadFile(&gScreenLoader, "SMT:/BG_relation.nsc", 0x100, 0, 0, 0, 0, -1);
 }
 
-void Scene40ProfilePage::UpdateRedraw() {
+void InteractionProfilePage::UpdateRedraw() {
     mScreen = SCREEN_PROFILE;
     RedrawTexts();
 }
 
-#define sFirstGroupTitlePosition SCENE40_POOL(ScreenPoint, 0x13C) // TEMP pool
+#define sFirstGroupTitlePosition INTERACTION_POOL(ScreenPoint, 0x13C) // TEMP pool
 
 // Draws the relations' page mScreenIndex - 1: a title for each group, its relations' names and what they are
-void Scene40ProfilePage::UpdateRelations() {
+void InteractionProfilePage::UpdateRelations() {
     mScreen = SCREEN_PROFILE;
     int titles = 0;
     mFirstGroup = mGroups[mPage];
@@ -6845,7 +6845,7 @@ void Scene40ProfilePage::UpdateRelations() {
     }
 }
 
-void Scene40ProfilePage::UpdateNoRelations() {
+void InteractionProfilePage::UpdateNoRelations() {
     mScreen = SCREEN_PROFILE;
     *(BOOL *)((u8 *)&mTextD060 + 0x64) = TRUE;
     ClearMessageText(&mTextD060);
@@ -6853,7 +6853,7 @@ void Scene40ProfilePage::UpdateNoRelations() {
 }
 
 // L and R: the next screen, after the last the profile again
-void Scene40ProfilePage::SwitchScreen() {
+void InteractionProfilePage::SwitchScreen() {
     if (mScreenCount <= 0) {
         return;
     }
@@ -6872,7 +6872,7 @@ void Scene40ProfilePage::SwitchScreen() {
 static s32 CompareRelations(void *a, void *b);
 
 // Lists the characters the visited one has a relation with, sorted, grouped by rank and cut into pages
-void Scene40ProfilePage::FindRelations() {
+void InteractionProfilePage::FindRelations() {
     mRelationCount = 0;
     mRelationsChanged = FALSE;
     for (int i = 0; i < 100; i++) {
@@ -6892,7 +6892,7 @@ void Scene40ProfilePage::FindRelations() {
         mRelationCount++;
     }
     u32 buffer[200];
-    MATH_QSort(mRelations, mRelationCount, sizeof(Scene40Relation), CompareRelations, buffer);
+    MATH_QSort(mRelations, mRelationCount, sizeof(InteractionRelation), CompareRelations, buffer);
     for (int i = 0; i < 9; i++) {
         mGroups[i] = 0;
         mGroupCounts[i] = 0;
@@ -6953,7 +6953,7 @@ void Scene40ProfilePage::FindRelations() {
 // a pointer to the entry, a pointer to the row, the character or the id in locals leave them so.
 // The message of a relation group's line: groups 0 and 2 have their seventh while the character is in a trouble
 // of kind 9 or 10
-u32 Scene40ProfilePage::GetRelationMessage(int group, int index) {
+u32 InteractionProfilePage::GetRelationMessage(int group, int index) {
     if ((group == 0 || group == 2) && mCharacter->IsInTrouble()) {
         switch (gTroubleInfoTables[mCharacter->mTroubleCategory][mCharacter->mTroubleId].kind) {
         case 9:
@@ -6965,21 +6965,21 @@ u32 Scene40ProfilePage::GetRelationMessage(int group, int index) {
 }
 
 // Sorts the relations by rank (in the order of sRelationRankKeys) and, within a rank, by the meter, highest first
-int Scene40ProfilePage::GetRelationSortKey(int rank, int meter) {
+int InteractionProfilePage::GetRelationSortKey(int rank, int meter) {
     return sRelationRankKeys[rank] - 1 - meter;
 }
 
-int Scene40ProfilePage::GetSortKeyGroup(int key) {
+int InteractionProfilePage::GetSortKeyGroup(int key) {
     return key >> 14;
 }
 
 // The meter a sort key was made of
-int Scene40ProfilePage::GetSortKeyMeter(int key) {
+int InteractionProfilePage::GetSortKeyMeter(int key) {
     return ((GetSortKeyGroup(key) + 1) << 14) - key - 1;
 }
 
 // The grade of a meter: how many of sMeterGrades' (falling) thresholds it is below, at most 7
-int Scene40ProfilePage::GetMeterGrade(int meter) {
+int InteractionProfilePage::GetMeterGrade(int meter) {
     int grade = 0;
     for (;;) {
         if (meter >= sMeterGrades[grade]) {
@@ -6994,14 +6994,14 @@ int Scene40ProfilePage::GetMeterGrade(int meter) {
 }
 
 static s32 CompareRelations(void *a, void *b) {
-    return ((Scene40Relation *)a)->mSortKey - ((Scene40Relation *)b)->mSortKey;
+    return ((InteractionRelation *)a)->mSortKey - ((InteractionRelation *)b)->mSortKey;
 }
 
 // --- The scene's counter ------------------------------------------------------------------------------------------
 
-#define sCounterTextPosition SCENE40_POOL(ScreenPoint, 0x184) // TEMP pool
+#define sCounterTextPosition INTERACTION_POOL(ScreenPoint, 0x184) // TEMP pool
 
-void Scene40CounterDisplay::Init(Scene40Context *context, int *charOffset) {
+void InteractionCounterDisplay::Init(InteractionContext *context, int *charOffset) {
     mContext = context;
     mState = STATE_IDLE;
     mFalling = FALSE;
@@ -7022,7 +7022,7 @@ void Scene40CounterDisplay::Init(Scene40Context *context, int *charOffset) {
     Redraw();
 }
 
-void Scene40CounterDisplay::Update() {
+void InteractionCounterDisplay::Update() {
     switch (mState) {
     case STATE_IDLE:
         break;
@@ -7070,7 +7070,7 @@ void Scene40CounterDisplay::Update() {
     }
 }
 
-void Scene40CounterDisplay::Draw() {
+void InteractionCounterDisplay::Draw() {
     if (mContext->mSpeechWindow->mShown) {
         return;
     }
@@ -7079,21 +7079,21 @@ void Scene40CounterDisplay::Draw() {
 }
 
 // Changes the counter at once; the number shown follows
-void Scene40CounterDisplay::Add(int amount) {
+void InteractionCounterDisplay::Add(int amount) {
     *mCounter += amount;
     *mCounter = MATH_CLAMP(*mCounter, 0, 9999999);
     mChange = *mCounter - mShown;
     Redraw();
 }
 
-void Scene40CounterDisplay::AddTimes60(int count) {
+void InteractionCounterDisplay::AddTimes60(int count) {
     if (count < 0) {
         count = 0;
     }
     Add(count * 60);
 }
 
-void Scene40CounterDisplay::Redraw() {
+void InteractionCounterDisplay::Redraw() {
     wchar_t text[10];
     FormatNumberWithCommas(mShown, text, sizeof(text), 0, FALSE);
     mText.mText = (const NNSG2dChar *)text;
@@ -7103,7 +7103,7 @@ void Scene40CounterDisplay::Redraw() {
 
 // --- The scene's character ------------------------------------------------------------------------------------------
 
-void Scene40Character::Init(int resourceId, int unk, u32 defaultMii) {
+void InteractionCharacter::Init(int resourceId, int unk, u32 defaultMii) {
     Character::Init(resourceId, unk, defaultMii);
     mMotion.Reset();
     mState = mNextState = 0;
@@ -7125,14 +7125,14 @@ void Scene40Character::Init(int resourceId, int unk, u32 defaultMii) {
 }
 
 // Both head icons show the icon of the mood, over the head
-void Scene40Character::LoadHeadIcons(ParticleSystem *particles) {
+void InteractionCharacter::LoadHeadIcons(ParticleSystem *particles) {
     for (int i = 0; i < 2; i++) {
         mHeadIcons[i].Load(particles, sMoodHeadIcons[mMood]);
         mHeadIconPlaces[i] = ICON_AT_HEAD;
     }
 }
 
-void Scene40Character::PlaceHeadIcons() {
+void InteractionCharacter::PlaceHeadIcons() {
     for (int i = 0; i < 2; i++) {
         switch (mHeadIconPlaces[i]) {
         case ICON_AT_HEAD:
@@ -7151,32 +7151,32 @@ void Scene40Character::PlaceHeadIcons() {
     }
 }
 
-void Scene40Character::PlaceHeadIconAtHead(int icon) {
+void InteractionCharacter::PlaceHeadIconAtHead(int icon) {
     mHeadIcons[icon].mAngle = 0x4000 - mAngle + mHeadYawNow;
     MtxFx43 *matrices = mJointMatrices;
     mHeadIcons[icon].SetPos(matrices[JOINT_NECK]._30, matrices[JOINT_NECK]._31, matrices[JOINT_NECK]._32);
 }
 
-void Scene40Character::PlaceHeadIconAtBody(int icon) {
+void InteractionCharacter::PlaceHeadIconAtBody(int icon) {
     mHeadIcons[icon].mAngle = 0x4000 - mAngle;
     MtxFx43 *matrices = mJointMatrices;
     mHeadIcons[icon].SetPos(matrices[JOINT_BODY]._30, matrices[JOINT_BODY]._31, matrices[JOINT_BODY]._32);
 }
 
-void Scene40Character::PlaceHeadIconAtFeet(int icon) {
+void InteractionCharacter::PlaceHeadIconAtFeet(int icon) {
     mHeadIcons[icon].mAngle = 0x4000 - mAngle;
     VecFx32 *pos = &mPos;
     mHeadIcons[icon].SetPos(pos->x, pos->y, pos->z);
 }
 
-void Scene40Character::PlaceHeadIconAtHand(int icon) {
+void InteractionCharacter::PlaceHeadIconAtHand(int icon) {
     mHeadIcons[icon].mAngle = 0x4000 - mAngle;
     MtxFx43 *matrices = mJointMatrices;
     mHeadIcons[icon].SetPos(matrices[JOINT_R_HAND]._30, matrices[JOINT_R_HAND]._31, matrices[JOINT_R_HAND]._32);
 }
 
 // The first head icon shows the mood's icon over the head, from its start; none in the first mood
-void Scene40Character::ShowMoodHeadIcon() {
+void InteractionCharacter::ShowMoodHeadIcon() {
     mHeadIconPlaces[0] = ICON_AT_HEAD;
     if (mMood == 0) {
         mHeadIcons[0].SetMode(1);
@@ -7195,18 +7195,18 @@ void Scene40Character::ShowMoodHeadIcon() {
     }
 }
 
-void Scene40Character::InitBalloon(int resourceId, int unk, CharacterBase *face) {
+void InteractionCharacter::InitBalloon(int resourceId, int unk, CharacterBase *face) {
     mBalloon.Init(resourceId, unk, face, this);
 }
 
 // 0: the bed, 1: the dressing curtain
-void Scene40Character::InitCover(int kind) {
+void InteractionCharacter::InitCover(int kind) {
     mCover.Init(kind);
 }
 
 // Puts the bed where the character lies down, at the character's scale
-void Scene40Character::ShowBed(VecFx32 position, u16 angle, GXRgb color) {
-    if (mCover.mKind != Scene40Cover::KIND_BED) {
+void InteractionCharacter::ShowBed(VecFx32 position, u16 angle, GXRgb color) {
+    if (mCover.mKind != InteractionCover::KIND_BED) {
         return;
     }
     mCover.SetPosition(position, angle);
@@ -7215,14 +7215,14 @@ void Scene40Character::ShowBed(VecFx32 position, u16 angle, GXRgb color) {
     SetModelScale(&mCover.mModel, GetHeldItemScale());
 }
 
-void Scene40Character::SetContext(Scene40Context *context) {
+void InteractionCharacter::SetContext(InteractionContext *context) {
     mContext = context;
     mTtsPlayer = mContext->mTtsPlayer;
-    mSpeechWindow = (Scene40SpeechWindow *)mContext->mSpeechWindow;
+    mSpeechWindow = (InteractionSpeechWindow *)mContext->mSpeechWindow;
 }
 
 // Runs the group function of the state's range
-void Scene40Character::UpdateState() {
+void InteractionCharacter::UpdateState() {
     mState = mNextState;
     if (mState <= 0x19) {
         UpdateStates00To19();
@@ -7257,11 +7257,11 @@ void Scene40Character::UpdateState() {
 // Whether a character in a mood has a motto for it, and says it by a chance
 static inline BOOL HasText(const wchar_t *text) { return wcslen(text) != 0; }
 
-static inline BOOL HasMotto(Scene40Character *character, int mood, const wchar_t *motto) {
+static inline BOOL HasMotto(InteractionCharacter *character, int mood, const wchar_t *motto) {
     return character->mMood == mood && HasText(motto);
 }
 
-static inline BOOL WillSayMotto(Scene40Character *character, int mood, const wchar_t *motto, int chance) {
+static inline BOOL WillSayMotto(InteractionCharacter *character, int mood, const wchar_t *motto, int chance) {
     return HasMotto(character, mood, motto) && Random(100) < chance;
 }
 
@@ -7269,7 +7269,7 @@ static inline BOOL WillSayMotto(Scene40Character *character, int mood, const wch
 // of the mood (the first mood rarely), else something chosen for a touch (ChooseTouchTalk); back to state 0 when
 // the speech is over. 0x1B: walks round to face the camera, then 0x1C: faces it and waits for the speech (TellNews
 // at frame 30, TellNews), then state 0.
-void Scene40Character::UpdateStates1ATo1C() {
+void InteractionCharacter::UpdateStates1ATo1C() {
     Camera *camera = &gCamera;
     FloorPos pos;
     switch (mState) {
@@ -7364,7 +7364,7 @@ void Scene40Character::UpdateStates1ATo1C() {
 // (gift kind 0) 0x2A eats ("i_eat00": bites over the animation's length, at most 80 frames), 0x2B finishes ("i_eat01",
 // Eat), 0x2C walks back to where it stood (the camera's side) and stands, then 0x2E; other gifts go to 0x4F. 0x2D:
 // greets ("greet01", says 0x102), then 0x30 when the speech is over.
-void Scene40Character::UpdateStates28To2D() {
+void InteractionCharacter::UpdateStates28To2D() {
     Camera *camera = &gCamera;
     FloorPos pos;
     switch (mState) {
@@ -7581,7 +7581,7 @@ void ScreenControl_SetBlendBrightness(ScreenControl *screens, int planes, int le
 
 // The character gives back food it will not eat: "I am full" (0x44) or "I ate this a moment ago" (0x46), then
 // waits (0x45, 0x47)
-void Scene40Character::UpdateStates44To47() {
+void InteractionCharacter::UpdateStates44To47() {
     Camera *camera = &gCamera;
     FloorPos target;
 
@@ -7733,7 +7733,7 @@ void Scene40Character::UpdateStates44To47() {
 // The character receives a present from the player: walks to face the camera (0x48), holds it up (0x49) and shows
 // what it was in the speech window, takes it (0x4A, then waits in 0x4B), or waits (0x4C); 0x4D holds the last frame
 // of holding up and then goes back to state 0; 0x4E speaks a message before taking it
-void Scene40Character::UpdateStates48To4E() {
+void InteractionCharacter::UpdateStates48To4E() {
     Camera *camera = &gCamera;
     FloorPos target;
 
@@ -7933,7 +7933,7 @@ void Scene40Character::UpdateStates48To4E() {
 // this interior" and gives it back (0x5A, 0x5B); 0x5C to 0x61 say what it thinks of its new room, from "I like it
 // very much" to "personally it is a bit...", then state 0x33;
 // 0x62 to 0x66 another present: it faces the camera, holds it up, speaks of it for 120 frames and takes it.
-void Scene40Character::UpdateStates4FTo66() {
+void InteractionCharacter::UpdateStates4FTo66() {
     Camera *camera = &gCamera;
     FloorPos target;
 
@@ -8035,7 +8035,7 @@ void Scene40Character::UpdateStates4FTo66() {
             mEntered = FALSE;
             BlendToNamedAnimation("i_wait00");
             UpdateAnimSpeed();
-            mCover.SetKind(Scene40Cover::KIND_CURTAIN);
+            mCover.SetKind(InteractionCover::KIND_CURTAIN);
             mCover.SetPosition(mPos, mAnim.mRotY);
             mCover.Appear();
             gSoundManager.StartSeqArc(1, 10, 1);
@@ -8231,7 +8231,7 @@ void Scene40Character::UpdateStates4FTo66() {
             if (mFrame < mWait) {
                 return;
             }
-            mCover.SetKind(Scene40Cover::KIND_CURTAIN);
+            mCover.SetKind(InteractionCover::KIND_CURTAIN);
             mCover.SetPosition(mPos, mAnim.mRotY);
             mCover.Appear();
             gSoundManager.StartSeqArc(1, 10, 1);
@@ -8681,7 +8681,7 @@ void Scene40Character::UpdateStates4FTo66() {
 // feel much better", "A strange taste"); 0x7B, 0x7C the fan ("I'll cool off", scene 0x54, "Nicely cooled");
 // 0x7D, 0x7E the music box (scene 0xA3); 0x7F, 0x80 cooking (scene 0xAA); 0x81, 0x82 an experience (scene 0x22);
 // 0x83 to 0x85 an outing it is sent on, alone (scene 0x78) or with a partner (scene 0x79), "Here is a souvenir".
-void Scene40Character::UpdateStates67To85() {
+void InteractionCharacter::UpdateStates67To85() {
     Camera *camera = &gCamera;
     FloorPos target;
     int brightness;
@@ -10126,7 +10126,7 @@ void Scene40Character::UpdateStates67To85() {
 // moment?", scene 0xAB, "Then calm this anger", scene 0xB2), 0xA5..0xAB making up, separations and their outcomes
 // with a sound and a line in the speech window; 0xAD..0xB0 the word the player teaches it (0xAF repeats it, 0xB0
 // stores it as its motto); 0xB1 recovered from heartbreak.
-void Scene40Character::UpdateStates86ToB2() {
+void InteractionCharacter::UpdateStates86ToB2() {
     Camera *camera = &gCamera;
     FloorPos target;
     int brightness;
@@ -10683,7 +10683,7 @@ void Scene40Character::UpdateStates86ToB2() {
             if (mFrame < mWait) {
                 return;
             }
-            mCover.SetKind(Scene40Cover::KIND_CURTAIN);
+            mCover.SetKind(InteractionCover::KIND_CURTAIN);
             mCover.SetPosition(mPos, mAnim.mRotY);
             mCover.Appear();
             gSoundManager.StartSeqArc(1, 10, 1);
@@ -11466,11 +11466,11 @@ void Scene40Character::UpdateStates86ToB2() {
     }
 }
 
-void Scene40Balloon::Draw() {
+void InteractionBalloon::Draw() {
     mModel.Draw();
 }
 
-void Scene40Cover::Draw() {
+void InteractionCover::Draw() {
     mModel.Draw();
 }
 
@@ -11506,7 +11506,7 @@ void Model_SetAlpha(Model *model, int alpha);
 #define RESOURCE_BTA0 0x30415442 // Texture SRT animation
 
 // The character's state machine: a new state takes effect at the next update, which sees mEntered set
-void Scene40Character::SetState(int state) {
+void InteractionCharacter::SetState(int state) {
     mPrevState = mState;
     mNextState = state;
     mStep = 0;
@@ -11514,7 +11514,7 @@ void Scene40Character::SetState(int state) {
     mFrame = 0;
 }
 
-void Scene40Character::ForceState(int state) {
+void InteractionCharacter::ForceState(int state) {
     mNextState = state;
     mState = state;
     mStep = 0;
@@ -11522,21 +11522,21 @@ void Scene40Character::ForceState(int state) {
     mFrame = 0;
 }
 
-void Scene40Character::ShowBalloon(int state) {
+void InteractionCharacter::ShowBalloon(int state) {
     mBalloon.ChooseContent();
     mBalloon.SetState(state);
 }
 
-BOOL Scene40Character::IsBalloonTouched() {
+BOOL InteractionCharacter::IsBalloonTouched() {
     return mBalloon.IsTouched();
 }
 
-void Scene40Character::UpdateCameraAngle() {
+void InteractionCharacter::UpdateCameraAngle() {
     u16 angle = mAngle;
     mCameraAngle = angle - GetAngleTo(&gCamera.mEye);
 }
 
-BOOL Scene40Character::IsFacingCameraLoosely() {
+BOOL InteractionCharacter::IsFacingCameraLoosely() {
     BOOL facing = TRUE;
     if (mCameraAngle >= 0x4000 && mCameraAngle <= 0xC000) {
         facing = FALSE;
@@ -11544,7 +11544,7 @@ BOOL Scene40Character::IsFacingCameraLoosely() {
     return facing;
 }
 
-BOOL Scene40Character::IsFacingCamera() {
+BOOL InteractionCharacter::IsFacingCamera() {
     BOOL facing = TRUE;
     if (mCameraAngle >= 0x2800 && mCameraAngle <= 0xD800) {
         facing = FALSE;
@@ -11552,7 +11552,7 @@ BOOL Scene40Character::IsFacingCamera() {
     return facing;
 }
 
-BOOL Scene40Character::IsFacingCameraClosely() {
+BOOL InteractionCharacter::IsFacingCameraClosely() {
     BOOL facing = TRUE;
     if (mCameraAngle >= 0x1000 && mCameraAngle <= 0xF000) {
         facing = FALSE;
@@ -11562,14 +11562,14 @@ BOOL Scene40Character::IsFacingCameraClosely() {
 
 // Where a thing thrown from pos with a velocity lands on the floor
 FloorPos GetLandingPoint(VecFx32 pos, VecFx32 velocity) {
-    int frames = Scene40Physics::GetFallFrames(pos.y, velocity.y);
+    int frames = InteractionPhysics::GetFallFrames(pos.y, velocity.y);
     FloorPos landing;
     landing.x = pos.x + velocity.x * frames;
     landing.z = pos.z + velocity.z * frames;
     return landing;
 }
 
-void Scene40Character::SetGift(Scene40Gift *gift) {
+void InteractionCharacter::SetGift(InteractionGift *gift) {
     mGift.Set(gift->mKind, gift->mItem.InventoryItem::mId);
 }
 
@@ -11590,7 +11590,7 @@ extern const s8 gInteriorSatisfactions[]; // By liking (0x020F8E68)
 
 // How much a gift of goods satisfies: the main program's value by liking, by the size of the food (half, 80% or
 // all of it), and a hundredth of the price for goods it likes; at least 40 for its favourite, at most 70
-int Scene40Character::GetGoodsSatisfaction(int item) {
+int InteractionCharacter::GetGoodsSatisfaction(int item) {
     int liking = GetLiking(item);
     const ItemInfo *info = &gGoodsTable[(u16)item];
     int percent;
@@ -11625,29 +11625,29 @@ int Scene40Character::GetGoodsSatisfaction(int item) {
     return value;
 }
 
-int Scene40Character::GetGoodsReaction(int item) {
+int InteractionCharacter::GetGoodsReaction(int item) {
     return sGoodsReactions[GetLiking(item)];
 }
 
-int Scene40Character::GetClothesSatisfaction(int clothes) {
+int InteractionCharacter::GetClothesSatisfaction(int clothes) {
     return gClothesSatisfactions[GetClothesLiking(clothes)];
 }
 
-int Scene40Character::GetClothesReaction(int clothes) {
+int InteractionCharacter::GetClothesReaction(int clothes) {
     return sClothesReactions[GetClothesLiking(clothes)];
 }
 
-int Scene40Character::GetInteriorReaction(int interior) {
+int InteractionCharacter::GetInteriorReaction(int interior) {
     return sInteriorReactions[GetInteriorLiking(interior)];
 }
 
-int Scene40Character::GetInteriorSatisfaction(int interior) {
+int InteractionCharacter::GetInteriorSatisfaction(int interior) {
     return gInteriorSatisfactions[GetInteriorLiking(interior)];
 }
 
 // The record keeps the three goods it liked best of those given (mUnknown292, 0xFF for none), best first. An item
 // it likes at least 11 (and that is not its favourite) takes its place among them; TRUE if it did.
-BOOL Scene40Character::RankLikedItem(int item) {
+BOOL InteractionCharacter::RankLikedItem(int item) {
     int liking = GetLiking(item);
     if (item == mFavoriteItem) {
         liking = 0;
@@ -11691,7 +11691,7 @@ extern "C" {
 }
 
 // In a trouble of kind 1 while still full, mUnknown23C is put back by an hour for every tenth of fullness, and one
-void Scene40Character::SetUnknown23CFromFullness(s64 now) {
+void InteractionCharacter::SetUnknown23CFromFullness(s64 now) {
     if (!IsInTrouble()) {
         return;
     }
@@ -11705,7 +11705,7 @@ void Scene40Character::SetUnknown23CFromFullness(s64 now) {
 }
 
 // Three things of the visit add to the record's mUnknown1C4 only once each
-void Scene40Character::AddUnknown1C4Once0() {
+void InteractionCharacter::AddUnknown1C4Once0() {
     if (mUnknown1C4Added[0]) {
         return;
     }
@@ -11713,7 +11713,7 @@ void Scene40Character::AddUnknown1C4Once0() {
     mUnknown1C4Added[0] = TRUE;
 }
 
-void Scene40Character::AddUnknown1C4Once1() {
+void InteractionCharacter::AddUnknown1C4Once1() {
     if (mUnknown1C4Added[1]) {
         return;
     }
@@ -11721,7 +11721,7 @@ void Scene40Character::AddUnknown1C4Once1() {
     mUnknown1C4Added[1] = TRUE;
 }
 
-void Scene40Character::AddUnknown1C4Once2() {
+void InteractionCharacter::AddUnknown1C4Once2() {
     if (mUnknown1C4Added[2]) {
         return;
     }
@@ -11729,7 +11729,7 @@ void Scene40Character::AddUnknown1C4Once2() {
     mUnknown1C4Added[2] = TRUE;
 }
 
-void Scene40Character::AddUnknown1C4ByTrouble() {
+void InteractionCharacter::AddUnknown1C4ByTrouble() {
     if (IsInTrouble()) {
         AddUnknown1C4(1);
     } else {
@@ -11737,7 +11737,7 @@ void Scene40Character::AddUnknown1C4ByTrouble() {
     }
 }
 
-void Scene40Character::ClearMoodIfTroubleOfCategory4OrKind8() {
+void InteractionCharacter::ClearMoodIfTroubleOfCategory4OrKind8() {
     if (mMood == 0) {
         return;
     }
@@ -11747,7 +11747,7 @@ void Scene40Character::ClearMoodIfTroubleOfCategory4OrKind8() {
     }
 }
 
-void Scene40Character::ClearMoodIfTroubleOfKind8() {
+void InteractionCharacter::ClearMoodIfTroubleOfKind8() {
     if (mMood == 0) {
         return;
     }
@@ -11765,7 +11765,7 @@ static inline int TroubleIdOf(SavedCharacter *character) {
 
 // The scene's music by the character: 1 asleep, 10 sad (4 in a trouble of kind 6), 11 for mood 2, 5 to 9 and 12
 // by the trouble for mood 3, 13 for mood 4; otherwise 3 in a trouble of kind 1, 2 in a trouble with no mood, 0
-int Scene40Character::ChooseMusic() {
+int InteractionCharacter::ChooseMusic() {
     if (mLongActState == 18 || mLongActState == 15) {
         return 1;
     }
@@ -11891,7 +11891,7 @@ void PlayMusic(int music) {
 static const int sTroubleProgressMessages[7] = {242, 244, 246, 248, 250, 252, 254};
 
 // The message about the trouble: by category, from the category's first message, two for each trouble
-int Scene40Character::GetTroubleMessage() {
+int InteractionCharacter::GetTroubleMessage() {
     int id = mTroubleId;
     switch (mTroubleCategory) {
     case 0:
@@ -11915,7 +11915,7 @@ int Scene40Character::GetTroubleMessage() {
     }
 }
 
-void Scene40Character::SpeakTroubleProgress() {
+void InteractionCharacter::SpeakTroubleProgress() {
     Speak(0, sTroubleProgressMessages[mTroubleId], 0);
 }
 
@@ -11929,7 +11929,7 @@ static const int sTargetMessages2[5] = {625, 670, 715, 760, 797};
 
 // Its relation to the trouble's target (spouse 0, lover 1, best friend 2, friend 3, none 4, else -1) and how much
 // it likes the target (0 the most to 4); with no such character or relation, the trouble talk has nothing to say
-void Scene40Character::FindTargetRelation() {
+void InteractionCharacter::FindTargetRelation() {
     u16 target = mTroubleTarget;
     if (!GameData_CharacterExists(&gGameData, target)) {
         mUnknown2EE0[0] = -1;
@@ -11964,11 +11964,11 @@ void Scene40Character::FindTargetRelation() {
     }
 }
 
-void Scene40Character::SpeakAboutTarget() {
+void InteractionCharacter::SpeakAboutTarget() {
     Speak(0, sTargetMessages[mUnknown2EE0[0]][mUnknown2EE0[1]], 1, mTroubleTarget, 2);
 }
 
-void Scene40Character::SpeakAboutTarget2() {
+void InteractionCharacter::SpeakAboutTarget2() {
     Speak(0, sTargetMessages2[mUnknown2EE0[0]], 1, mTroubleTarget, 2);
 }
 
@@ -11980,14 +11980,14 @@ static const int sTargetMessages3[5][5][3] = {
     {{802, 804, 806}, {802, 804, 806}, {802, 804, 806}, {802, 804, 806}, {802, 804, 806}},
 };
 
-void Scene40Character::SpeakAboutTarget3() {
+void InteractionCharacter::SpeakAboutTarget3() {
     Speak(0, sTargetMessages3[mUnknown2EE0[0]][mUnknown2EE0[1]][mUnknown2EE0[2]], 1, mTroubleTarget, 0);
 }
 
 // What happens after the character was touched (state 0x86), by its trouble: mUnknown2ED8 for trouble 1 and
 // mUnknown2EDC for trouble 4 while they progress, mUnknown2ED4 for trouble 1 before; mUnknown2ED0 when the
 // trouble's kind has no answers to choose from (sChoiceSets by sTroubleChoiceSets)
-void Scene40Character::ChooseAfterTouch() {
+void InteractionCharacter::ChooseAfterTouch() {
     if (IsProgressingTroubleInState2()) {
         switch (mTroubleId) {
         case 1:
@@ -12025,7 +12025,7 @@ void Scene40Character::ChooseAfterTouch() {
 
 // Speaks about its trouble: how it is going, about the target of a trouble of kind 18, or the trouble's message
 // with the target as its argument
-void Scene40Character::SpeakAboutTrouble() {
+void InteractionCharacter::SpeakAboutTrouble() {
     if (!IsInTrouble()) {
         return;
     }
@@ -12081,7 +12081,7 @@ extern "C" {
 // The personalities' kinds (0 to 3), by personality
 }
 
-// The tools an entry can require to have been had (Scene40TalkEntry::mItem: goods rows, by the record's bits at
+// The tools an entry can require to have been had (InteractionTalkEntry::mItem: goods rows, by the record's bits at
 // 0x1C8)
 static const int sTalkItems[9] = {0, 236, 241, 243, 242, 239, 240, 237, 238};
 
@@ -12093,11 +12093,11 @@ static const int sHourBits[24] = {8, 8, 8, 8, 8, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2
 
 static const int sWeekdayBits[7] = {1, 2, 4, 8, 16, 32, 64};
 
-// The days since the last meeting at which each step of Scene40TalkConditions::mElapsed begins
+// The days since the last meeting at which each step of InteractionTalkConditions::mElapsed begins
 static const u16 sElapsedDays[9] = {0, 0, 7, 14, 21, 28, 51, 81, 111};
 
 // Whether an entry's conditions all hold
-BOOL Scene40Character::MatchesTalk(const Scene40TalkEntry *entry, RTCDate *date, Scene40TalkConditions *conditions) {
+BOOL InteractionCharacter::MatchesTalk(const InteractionTalkEntry *entry, RTCDate *date, InteractionTalkConditions *conditions) {
     BOOL matches = TRUE;
     if (!(entry->mSexes & conditions->mSex)) {
         matches = FALSE;
@@ -12151,7 +12151,7 @@ static inline RTCTime Midnight() {
 
 // What the entries are tested against: the character's sex, mood and personality, the month, hour and day of the
 // week, how long since the last meeting, and its relations
-void Scene40Character::GetTalkConditions(RTCDate *date, RTCTime *time, Scene40TalkConditions *conditions) {
+void InteractionCharacter::GetTalkConditions(RTCDate *date, RTCTime *time, InteractionTalkConditions *conditions) {
     mPersonality = GetPersonality();
     if (MiiData_GetSex(this) == 0) {
         conditions->mSex = 1;
@@ -12202,17 +12202,17 @@ void Scene40Character::GetTalkConditions(RTCDate *date, RTCTime *time, Scene40Ta
 
 extern "C" {
 // INTERIM: the talk tables by personality kind, with their entry counts (the file's data, laid out at the end)
-extern const Scene40TalkEntry *const sFirstTalks[4];   // The first time the player touches the character
+extern const InteractionTalkEntry *const sFirstTalks[4];   // The first time the player touches the character
 extern const int sFirstTalkCounts[4];
-extern const Scene40TalkEntry *const sTouchTalks[4];   // Being touched
+extern const InteractionTalkEntry *const sTouchTalks[4];   // Being touched
 extern const int sTouchTalkCounts[4];
-extern const Scene40TalkEntry *const sRecentTalks[4];  // One time in ten, when they met within the week
+extern const InteractionTalkEntry *const sRecentTalks[4];  // One time in ten, when they met within the week
 extern const int sRecentTalkCounts[4];
-extern const Scene40TalkEntry *const sNewsTalks1[4];   // Something to tell (record byte 0x24A) of kind 1
+extern const InteractionTalkEntry *const sNewsTalks1[4];   // Something to tell (record byte 0x24A) of kind 1
 extern const int sNewsTalk1Counts[4];
-extern const Scene40TalkEntry *const sNewsTalks2[4];   // of kind 2
+extern const InteractionTalkEntry *const sNewsTalks2[4];   // of kind 2
 extern const int sNewsTalk2Counts[4];
-extern const Scene40TalkEntry *const sNewsTalksFE[4];  // of kind 0xFE (and 2 when its birthday is set)
+extern const InteractionTalkEntry *const sNewsTalksFE[4];  // of kind 0xFE (and 2 when its birthday is set)
 extern const int sNewsTalkFECounts[4];
 }
 
@@ -12223,7 +12223,7 @@ static inline int Rand(int max) {
 
 // The two arguments of a message: up to two, while the entry has a type for them. Two friends are picked at
 // random for types 16 and 17.
-void Scene40Character::GetTalkArguments(const Scene40TalkEntry *entry, int *count, int *types, int *values) {
+void InteractionCharacter::GetTalkArguments(const InteractionTalkEntry *entry, int *count, int *types, int *values) {
     int friends[2] = {0, 0};
     u16 foods[256];
     int n;
@@ -12295,12 +12295,12 @@ void Scene40Character::GetTalkArguments(const Scene40TalkEntry *entry, int *coun
 // What the character says when touched: the first time, its first-meeting talk (and the record's bit 0x54.20 is
 // set); one time in ten, when they met within the week, a talk of those; otherwise a touch talk. An entry whose
 // conditions hold is chosen at random, or the first first-meeting talk if none does.
-void Scene40Character::ChooseTouchTalk(u32 *message, int *count, int *types, int *values) {
+void InteractionCharacter::ChooseTouchTalk(u32 *message, int *count, int *types, int *values) {
     RTCDate date;
     RTCTime time;
-    Scene40TalkConditions conditions;
-    const Scene40TalkEntry *entry;
-    Scene40Clock *clock = mContext->mClock;
+    InteractionTalkConditions conditions;
+    const InteractionTalkEntry *entry;
+    InteractionClock *clock = mContext->mClock;
     date.year = clock->mDate.year;
     date.month = clock->mDate.month;
     date.day = clock->mDate.day;
@@ -12365,13 +12365,13 @@ void Scene40Character::ChooseTouchTalk(u32 *message, int *count, int *types, int
 }
 
 // Something to tell, of a kind (the record's byte 0x24A): kind 2 becomes 0xFE when the Mii has a birthday set
-void Scene40Character::ChooseNewsTalk(int kind, u32 *message, int *count, int *types, int *values) {
+void InteractionCharacter::ChooseNewsTalk(int kind, u32 *message, int *count, int *types, int *values) {
     RTCDate date;
     RTCTime time;
-    Scene40TalkConditions conditions;
-    const Scene40TalkEntry *entry;
+    InteractionTalkConditions conditions;
+    const InteractionTalkEntry *entry;
     int found[393];
-    Scene40Clock *clock = mContext->mClock;
+    InteractionClock *clock = mContext->mClock;
     date.year = clock->mDate.year;
     date.month = clock->mDate.month;
     date.day = clock->mDate.day;
@@ -12443,7 +12443,7 @@ void Scene40Character::ChooseNewsTalk(int kind, u32 *message, int *count, int *t
 
 // Given one of the tools (goods 236 to 243) in a good mood, the character starts the long act of that tool for
 // its duration from now; with a partner, the partner starts its own part of it (or stops, for tool 243)
-void Scene40Character::StartLongActWithTool(int item) {
+void InteractionCharacter::StartLongActWithTool(int item) {
     if (!Is0Or1(mMood)) {
         return;
     }
@@ -12534,7 +12534,7 @@ void Scene40Character::StartLongActWithTool(int item) {
 
 // A progressing trouble whose progress is full is over (state 4): it ends after its cooldown, the mood clears, and
 // a long act with a partner ends
-void Scene40Character::FinishTroubleIfFull(s64 now) {
+void InteractionCharacter::FinishTroubleIfFull(s64 now) {
     BOOL full = FALSE;
     if (IsProgressingTrouble()) {
         if (mTroubleState == 2) {
@@ -12560,7 +12560,7 @@ extern "C" int GameData_GetCharacterSex(GameData *game, int index);
 
 // Who goes out with the character (scene 0x79; none: scene 0x78 alone): not in a trouble of category 4; its
 // spouse, lover or best friend; else one of the friends of its own sex it likes most (meter above 119), at random
-int Scene40Character::ChooseOutingPartner() {
+int InteractionCharacter::ChooseOutingPartner() {
     int partner = -1;
     if (IsInTrouble() && mTroubleCategory == 4) {
     } else if (mSpouse != -1) {
@@ -12604,7 +12604,7 @@ int Scene40Character::ChooseOutingPartner() {
 }
 
 // A long act with a partner ends for both: the partner's record is read, cleared and written back
-void Scene40Character::ClearLongActOfPair() {
+void InteractionCharacter::ClearLongActOfPair() {
     if (IsLongActPaired()) {
         SavedCharacter partner;
         u8 index = mLongActPartner;
@@ -12616,7 +12616,7 @@ void Scene40Character::ClearLongActOfPair() {
     ClearLongAct();
 }
 
-void Scene40Character::ClearLongActOfPairFrom(s64 now) {
+void InteractionCharacter::ClearLongActOfPairFrom(s64 now) {
     if (IsLongActPaired()) {
         SavedCharacter partner;
         u8 index = mLongActPartner;
@@ -12630,7 +12630,7 @@ void Scene40Character::ClearLongActOfPairFrom(s64 now) {
 
 // The saved characters, and the character's friends it likes (rank 1, meter above 100), best friend, lover and
 // spouse (meter above 50), for the talk's conditions and arguments
-void Scene40Character::FindRelations() {
+void InteractionCharacter::FindRelations() {
     mCharacterCount = 0;
     mFriendCount = 0;
     mBestFriend = -1;
@@ -12662,7 +12662,7 @@ void Scene40Character::FindRelations() {
 }
 
 // Something to tell the player (the record's byte 0x24A: 1, 2 or 0xFE, the kind of talk; 0 or 0xFF for none)
-BOOL Scene40Character::HasSomethingToTell() {
+BOOL InteractionCharacter::HasSomethingToTell() {
     BOOL has = FALSE;
     if (mUnknown24A != 0 && mUnknown24A != 0xFF) {
         has = TRUE;
@@ -12672,13 +12672,13 @@ BOOL Scene40Character::HasSomethingToTell() {
 
 // The record's byte 0x246, which the main program sets by chance as the character falls asleep (long acts 0x12
 // and 0xF, SavedCharacter::SetUnknown246ByChance): the balloon then shows a dream
-BOOL Scene40Character::IsDreaming() {
+BOOL InteractionCharacter::IsDreaming() {
     return mUnknown246 != 0;
 }
 
 // Says what it has to tell (the speech's file 1), and has nothing to tell any more. Kind 1 keeps the year in
 // the record's byte 0x2A3.
-void Scene40Character::TellNews() {
+void InteractionCharacter::TellNews() {
     if (!HasSomethingToTell()) {
         return;
     }
@@ -12700,7 +12700,7 @@ void Scene40Character::TellNews() {
 }
 
 // The date it was last patted ("PatYear", "PatMonth", "PatDay") becomes today: TRUE if it was another day
-BOOL Scene40Character::UpdatePatDate() {
+BOOL InteractionCharacter::UpdatePatDate() {
     RTCDate *today = &mContext->mClock->mDate;
     BOOL changed = FALSE;
     u32 year = today->year;
@@ -12716,7 +12716,7 @@ BOOL Scene40Character::UpdatePatDate() {
 }
 
 // A trouble in state 1 starts to progress (state 2) from now
-void Scene40Character::StartTroubleProgress() {
+void InteractionCharacter::StartTroubleProgress() {
     if (mTroubleState != 1) {
         return;
     }
@@ -12725,7 +12725,7 @@ void Scene40Character::StartTroubleProgress() {
 }
 
 // One of the activities that are enabled and that there are enough characters for, at random
-int Scene40Character::ChooseActivity() {
+int InteractionCharacter::ChooseActivity() {
     int candidates[20];
     int count = 0;
     int i;
@@ -12738,7 +12738,7 @@ int Scene40Character::ChooseActivity() {
     return candidates[MATH_Rand16(&gRandom, count)];
 }
 
-#define gSceneMemoryEx (*(Scene40SceneMemory *)&gSceneMemory)
+#define gSceneMemoryEx (*(InteractionSceneMemory *)&gSceneMemory)
 
 // The two characters of the next scene, a cleared scratch buffer and the scene's mode
 static inline void PrepareTogetherScene(int first, int second, int mode) {
@@ -12749,14 +12749,14 @@ static inline void PrepareTogetherScene(int first, int second, int mode) {
 }
 
 // To scene 0x51 with the character and its trouble's target, mode 3
-void Scene40Character::GoToBeachChase() {
+void InteractionCharacter::GoToBeachChase() {
     PrepareTogetherScene(mIndex, mTroubleTarget, 3);
     gSceneManager.RequestScene(0x51);
 }
 
 // To one of three scenes of the character with its trouble's target (mode 4): 0x31 one time in three
 // when there are at least four characters, 0x51 one time in three, else 0x34
-void Scene40Character::GoToTogetherScene() {
+void InteractionCharacter::GoToTogetherScene() {
     PrepareTogetherScene(mIndex, mTroubleTarget, 4);
     gSceneManager.SetSoundGroup(0x37);
     gSoundManager.StartSeqIfNotPlaying(0, 100);
@@ -12770,21 +12770,21 @@ void Scene40Character::GoToTogetherScene() {
     }
 }
 
-void Scene40Character::GoToScene3C() {
+void InteractionCharacter::GoToScene3C() {
     gSceneMemory.mCharacters[0] = mIndex;
     gSceneMemory.mCharacters[1] = mTroubleTarget;
     gSceneManager.RequestScene(0x3C);
 }
 
 // To the wedding (scene 0xAB, overlay 96) of the character and its trouble's target
-void Scene40Character::GoToWedding() {
+void InteractionCharacter::GoToWedding() {
     gSceneMemory.mCharacters[0] = mIndex;
     gSceneMemory.mCharacters[1] = mTroubleTarget;
     gSceneManager.RequestScene(0xAB);
 }
 
 // One of the seven games of the talk page that there are enough characters for, at random by their weights
-int Scene40Character::ChooseGame() {
+int InteractionCharacter::ChooseGame() {
     int total = 0;
     for (int i = 0; i < 7; i++) {
         if (gStr_S_ov075[i].mUnknown4[0] <= mCharacterCount) {
@@ -12813,17 +12813,17 @@ void MarkActivityProposed(int activity) {
 
 // --- The character's head ---------------------------------------------------------------------------------------
 
-u16 Scene40Character::GetHeadYawTo(VecFx32 *target) {
+u16 InteractionCharacter::GetHeadYawTo(VecFx32 *target) {
     return mAngle - FX_Atan2Idx(target->z - mPos.z, target->x - mPos.x);
 }
 
-u16 Scene40Character::GetAngleTo(VecFx32 *target) {
+u16 InteractionCharacter::GetAngleTo(VecFx32 *target) {
     return FX_Atan2Idx(target->z - mPos.z, target->x - mPos.x);
 }
 
 // --- The balloon ------------------------------------------------------------------------------------------------
 
-void Scene40Balloon::Init(int resourceId, int unk, CharacterBase *face, Scene40Character *character) {
+void InteractionBalloon::Init(int resourceId, int unk, CharacterBase *face, InteractionCharacter *character) {
     mModel.Load(resourceId, unk);
     PlayAnimation(RESOURCE_BCA0, "appear");
     PlayAnimation(RESOURCE_BTP0, "appear");
@@ -12836,7 +12836,7 @@ void Scene40Balloon::Init(int resourceId, int unk, CharacterBase *face, Scene40C
     SetState(STATE_HIDDEN);
 }
 
-void Scene40Balloon::Update() {
+void InteractionBalloon::Update() {
     switch (mState) {
     case STATE_HIDDEN:
         break;
@@ -12875,7 +12875,7 @@ static inline VecFx32 GetPos(Character *character) {
 
 // Over the character's head, beside it as seen from the camera (on the other side when it dreams, lying down),
 // turned to the camera; the face in it looks at the camera
-void Scene40Balloon::UpdatePosition() {
+void InteractionBalloon::UpdatePosition() {
     if (mState == STATE_HIDDEN) {
         return;
     }
@@ -12917,7 +12917,7 @@ void Scene40Balloon::UpdatePosition() {
     matrix->_32 = mModel.mPosition.z;
 }
 
-void Scene40Balloon::SetState(int state) {
+void InteractionBalloon::SetState(int state) {
     switch (state) {
     case STATE_HIDDEN:
         mState = STATE_HIDDEN;
@@ -12985,7 +12985,7 @@ void Scene40Balloon::SetState(int state) {
 }
 
 // What the balloon shows, by what the character is doing and its trouble
-void Scene40Balloon::ChooseContent() {
+void InteractionBalloon::ChooseContent() {
     BOOL asleep = mCharacter->mLongActState == 18;
     BOOL act15 = mCharacter->mLongActState == 15;
     BOOL inTrouble = mCharacter->IsInTrouble();
@@ -13020,7 +13020,7 @@ void Scene40Balloon::ChooseContent() {
 }
 
 // Whether the line through the touched point passes within 0.5 of the balloon, while it is out
-BOOL Scene40Balloon::IsTouched() {
+BOOL InteractionBalloon::IsTouched() {
     VecFx32 offset;
     VecFx32 pos = mModel.mPosition;
     VecFx32 dir = gTouchLineDirection;
@@ -13030,7 +13030,7 @@ BOOL Scene40Balloon::IsTouched() {
 
 // --- The cover --------------------------------------------------------------------------------------------------
 
-void Scene40Cover::Init(int kind) {
+void InteractionCover::Init(int kind) {
     mKind = kind;
     switch (kind) {
     case KIND_BED:
@@ -13049,7 +13049,7 @@ void Scene40Cover::Init(int kind) {
 
 // Swaps the model: the bed or the curtain, with their archives. The curtain's path has no directory here, unlike
 // the one StartLoading mounts ("Mdl/Misc/Tch/mii_tch_curtain_3D_LZ.bin"): so the ROM has it.
-void Scene40Cover::SetKind(int kind) {
+void InteractionCover::SetKind(int kind) {
     if (mKind == kind) {
         return;
     }
@@ -13079,7 +13079,7 @@ void Scene40Cover::SetKind(int kind) {
     }
 }
 
-void Scene40Cover::SetPosition(VecFx32 pos, u16 angle) {
+void InteractionCover::SetPosition(VecFx32 pos, u16 angle) {
     switch (mKind) {
     case KIND_BED:
         mModel.SetPosition(pos);
@@ -13092,12 +13092,12 @@ void Scene40Cover::SetPosition(VecFx32 pos, u16 angle) {
     }
 }
 
-void Scene40Cover::SetDiffuse(GXRgb color) {
+void InteractionCover::SetDiffuse(GXRgb color) {
     NNS_G3dMdlSetMdlDiff(mModel.mResMdl, 0, color);
 }
 
 // The curtain comes down around the character
-void Scene40Cover::Appear() {
+void InteractionCover::Appear() {
     if (mKind != KIND_CURTAIN) {
         return;
     }
@@ -13111,7 +13111,7 @@ void Scene40Cover::Appear() {
     mDisappearing = FALSE;
 }
 
-void Scene40Cover::PlayWait() {
+void InteractionCover::PlayWait() {
     if (mKind != KIND_CURTAIN) {
         return;
     }
@@ -13121,7 +13121,7 @@ void Scene40Cover::PlayWait() {
 }
 
 // The curtain goes: "appear00" from its end, backwards
-void Scene40Cover::Disappear() {
+void InteractionCover::Disappear() {
     if (mKind != KIND_CURTAIN) {
         return;
     }
@@ -13136,7 +13136,7 @@ void Scene40Cover::Disappear() {
     mDisappearing = TRUE;
 }
 
-BOOL Scene40Cover::HasAppeared() {
+BOOL InteractionCover::HasAppeared() {
     if (mKind != KIND_CURTAIN) {
         return FALSE;
     }
@@ -13147,7 +13147,7 @@ BOOL Scene40Cover::HasAppeared() {
     return done;
 }
 
-BOOL Scene40Cover::HasDisappeared() {
+BOOL InteractionCover::HasDisappeared() {
     if (mKind != KIND_CURTAIN) {
         return FALSE;
     }
@@ -13165,7 +13165,7 @@ static inline ScreenPoint ZeroPoint() {
     return point;
 }
 
-void Scene40Touch::Init() {
+void InteractionTouch::Init() {
     mPressed = FALSE;
     mHeld = FALSE;
     mReleased = FALSE;
@@ -13207,7 +13207,7 @@ static inline int Abs(int value) {
 // NOT MATCHING (the code is the original's but for two stack slots): the original has GetVelocity's result at sp+56
 // and the zero point the sum starts from at sp+48; here they are the other way round. Tried: an inline returning
 // the zero point (the temporary goes below every other one), a named zero local in the block (above the sum).
-void Scene40Touch::Update() {
+void InteractionTouch::Update() {
     mPressed = FALSE;
     mHeld = FALSE;
     mReleased = FALSE;
@@ -13294,7 +13294,7 @@ void Scene40Touch::Update() {
     mVelocity = GetVelocity();
 }
 
-void Scene40Touch::Reset() {
+void InteractionTouch::Reset() {
     mPressPoint = ZeroPoint();
     mPoint = ZeroPoint();
     mReleasePoint = ZeroPoint();
@@ -13318,7 +13318,7 @@ void Scene40Touch::Reset() {
 }
 
 // The mean of the last five moves
-ScreenPoint Scene40Touch::GetVelocity() {
+ScreenPoint InteractionTouch::GetVelocity() {
     ScreenPoint sum = ZeroPoint();
     for (int i = 0; i < 5; i++) {
         sum.x += mMoves[i].x;
@@ -13330,7 +13330,7 @@ ScreenPoint Scene40Touch::GetVelocity() {
 }
 
 // A tap counts when it comes 3 to 30 frames after the one before
-void Scene40Touch::CountTap() {
+void InteractionTouch::CountTap() {
     if (mTaps == 0) {
         mTaps++;
         mTapFrames = 0;
@@ -13405,7 +13405,7 @@ static inline fx32 ClampFx(fx32 value, fx32 min, fx32 max) {
     return value;
 }
 
-void Scene40Camera::Init(Scene40Character *character) {
+void InteractionCamera::Init(InteractionCharacter *character) {
     mCamera = &gCamera;
     Camera_Reset(mCamera);
     SetCameraPosition(mCamera, sCameraStartPosition);
@@ -13421,7 +13421,7 @@ void Scene40Camera::Init(Scene40Character *character) {
 }
 
 // Coming back from another scene: the camera as that scene left it, put 14 in front of the target
-void Scene40Camera::Reset(BOOL restore) {
+void InteractionCamera::Reset(BOOL restore) {
     if (!restore) {
         return;
     }
@@ -13439,7 +13439,7 @@ void Scene40Camera::Reset(BOOL restore) {
 }
 
 // Follows the character within the room, keeping the distance and the height
-void Scene40Camera::Update() {
+void InteractionCamera::Update() {
     switch (mState) {
     case 0:
         return;
@@ -13462,12 +13462,12 @@ void Scene40Camera::Update() {
     CopyVec(&mCamera->mPosition, &mPosition);
 }
 
-void Scene40Camera::SetState(int state) {
+void InteractionCamera::SetState(int state) {
     mState = state;
 }
 
 // result: 14 from the target, in the direction of position from it, at the height 0x41D0
-void Scene40Camera::PlaceAround(VecFx32 *position, VecFx32 *target, VecFx32 *result) {
+void InteractionCamera::PlaceAround(VecFx32 *position, VecFx32 *target, VecFx32 *result) {
     FloorPos direction = NormalizeXZ(position->x - target->x, position->z - target->z);
     result->x = target->x + direction.x * 14;
     result->z = target->z + direction.z * 14;
@@ -13475,7 +13475,7 @@ void Scene40Camera::PlaceAround(VecFx32 *position, VecFx32 *target, VecFx32 *res
 }
 
 // The camera in front of the character, looking at it
-void Scene40Camera::ViewFromFront() {
+void InteractionCamera::ViewFromFront() {
     VecFx32 pos = mCharacter->mPos;
     mTarget.x = pos.x;
     mTarget.y = pos.y;
@@ -13492,14 +13492,14 @@ void Scene40Camera::ViewFromFront() {
     Camera_UpdateEye(mCamera);
 }
 
-void Scene40Camera::SetPosition(VecFx32 position) {
+void InteractionCamera::SetPosition(VecFx32 position) {
     mPosition.x = position.x;
     mPosition.y = position.y;
     mPosition.z = position.z;
     CopyVec(&mCamera->mPosition, &mPosition);
 }
 
-void Scene40Camera::SetTarget(VecFx32 target) {
+void InteractionCamera::SetTarget(VecFx32 target) {
     mTarget.x = target.x;
     mTarget.y = target.y;
     mTarget.z = target.z;
@@ -13507,7 +13507,7 @@ void Scene40Camera::SetTarget(VecFx32 target) {
 }
 
 // A step from current towards goal: 1 / 2^shift of the way
-VecFx32 Scene40Camera::Approach(VecFx32 *goal, VecFx32 *current, int shift) {
+VecFx32 InteractionCamera::Approach(VecFx32 *goal, VecFx32 *current, int shift) {
     VecFx32 offset;
     VEC_Subtract(goal, current, &offset);
     offset = ShiftVec(offset, shift);
@@ -13528,7 +13528,7 @@ static inline VecFx32 GetEye(Camera *camera) {
 }
 
 // Where the camera's eye is, on the floor
-FloorPos Scene40Camera::GetEyeFloorPos() {
+FloorPos InteractionCamera::GetEyeFloorPos() {
     FloorPos pos;
     pos.x = GetEye(mCamera).x;
     pos.z = GetEye(mCamera).z;
@@ -13539,7 +13539,7 @@ FloorPos Scene40Camera::GetEyeFloorPos() {
 
 static const VecFx32 sLightDirections[2] = {{0x640, -0x258, -0xFA0}, {0, -0xFA0, 0x5DC}};
 
-void Scene40Lights::Init(Camera *camera, Room *room) {
+void InteractionLights::Init(Camera *camera, Room *room) {
     VecFx32 view;
     mState = 0;
     mCamera = camera;
@@ -13554,7 +13554,7 @@ void Scene40Lights::Init(Camera *camera, Room *room) {
     }
 }
 
-void Scene40Lights::Update() {
+void InteractionLights::Update() {
     VecFx32 view;
     switch (mState) {
     case 0: {
@@ -13572,11 +13572,11 @@ void Scene40Lights::Update() {
     }
 }
 
-void Scene40Lights::SetState(int state) {
+void InteractionLights::SetState(int state) {
     mState = state;
 }
 
-void Scene40Lights::SetColor(u16 color) {
+void InteractionLights::SetColor(u16 color) {
     for (int i = 0; i < 2; i++) {
         mLights[i]->mColor = color;
     }
@@ -13584,7 +13584,7 @@ void Scene40Lights::SetColor(u16 color) {
 
 // --- Falling and bouncing ---------------------------------------------------------------------------------------
 
-void Scene40Physics::Init() {
+void InteractionPhysics::Init() {
     mCharacter = NULL;
     for (int i = 0; i < 10; i++) {
         mItems[i] = NULL;
@@ -13592,16 +13592,16 @@ void Scene40Physics::Init() {
     mItemCount = 0;
 }
 
-void Scene40Physics::AddItem(Scene40ItemModel *item) {
+void InteractionPhysics::AddItem(InteractionItemModel *item) {
     mItems[mItemCount++] = item;
 }
 
-void Scene40Physics::Update() {
+void InteractionPhysics::Update() {
     UpdateCharacter();
     UpdateItems();
 }
 
-void Scene40Motion::Reset() {
+void InteractionMotion::Reset() {
     VecFx32 zero = {0, 0, 0};
     mVelocity = zero;
     mAtRest = FALSE;
@@ -13610,7 +13610,7 @@ void Scene40Motion::Reset() {
 }
 
 // At rest: on the floor and not moving
-void Scene40Motion::UpdateAtRest(VecFx32 *pos, VecFx32 *velocity) {
+void InteractionMotion::UpdateAtRest(VecFx32 *pos, VecFx32 *velocity) {
     BOOL atRest = TRUE;
     if (pos->y != 0 || velocity->x != 0 || velocity->y != 0 || velocity->z != 0) {
         atRest = FALSE;
@@ -13621,7 +13621,7 @@ void Scene40Motion::UpdateAtRest(VecFx32 *pos, VecFx32 *velocity) {
 // The character's fall: nothing while it is held or at rest. It comes to rest when it reaches the floor going down;
 // off the room's walls (14 units from the middle, in x and in z) it bounces back with a quarter of its speed, and
 // it gains 100 downwards a frame.
-void Scene40Physics::UpdateCharacter() {
+void InteractionPhysics::UpdateCharacter() {
     if (mCharacter->mMotion.mHeld) {
         return;
     }
@@ -13675,7 +13675,7 @@ static inline fx32 LengthSq(const VecFx32 *v) {
 // The item models' fall, as the character's, for each that is shown and not held. The walls are 16 units from the
 // middle; an item beyond them is pushed back by the square of how far it is out. On the floor it bounces (with a
 // quarter of its speed inside the walls, 0.4 outside) and makes a sound, and rests once it is slow.
-void Scene40Physics::UpdateItems() {
+void InteractionPhysics::UpdateItems() {
     for (int i = 0; i < mItemCount; i++) {
         if (!mItems[i]->mVisible) {
             continue;
@@ -13752,7 +13752,7 @@ void Scene40Physics::UpdateItems() {
 }
 
 // The item models that are (or are not) visible
-int Scene40Physics::GetItems(Scene40ItemModel **items, int *count, BOOL visible) {
+int InteractionPhysics::GetItems(InteractionItemModel **items, int *count, BOOL visible) {
     *count = 0;
     for (int i = 0; i < mItemCount; i++) {
         if (visible == mItems[i]->mVisible) {
@@ -13763,7 +13763,7 @@ int Scene40Physics::GetItems(Scene40ItemModel **items, int *count, BOOL visible)
 }
 
 // One item model no one uses yet, marked used: 1 if there was one
-int Scene40Physics::TakeFreeItem(Scene40ItemModel **item) {
+int InteractionPhysics::TakeFreeItem(InteractionItemModel **item) {
     int taken = 0;
     for (int i = 0; i < mItemCount; i++) {
         if (!mItems[i]->mInUse) {
@@ -13777,20 +13777,20 @@ int Scene40Physics::TakeFreeItem(Scene40ItemModel **item) {
 }
 
 // Frames until a thing at a height with an upward velocity reaches the floor, falling by 100 a frame
-int Scene40Physics::GetFallFrames(fx32 height, fx32 velocity) {
+int InteractionPhysics::GetFallFrames(fx32 height, fx32 velocity) {
     return FX_Div(-velocity - FX_Sqrt(FX_Mul(velocity, velocity) - FX_Mul(height * 2, -100)), -100) >> FX32_SHIFT;
 }
 
 // --- The item models --------------------------------------------------------------------------------------------
 
-void Scene40ItemModel::Load(int resourceId) {
+void InteractionItemModel::Load(int resourceId) {
     LoadModel(resourceId);
     mMotion.Reset();
     mInUse = 0;
 }
 
 // Out of sight: transparent, at its normal size, and far away
-void Scene40ItemModel::Hide() {
+void InteractionItemModel::Hide() {
     mVisible = FALSE;
     mMotion.mHeld = FALSE;
     mMotion.mOffered = 0;
@@ -13805,7 +13805,7 @@ void Scene40ItemModel::Hide() {
 }
 
 // Shows another item: lets go of the old one's files, and loads the new one's (as overlay 96's WeddingGiftModel)
-void Scene40ItemModel::ChangeItem(int item) {
+void InteractionItemModel::ChangeItem(int item) {
     ModelResources_ReleaseModel(gModelResources, mResourceId);
     ArchiveManager_Unmount(&gArchiveManager, mArchiveName);
     SetItem(mArchiveName, item);
@@ -13816,7 +13816,7 @@ void Scene40ItemModel::ChangeItem(int item) {
 }
 
 // Where a character looks at it: half a unit above it
-VecFx32 Scene40ItemModel::GetLookPoint() {
+VecFx32 InteractionItemModel::GetLookPoint() {
     VecFx32 point = mPosition;
     point.y += FX32_HALF;
     return point;
@@ -13826,7 +13826,7 @@ VecFx32 Scene40ItemModel::GetLookPoint() {
 
 // Puts the held item in the right hand: the hand, or a little way from the elbow towards the hand if the hand is
 // nearer than that (PlaceHeldItem with the left hand left out)
-void Scene40Character::PlaceHeldItemInHand() {
+void InteractionCharacter::PlaceHeldItemInHand() {
     VecFx32 middle;
     VecFx32 rightHand;
     VecFx32 rightArm;
@@ -13855,12 +13855,12 @@ void Scene40Character::PlaceHeldItemInHand() {
     mHeldItem->mMotion.mHeld = TRUE;
 }
 
-void Scene40Character::PlaceHeldItem() {
+void InteractionCharacter::PlaceHeldItem() {
     PlaceHeldItem(FX32_ONE);
 }
 
 // Puts the held item between the hands, each hand's point found as above. Goods 247 hang lower, by 0xD99 scaled.
-void Scene40Character::PlaceHeldItem(fx32 scale) {
+void InteractionCharacter::PlaceHeldItem(fx32 scale) {
     VecFx32 middle;
     VecFx32 rightHand;
     VecFx32 leftHand;
@@ -13919,7 +13919,7 @@ void Scene40Character::PlaceHeldItem(fx32 scale) {
 }
 
 // The cover between the hands, on the floor, turned as the body
-void Scene40Character::PlaceCoverAtHands() {
+void InteractionCharacter::PlaceCoverAtHands() {
     MtxFx43 matrix;
     MtxFx33 rotation;
     GetJointMatrices(JOINT_R_HAND, &matrix, &rotation);
@@ -13934,7 +13934,7 @@ void Scene40Character::PlaceCoverAtHands() {
 }
 
 // The mouth open (face 7) from an eighth to half of the body's animation, closed (face 1) otherwise
-void Scene40Character::UpdateMouthByAnimation() {
+void InteractionCharacter::UpdateMouthByAnimation() {
     ModelAnimation *anim = AnimModel_FindAnimation(&mAnim, RESOURCE_BCA0, mAnimId);
     fx32 frames = ((NNSG3dResAnmCommon *)anim->mAnmObj->resAnm)->numFrame * FX32_ONE;
     fx32 frame = anim->mAnmObj->frame;
@@ -13947,7 +13947,7 @@ void Scene40Character::UpdateMouthByAnimation() {
 
 // While it eats (mUnknown309C bites, one every length of the body's animation), the held item shrinks at each
 // bite's middle frame by a growing share
-void Scene40Character::ShrinkHeldItemByBite() {
+void InteractionCharacter::ShrinkHeldItemByBite() {
     ModelAnimation *anim = AnimModel_FindAnimation(&mAnim, RESOURCE_BCA0, mAnimId);
     int length = (((NNSG3dResAnmCommon *)anim->mAnmObj->resAnm)->numFrame * FX32_ONE) / (int)anim->mUnknown10 + 1;
     int frame = mFrame;
@@ -13961,7 +13961,7 @@ void Scene40Character::ShrinkHeldItemByBite() {
 }
 
 // At each bite's middle frame, the sound of eating the goods: by the goods' flags (0x2000000 and 0x10)
-void Scene40Character::PlayEatSound(int item) {
+void InteractionCharacter::PlayEatSound(int item) {
     ModelAnimation *anim = AnimModel_FindAnimation(&mAnim, RESOURCE_BCA0, mAnimId);
     int length = (((NNSG3dResAnmCommon *)anim->mAnmObj->resAnm)->numFrame * FX32_ONE) / (int)anim->mUnknown10 + 1;
     if (mFrame % length != length / 2) {
@@ -13979,7 +13979,7 @@ void Scene40Character::PlayEatSound(int item) {
 }
 
 // At each bite's middle frame, the bite's sound (the last bite's another)
-void Scene40Character::PlayBiteSound() {
+void InteractionCharacter::PlayBiteSound() {
     ModelAnimation *anim = AnimModel_FindAnimation(&mAnim, RESOURCE_BCA0, mAnimId);
     int length = (((NNSG3dResAnmCommon *)anim->mAnmObj->resAnm)->numFrame * FX32_ONE) / (int)anim->mUnknown10 + 1;
     int frame = mFrame;
@@ -13994,7 +13994,7 @@ void Scene40Character::PlayBiteSound() {
 }
 
 // Ends the body animation (marks it finished) once it reaches mAnimStopFrame
-void Scene40Character::StopAnimationAtFrame() {
+void InteractionCharacter::StopAnimationAtFrame() {
     if (!mAnimStopping) {
         return;
     }
@@ -14014,7 +14014,7 @@ void Scene40Character::StopAnimationAtFrame() {
 }
 
 // Turns the character a step each frame for mSpinFrames frames, and slides it along mMoveAngle
-void Scene40Character::UpdateSpinAndSlide() {
+void InteractionCharacter::UpdateSpinAndSlide() {
     if (mSpinning) {
         switch (mSpinDirection) {
         case 0:
@@ -14041,7 +14041,7 @@ void Scene40Character::UpdateSpinAndSlide() {
 }
 
 // Moves the scene's camera and its target by a step each frame
-void Scene40Character::MoveCamera() {
+void InteractionCharacter::MoveCamera() {
     if (!mCameraMoving) {
         return;
     }
@@ -14060,18 +14060,18 @@ extern "C" {
 wchar_t *wcsncpy(wchar_t *dst, const wchar_t *src, size_t n);
 }
 
-void Scene40Character::SetTaughtWord(const wchar_t *word) {
+void InteractionCharacter::SetTaughtWord(const wchar_t *word) {
     MI_CpuClear16(mTaughtWord, sizeof(mTaughtWord));
     wcsncpy(mTaughtWord, word, 16);
 }
 
-void Scene40Character::SetTaughtText(const wchar_t *text) {
+void InteractionCharacter::SetTaughtText(const wchar_t *text) {
     MI_CpuClear16(mTaughtText, sizeof(mTaughtText));
     wcsncpy(mTaughtText, text, 64);
 }
 
 // Outside the middle of the room (+-1 each way) it walks back to the middle, turned to the camera
-BOOL Scene40Character::WalkToMiddleIfAway() {
+BOOL InteractionCharacter::WalkToMiddleIfAway() {
     BOOL away = FALSE;
     fx32 eyeX = gCamera.mEye.x;
     fx32 eyeZ = gCamera.mEye.z;
@@ -14087,7 +14087,7 @@ BOOL Scene40Character::WalkToMiddleIfAway() {
 }
 
 // Not turned to the camera: it walks towards it
-BOOL Scene40Character::WalkToCameraIfNotFacing() {
+BOOL InteractionCharacter::WalkToCameraIfNotFacing() {
     BOOL turning = FALSE;
     fx32 eyeX = gCamera.mEye.x;
     fx32 eyeZ = gCamera.mEye.z;
@@ -14101,8 +14101,8 @@ BOOL Scene40Character::WalkToCameraIfNotFacing() {
 }
 
 // Takes the visible item the player holds out (the last of them), if any
-BOOL Scene40Character::TakeOfferedItem() {
-    Scene40ItemModel *items[10];
+BOOL InteractionCharacter::TakeOfferedItem() {
+    InteractionItemModel *items[10];
     int count;
     int index;
     BOOL found = FALSE;
@@ -14120,14 +14120,14 @@ BOOL Scene40Character::TakeOfferedItem() {
 }
 
 // The head stops turning and looks ahead
-void Scene40Character::StopHeadTurn() {
+void InteractionCharacter::StopHeadTurn() {
     mHeadTurn = 0;
     mHeadPitchNow = 0;
     mHeadYawNow = 0;
     mHeadRollNow = 0;
 }
 
-void Scene40Character::ResetHeadTurn() {
+void InteractionCharacter::ResetHeadTurn() {
     mHeadTurn = 1;
     mHeadPitch = 0;
     mHeadYaw = 0;
@@ -14139,7 +14139,7 @@ static inline u16 AngleTo(Character *character, FloorPos target) {
     return FX_Atan2Idx(delta.z, delta.x);
 }
 
-void Scene40Character::FaceCamera() {
+void InteractionCharacter::FaceCamera() {
     FloorPos camera;
     camera.x = gCamera.mEye.x;
     camera.z = gCamera.mEye.z;
@@ -14147,7 +14147,7 @@ void Scene40Character::FaceCamera() {
 }
 
 // Turns the head towards a point, as far as the limits allow
-void Scene40Character::TurnHeadTo(VecFx32 *target, int pitchLimit, int yawLimit) {
+void InteractionCharacter::TurnHeadTo(VecFx32 *target, int pitchLimit, int yawLimit) {
     u16 pitch = GetHeadPitchTo(target);
     u16 yaw = GetHeadYawTo(target);
     mHeadTurn = TRUE;
@@ -14158,11 +14158,11 @@ void Scene40Character::TurnHeadTo(VecFx32 *target, int pitchLimit, int yawLimit)
     mHeadRoll = 0;
 }
 
-void Scene40Character::TurnHeadToCamera() {
+void InteractionCharacter::TurnHeadToCamera() {
     TurnHeadTo(&gCamera.mEye, 0x2000, 0x3F00);
 }
 
-void Scene40Character::TurnHeadToHeldItem(int pitchLimit, int yawLimit) {
+void InteractionCharacter::TurnHeadToHeldItem(int pitchLimit, int yawLimit) {
     if (mHeldItem == NULL) {
         return;
     }
@@ -14171,7 +14171,7 @@ void Scene40Character::TurnHeadToHeldItem(int pitchLimit, int yawLimit) {
 }
 
 // The same, at once
-void Scene40Character::SnapHeadTo(VecFx32 *target, int pitchLimit, int yawLimit) {
+void InteractionCharacter::SnapHeadTo(VecFx32 *target, int pitchLimit, int yawLimit) {
     u16 pitch = GetHeadPitchTo(target);
     u16 yaw = GetHeadYawTo(target);
     mHeadTurn = TRUE;
@@ -14185,11 +14185,11 @@ void Scene40Character::SnapHeadTo(VecFx32 *target, int pitchLimit, int yawLimit)
     mHeadRollNow = 0;
 }
 
-void Scene40Character::SnapHeadToCamera() {
+void InteractionCharacter::SnapHeadToCamera() {
     SnapHeadTo(&gCamera.mEye, 0x2000, 0x3F00);
 }
 
-u16 Scene40Character::GetHeadPitchTo(VecFx32 *target) {
+u16 InteractionCharacter::GetHeadPitchTo(VecFx32 *target) {
     MtxFx43 matrix;
     MtxFx33 rotation;
     GetJointMatrices(0, &matrix, &rotation);
@@ -14199,16 +14199,16 @@ u16 Scene40Character::GetHeadPitchTo(VecFx32 *target) {
     return -FX_Atan2Idx(target->y - eyes, SqrtXZ(dx, dz));
 }
 
-void Scene40Character::Speak(int file, u32 message, int type, int value, int mode) {
+void InteractionCharacter::Speak(int file, u32 message, int type, int value, int mode) {
     Speak(file, message, 1, &type, &value, mode);
 }
 
-void Scene40Character::Speak(int file, u32 message, int mode) {
+void InteractionCharacter::Speak(int file, u32 message, int mode) {
     Speak(file, message, 0, 0, mode);
 }
 
 // How old a character is on a date: -1 without a birth year
-int Scene40Character::GetAge(SavedCharacter *character, RTCDate *date) {
+int InteractionCharacter::GetAge(SavedCharacter *character, RTCDate *date) {
     int year = date->year + 2000;
     int month = date->month;
     int day = date->day;

@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40POOL_H
-#define OV075_SCENE40POOL_H
+#ifndef OV075_INTERACTIONPOOL_H
+#define OV075_INTERACTIONPOOL_H
 
 #include <nitro.h>
 
@@ -9,12 +9,12 @@
 // docs/decompiling.md, "How a file's data is laid out"), a function that reads it names its object with this
 // macro at its place, in its own section of the file:
 //
-//     #define sLevelTextPosition SCENE40_POOL(ScreenPoint, 0x2C) // TEMP pool
+//     #define sLevelTextPosition INTERACTION_POOL(ScreenPoint, 0x2C) // TEMP pool
 //
 // and uses the name as it would the static. When the pool is laid out, each such #define becomes the static
 // declaration, `static const ScreenPoint sLevelTextPosition = {...};`, with the ROM's values.
 extern "C" const u8 data_ov075_0217b420[];
 
-#define SCENE40_POOL(type, offset) (*(const type *)(data_ov075_0217b420 + (offset)))
+#define INTERACTION_POOL(type, offset) (*(const type *)(data_ov075_0217b420 + (offset)))
 
-#endif // OV075_SCENE40POOL_H
+#endif // OV075_INTERACTIONPOOL_H

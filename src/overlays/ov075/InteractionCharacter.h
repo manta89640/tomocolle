@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40CHARACTER_H
-#define OV075_SCENE40CHARACTER_H
+#ifndef OV075_INTERACTIONCHARACTER_H
+#define OV075_INTERACTIONCHARACTER_H
 
 #include <nitro.h>
 
@@ -9,14 +9,14 @@
 #include "item/Item.h"
 #include "voice/TtsPlayer.h"
 
-#include "Scene40Balloon.h"
-#include "Scene40Cover.h"
-#include "Scene40ItemModel.h"
-#include "Scene40Physics.h"
-#include "Scene40Talk.h"
+#include "InteractionBalloon.h"
+#include "InteractionCover.h"
+#include "InteractionItemModel.h"
+#include "InteractionPhysics.h"
+#include "InteractionTalk.h"
 
-struct Scene40Context;
-class Scene40SpeechWindow;
+struct InteractionContext;
+class InteractionSpeechWindow;
 
 extern "C" {
 int ResourceSet_FindIndexByName(void *resourceSet, u32 resType, const char *name);
@@ -27,15 +27,15 @@ int ResourceSet_FindIndexByName(void *resourceSet, u32 resType, const char *name
 
 // The goods and clothes the scene shows, two bases: the constructor stores both of this class's tables (this
 // file's data, 0x02110B4C with the second at +0x2C) after both base constructors.
-class Scene40Items : public InventoryItem, public ClothesItem {}; // 0x2C
+class InteractionItems : public InventoryItem, public ClothesItem {}; // 0x2C
 
 // A present the character receives (0x0215efc0 sets it). The item is a member: as a base, the class gets a table
 // of its own and the scene's constructor no longer matches.
-class Scene40Gift {
+class InteractionGift {
 public:
     void Set(int kind, int id);
 
-    /* 0x00 */ Scene40Items mItem;
+    /* 0x00 */ InteractionItems mItem;
     /* 0x2C */ int mKind;     // 0 goods, 1 to 4 the other kinds of present
     /* 0x30 */ int mGiftKind; // What it is, as the character's states tell them apart: by the goods' category and id,
                               // or 1, 2, 3 and 5 for the kinds 1 to 4
@@ -46,7 +46,7 @@ public:
 // head and a cover (bed or curtain), and a present it may be given. Its behaviour is a state machine of 210 states
 // (mState): UpdateState runs the group function of the state's range, each a switch over its states, as overlay 74's
 // RoomCharacter does.
-class Scene40Character : public Character {
+class InteractionCharacter : public Character {
 public:
     // mHeadIconPlaces: where a head icon is shown
     enum HeadIconPlace {
@@ -67,7 +67,7 @@ public:
     void InitBalloon(int resourceId, int unk, CharacterBase *face);
     void InitCover(int kind);
     void ShowBed(VecFx32 position, u16 angle, GXRgb color);
-    void SetContext(Scene40Context *context);
+    void SetContext(InteractionContext *context);
     void Update(BOOL speaking);
     void Draw(); // The character, then its balloon and its cover
     void UpdateState();
@@ -135,15 +135,15 @@ public:
     void SnapHeadTo(VecFx32 *target, int pitchLimit, int yawLimit);
     void SnapHeadToCamera();
     int GetAge(SavedCharacter *character, RTCDate *date);
-    void SetGift(Scene40Gift *gift);
+    void SetGift(InteractionGift *gift);
     BOOL WalkToMiddleIfAway();
     BOOL WalkToCameraIfNotFacing();
     BOOL TakeOfferedItem();
     void PlaceCoverAtHands();
     void UpdateMouthByAnimation();
-    BOOL MatchesTalk(const Scene40TalkEntry *entry, RTCDate *date, Scene40TalkConditions *conditions);
-    void GetTalkConditions(RTCDate *date, RTCTime *time, Scene40TalkConditions *conditions);
-    void GetTalkArguments(const Scene40TalkEntry *entry, int *count, int *types, int *values);
+    BOOL MatchesTalk(const InteractionTalkEntry *entry, RTCDate *date, InteractionTalkConditions *conditions);
+    void GetTalkConditions(RTCDate *date, RTCTime *time, InteractionTalkConditions *conditions);
+    void GetTalkArguments(const InteractionTalkEntry *entry, int *count, int *types, int *values);
     void ChooseTouchTalk(u32 *message, int *count, int *types, int *values);
     void ChooseNewsTalk(int kind, u32 *message, int *count, int *types, int *values);
     void TellNews();
@@ -192,16 +192,16 @@ public:
         mTarget.z = pos.z;
     }
 
-    /* 0x2B18 */ Scene40Motion mMotion;
+    /* 0x2B18 */ InteractionMotion mMotion;
     /* 0x2B30 */ wchar_t mTaughtWord[17];
     /* 0x2B52 */ wchar_t mTaughtText[65];
-    /* 0x2BD4 */ Scene40ItemModel *mHeldItem;  // The item it holds out or receives
+    /* 0x2BD4 */ InteractionItemModel *mHeldItem;  // The item it holds out or receives
     /* 0x2BD8 */ TtsPlayer *mTtsPlayer; // The scene's, for the lip movement
-    /* 0x2BDC */ Scene40SpeechWindow *mSpeechWindow;
-    /* 0x2BE0 */ Scene40Context *mContext;
-    /* 0x2BE4 */ Scene40Balloon mBalloon;
-    /* 0x2CDC */ Scene40Cover mCover; // 0xE8: its last word is 0x2DC0
-    /* 0x2DC4 */ Scene40Gift mGift;
+    /* 0x2BDC */ InteractionSpeechWindow *mSpeechWindow;
+    /* 0x2BE0 */ InteractionContext *mContext;
+    /* 0x2BE4 */ InteractionBalloon mBalloon;
+    /* 0x2CDC */ InteractionCover mCover; // 0xE8: its last word is 0x2DC0
+    /* 0x2DC4 */ InteractionGift mGift;
     /* 0x2DFC */ HeadIcon mHeadIcons[2];
     /* 0x2E7C */ int mHeadIconPlaces[2];
     /* 0x2E84 */ int mState;     // The state UpdateState runs
@@ -254,4 +254,4 @@ public:
     /* 0x30EC */ BOOL mUnknown1C4Added[3]; // Each of AddUnknown1C4(2), (5), (2) (0x0217507c, 0x021750ac, 0x021750dc) is made once a visit
 }; // 0x30F8
 
-#endif // OV075_SCENE40CHARACTER_H
+#endif // OV075_INTERACTIONCHARACTER_H

@@ -1,22 +1,22 @@
-#ifndef OV075_SCENE40PAGES_H
-#define OV075_SCENE40PAGES_H
+#ifndef OV075_INTERACTIONPAGES_H
+#define OV075_INTERACTIONPAGES_H
 
-// Included from Scene40.h, after the classes it holds.
+// Included from ResidentInteractionScene.h, after the classes it holds.
 
-#include "Scene40GiftPage.h"
-#include "Scene40KeyboardPage.h"
-#include "Scene40OptionPage.h"
-#include "Scene40PresentPage.h"
-#include "Scene40TalkPage.h"
-#include "Scene40TouchPage.h"
+#include "InteractionGiftPage.h"
+#include "InteractionKeyboardPage.h"
+#include "InteractionOptionPage.h"
+#include "InteractionPresentPage.h"
+#include "InteractionTalkPage.h"
+#include "InteractionTouchPage.h"
 
 // The scene's lower screen (scene+0x30B50 to scene+0x69D2C): ten pages, one shown at a time, and what they share.
 // Init (0x0214CA84) initialises every page from the scene's context, Update (0x0214CC34) runs the current page,
 // Draw (0x0214FC00) draws it. The scene switches the lower screen's graphics when a page asks for another layout
 // (mRequestedLayout). Offsets are the object's, then the scene's in brackets. See scratchpad's ov075-design.md.
-#include "Scene40ListPage.h"
+#include "InteractionListPage.h"
 
-class Scene40Pages {
+class InteractionPages {
 public:
     // The pages (mPage), by their objects
     enum Page {
@@ -32,7 +32,7 @@ public:
         PAGE_OPTIONS = 9,             // mOptionPage
     };
 
-    void Init(int *mainCharOffset, int *subCharOffset, Scene40Context *context);
+    void Init(int *mainCharOffset, int *subCharOffset, InteractionContext *context);
     void Update();
     void UpdateTouchPage();
     void UpdateTalkPage();
@@ -47,34 +47,34 @@ public:
     void Start(int entry);
     void SetActive(BOOL active);
     void HideMenu(BOOL hide);
-    BOOL IsWishedGoods(SavedCharacter *character, Scene40Gift *gift);
-    BOOL IsWishedClothes(SavedCharacter *character, Scene40Gift *gift);
-    void GetGiftReaction(Scene40Gift *gift, int *reaction, int *value);
+    BOOL IsWishedGoods(SavedCharacter *character, InteractionGift *gift);
+    BOOL IsWishedClothes(SavedCharacter *character, InteractionGift *gift);
+    void GetGiftReaction(InteractionGift *gift, int *reaction, int *value);
     BOOL TakeGameResult();
     void Draw();
 
     /* 0x00000 [0x30B50] */ BOOL mWaitingForLayout; // The scene clears it when it has shown the layout asked for
     /* 0x00004 [0x30B54] */ BOOL mActive;           // Cleared while the scene changes the upper screen
-    /* 0x00008 [0x30B58] */ int mRequestedLayout;   // 1 to 4 (Scene40::LoadLayout), or 0
+    /* 0x00008 [0x30B58] */ int mRequestedLayout;   // 1 to 4 (ResidentInteractionScene::LoadLayout), or 0
     /* 0x0000C [0x30B5C] */ int mListFrame;         // Which frame the list's layout shows
     /* 0x00010 [0x30B60] */ int mKeyboardLayout;    // Which of five keyboards that layout shows
     /* 0x00014 [0x30B64] */ int mPage;
     /* 0x00018 [0x30B68] */ int mNextPage;
-    /* 0x0001C [0x30B6C] */ Scene40Context *mContext;
-    /* 0x00020 [0x30B70] */ Scene40Touch *mTracker;
-    /* 0x00024 [0x30B74] */ Scene40Character *mCharacter;
-    /* 0x00028 [0x30B78] */ Scene40SpeechWindow *mSpeechWindow;
-    /* 0x0002C [0x30B7C] */ Scene40CharacterTouch mTouch;
-    /* 0x000FC [0x30C4C] */ Scene40TouchPage mTouchPage;
-    /* 0x00180 [0x30CD0] */ Scene40TalkPage mTalkPage;
-    /* 0x01D94 [0x328E4] */ Scene40GiftPage mGiftPage;
-    /* 0x01E1C [0x3296C] */ Scene40PresentPage mPresentPage;
-    /* 0x01F44 [0x32A94] */ Scene40ListPage mListPage;
-    /* 0x1AAB8 [0x4B608] */ Scene40KeyboardPage mKeyboardPage;
-    /* 0x214B0 [0x52000] */ Scene40OptionPage mOptionPage;
-    /* 0x2A49C [0x5AFEC] */ Scene40ProfilePage mProfilePage;
-    /* 0x386B0 [0x69200] */ Scene40CounterDisplay mCounter;
-    /* 0x3892C [0x6947C] */ Scene40MenuBar mMenuBar;
+    /* 0x0001C [0x30B6C] */ InteractionContext *mContext;
+    /* 0x00020 [0x30B70] */ InteractionTouch *mTracker;
+    /* 0x00024 [0x30B74] */ InteractionCharacter *mCharacter;
+    /* 0x00028 [0x30B78] */ InteractionSpeechWindow *mSpeechWindow;
+    /* 0x0002C [0x30B7C] */ InteractionCharacterTouch mTouch;
+    /* 0x000FC [0x30C4C] */ InteractionTouchPage mTouchPage;
+    /* 0x00180 [0x30CD0] */ InteractionTalkPage mTalkPage;
+    /* 0x01D94 [0x328E4] */ InteractionGiftPage mGiftPage;
+    /* 0x01E1C [0x3296C] */ InteractionPresentPage mPresentPage;
+    /* 0x01F44 [0x32A94] */ InteractionListPage mListPage;
+    /* 0x1AAB8 [0x4B608] */ InteractionKeyboardPage mKeyboardPage;
+    /* 0x214B0 [0x52000] */ InteractionOptionPage mOptionPage;
+    /* 0x2A49C [0x5AFEC] */ InteractionProfilePage mProfilePage;
+    /* 0x386B0 [0x69200] */ InteractionCounterDisplay mCounter;
+    /* 0x3892C [0x6947C] */ InteractionMenuBar mMenuBar;
 }; // 0x391DC
 
-#endif // OV075_SCENE40PAGES_H
+#endif // OV075_INTERACTIONPAGES_H

@@ -1,12 +1,12 @@
-#ifndef OV075_SCENE40OPTIONPAGE_H
-#define OV075_SCENE40OPTIONPAGE_H
+#ifndef OV075_INTERACTIONOPTIONPAGE_H
+#define OV075_INTERACTIONOPTIONPAGE_H
 
 #include <nitro.h>
 
 #include "SpriteButton.h"
 #include "text/MessageText.h"
-#include "Scene40Character.h"
-#include "Scene40Context.h"
+#include "InteractionCharacter.h"
+#include "InteractionContext.h"
 
 // Page 9 of the pages (pages+0x214B0): three panels under a title (messages 137, 142, 156 of the scene's own file),
 // four, six and eight buttons, each with a text and a sprite that marks what is done (UpdateDone): the second panel
@@ -16,9 +16,9 @@
 // another state goes to scene 0x38 with the character's interior marked owned.
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40OptionPage {
+class InteractionOptionPage {
 public:
-    void Init(Scene40Context *context, int *charOffset); // 0x0215AF4C
+    void Init(InteractionContext *context, int *charOffset); // 0x0215AF4C
     void Update();                                       // 0x0215B984
     void Draw();                                         // 0x0215BAC8
     void UpdateChooseB();                                // 0x0215C184
@@ -35,17 +35,17 @@ public:
     /* 0x0008 */ int mFrames;
     /* 0x000C */ int mUnknown000C;
     /* 0x0010 */ int mResult;   // For the controller: what was chosen (0, 1, 3)
-    /* 0x0014 */ Scene40Context *mContext;
-    /* 0x0018 */ Scene40Gift mGift;
+    /* 0x0014 */ InteractionContext *mContext;
+    /* 0x0018 */ InteractionGift mGift;
     /* 0x0050 */ int mNextPanel;
     /* 0x0054 */ BOOL mActive;
     /* 0x0058 */ MessageText mTitle;
     /* 0x0648 */ SpriteButton mBackButton;
-    /* 0x073C */ Scene40Button mButtonsA[4];
+    /* 0x073C */ InteractionButton mButtonsA[4];
     /* 0x0B1C */ MessageText mTextsA[4];
-    /* 0x22DC */ Scene40Button mButtonsB[6];
+    /* 0x22DC */ InteractionButton mButtonsB[6];
     /* 0x28AC */ MessageText mTextsB[6];
-    /* 0x4C4C */ Scene40Button mButtonsC[8];
+    /* 0x4C4C */ InteractionButton mButtonsC[8];
     /* 0x540C */ MessageText mTextsC[8];
     /* 0x838C */ Sprite mSpritesA[4];
     /* 0x863C */ Sprite mSpritesB[6];
@@ -55,4 +55,4 @@ public:
     /* 0x8FCC */ BOOL mDoneC[8];
 }; // 0x8FEC
 
-#endif // OV075_SCENE40OPTIONPAGE_H
+#endif // OV075_INTERACTIONOPTIONPAGE_H

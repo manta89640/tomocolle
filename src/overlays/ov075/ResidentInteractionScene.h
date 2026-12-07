@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40_H
-#define OV075_SCENE40_H
+#ifndef OV075_RESIDENTINTERACTIONSCENE_H
+#define OV075_RESIDENTINTERACTIONSCENE_H
 
 #include <nitro.h>
 
@@ -21,23 +21,23 @@
 #include "text/TextCanvas.h"
 #include "voice/TtsPlayer.h"
 
-#include "Scene40Character.h"
-#include "Scene40ChoiceList.h"
-#include "Scene40ClothesList.h"
-#include "Scene40CounterDisplay.h"
-#include "Scene40Meter.h"
-#include "Scene40ProfilePage.h"
-#include "Scene40Camera.h"
-#include "Scene40Clock.h"
-#include "Scene40ItemModel.h"
-#include "Scene40Lights.h"
-#include "Scene40Physics.h"
-#include "Scene40Touch.h"
+#include "InteractionCharacter.h"
+#include "InteractionChoiceList.h"
+#include "InteractionClothesList.h"
+#include "InteractionCounterDisplay.h"
+#include "InteractionMeter.h"
+#include "InteractionProfilePage.h"
+#include "InteractionCamera.h"
+#include "InteractionClock.h"
+#include "InteractionItemModel.h"
+#include "InteractionLights.h"
+#include "InteractionPhysics.h"
+#include "InteractionTouch.h"
 
-#include "Scene40Context.h"
-#include "Scene40MenuBar.h"
-#include "Scene40MessageSequence.h"
-#include "Scene40SpeechWindow.h"
+#include "InteractionContext.h"
+#include "InteractionMenuBar.h"
+#include "InteractionMessageSequence.h"
+#include "InteractionSpeechWindow.h"
 
 // Overlay 75, scenes 0x40 and 0x6C (not decompiled). The scene factory (CreateScene) loads overlay 75 and allocates
 // 0x6F908 bytes; the constructor is the main program's (0x020428E0, src/scene/SceneManager.cpp), which stores the
@@ -49,7 +49,7 @@
 // The names are the scene id's: the scene's archive is shared, and no name of these classes survives in the ROM.
 
 // A button of the scene: the main program's SpriteButton (built with its C2, 0x0203115C) and a value of its own
-class Scene40Button : public SpriteButton {
+class InteractionButton : public SpriteButton {
 public:
     void SetSequences(u16 sequence, u16 pressedSequence, u16 doneSequence);
     void SetDone(BOOL done);
@@ -60,7 +60,7 @@ public:
 
 // The scene's list: the shops' ItemListView with the five virtual functions of the overlay's own (0x0215E028 to
 // 0x0215E4E0, table 0x02182CD0). Its constructor is inline.
-class Scene40ListView : public ItemListView {
+class InteractionListView : public ItemListView {
 public:
     // What the rows' marks show (mMarkKind): whether the character has had the row's item, by the kind of item
     enum MarkKind {
@@ -70,7 +70,7 @@ public:
         MARK_INTERIORS = 3, // mOwnedInteriors
     };
 
-    Scene40ListView() {}
+    InteractionListView() {}
 
     virtual void Draw();
     virtual void SetVisible(BOOL visible);
@@ -87,11 +87,11 @@ public:
 }; // 0x14420
 
 // The scene's lower-screen pages (the classes above are its members')
-#include "Scene40Pages.h"
+#include "InteractionPages.h"
 
-class Scene40 : public Scene {
+class ResidentInteractionScene : public Scene {
 public:
-    Scene40(int sceneId);
+    ResidentInteractionScene(int sceneId);
 
     virtual void StartLoading();
     virtual void Init();
@@ -141,9 +141,9 @@ public:
     /* 0x013D0 */ Sprite mSprite013D0;
     /* 0x0147C */ TtsPlayer mTtsPlayer;
     /* 0x15DC0 */ MessageText mText;
-    /* 0x163B0 */ Scene40SpeechWindow mSpeechWindow;
+    /* 0x163B0 */ InteractionSpeechWindow mSpeechWindow;
     /* 0x169C0 */ MessageWindow mWindows[2];
-    /* 0x2C908 */ Scene40MessageSequence mMessageSequence;
+    /* 0x2C908 */ InteractionMessageSequence mMessageSequence;
     /* 0x2C954 */ ParticleSystem mParticles;
     /* 0x2C958 */ HeadIcon mHeadIcon;
     // Where the next characters go in the main and the sub engine's OBJ VRAM: Init starts them, and each text,
@@ -156,16 +156,16 @@ public:
     /* 0x309B4 */ int mMoney;      // gGameData's capped counter: Init reads it, Exit writes it back
     /* 0x309B8 */ IslandProgress mIslandProgress;
     /* 0x309E4 */ MessageFile mMessageFiles[7];
-    /* 0x30A8C */ Scene40Clock mClock;
-    /* 0x30AB0 */ Scene40Context mContext; // What the pages are given
-    /* 0x30B50 */ Scene40Pages mPages;
-    /* 0x69D2C */ Scene40Touch mTouch;
-    /* 0x69DEC */ Scene40Camera mCamera;
-    /* 0x69E10 */ Scene40Lights mLights;
-    /* 0x69E24 */ Scene40Physics mPhysics;
-    /* 0x69E54 */ Scene40ItemModel mItemModels[3];
-    /* 0x6A22C */ Scene40Character mCharacter;
+    /* 0x30A8C */ InteractionClock mClock;
+    /* 0x30AB0 */ InteractionContext mContext; // What the pages are given
+    /* 0x30B50 */ InteractionPages mPages;
+    /* 0x69D2C */ InteractionTouch mTouch;
+    /* 0x69DEC */ InteractionCamera mCamera;
+    /* 0x69E10 */ InteractionLights mLights;
+    /* 0x69E24 */ InteractionPhysics mPhysics;
+    /* 0x69E54 */ InteractionItemModel mItemModels[3];
+    /* 0x6A22C */ InteractionCharacter mCharacter;
     /* 0x6D324 */ CharacterBase mFace;
 }; // 0x6F908
 
-#endif // OV075_SCENE40_H
+#endif // OV075_RESIDENTINTERACTIONSCENE_H

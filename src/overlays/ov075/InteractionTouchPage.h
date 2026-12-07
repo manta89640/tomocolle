@@ -1,14 +1,14 @@
-#ifndef OV075_SCENE40TOUCHPAGE_H
-#define OV075_SCENE40TOUCHPAGE_H
+#ifndef OV075_INTERACTIONTOUCHPAGE_H
+#define OV075_INTERACTIONTOUCHPAGE_H
 
-// Included from Scene40Pages.h.
+// Included from InteractionPages.h.
 
-class Scene40MenuBar;
+class InteractionMenuBar;
 
 // What the stylus does to the character (the pages' +0x2C, scene+0x30B7C): which of its parts it touched as it came
 // down, as it moves and in all, and the way a stroke went (0x0214FCC8 to 0x021504E8). The touch itself comes from the
 // scene's touch tracker (scene+0x69D2C).
-class Scene40CharacterTouch {
+class InteractionCharacterTouch {
 public:
     // What a touch hit (a set of these, mPartAtPress and the others)
     enum Part {
@@ -28,13 +28,13 @@ public:
         /* 0x30 */ VecFx32 mFlick;   // Which way it was flicked, and how fast
     }; // 0x3C
 
-    void Init(Scene40Touch *tracker, Scene40Character *character);
+    void Init(InteractionTouch *tracker, InteractionCharacter *character);
     void Update();
     void Clear();
     int HitTest(const ScreenPoint *point);
 
-    /* 0x00 */ Scene40Touch *mTracker; // The scene's (scene+0x69D2C)
-    /* 0x04 */ Scene40Character *mCharacter;
+    /* 0x00 */ InteractionTouch *mTracker; // The scene's (scene+0x69D2C)
+    /* 0x04 */ InteractionCharacter *mCharacter;
     /* 0x08 */ Depth mDepths[3];
     /* 0xBC */ int mPartAtPress;  // What the stylus came down on
     /* 0xC0 */ int mPart;         // What it is on
@@ -45,7 +45,7 @@ public:
 
 // The page the scene starts on (page 0, the pages' +0xFC, scene+0x30C4C): the character in its room, touched and
 // talked to, with the menu (0x02150930 to 0x02153508).
-class Scene40TouchPage {
+class InteractionTouchPage {
 public:
     enum State {
         STATE_START = 1,          // By mEntry (UpdateStart)
@@ -68,7 +68,7 @@ public:
         STATE_DONE = 18,          // mResult is ready
     };
 
-    void Init(Scene40Context *context, Scene40CharacterTouch *touch, Scene40MenuBar *menu);
+    void Init(InteractionContext *context, InteractionCharacterTouch *touch, InteractionMenuBar *menu);
     void Update();
     void StartCall();
     void SetMenuDisabled(BOOL disabled);
@@ -102,7 +102,7 @@ public:
     BOOL IsCharacterMood0Or1();
     BOOL IsCharacterNotIn2Or24Or25();
     void PlayGame();
-    void PlayGame3B();
+    void OpenStomachView();
     void PlayGame87();
     int FindPresentScene(int sceneId);
     void Draw();
@@ -117,16 +117,16 @@ public:
     /* 0x1C */ BOOL mActive; // The pages' SetActive sets it
     /* 0x20 */ BOOL mTouching; // The stylus came down on the page (not on the menu) and has not gone up
     /* 0x24 */ BOOL mMenuHidden;
-    /* 0x28 */ Scene40Gift mGift; // What the character is given after a scene (PlaceGift)
+    /* 0x28 */ InteractionGift mGift; // What the character is given after a scene (PlaceGift)
     /* 0x60 */ int mUnknown60;
     /* 0x64 */ BOOL mRubSoundX; // The rub's sound played for a move across, until the stylus slows down
     /* 0x68 */ BOOL mRubSoundY; // The same for a move up or down
     /* 0x6C */ u8 mUnknown6C[0x4];
-    /* 0x70 */ Scene40MenuBar *mMenu;
-    /* 0x74 */ Scene40Touch *mTracker;
-    /* 0x78 */ Scene40CharacterTouch *mTouch;
-    /* 0x7C */ Scene40Context *mContext;
-    /* 0x80 */ Scene40Character *mCharacter;
+    /* 0x70 */ InteractionMenuBar *mMenu;
+    /* 0x74 */ InteractionTouch *mTracker;
+    /* 0x78 */ InteractionCharacterTouch *mTouch;
+    /* 0x7C */ InteractionContext *mContext;
+    /* 0x80 */ InteractionCharacter *mCharacter;
 }; // 0x84
 
-#endif // OV075_SCENE40TOUCHPAGE_H
+#endif // OV075_INTERACTIONTOUCHPAGE_H

@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40COVER_H
-#define OV075_SCENE40COVER_H
+#ifndef OV075_INTERACTIONCOVER_H
+#define OV075_INTERACTIONCOVER_H
 
 #include <nitro.h>
 
@@ -16,7 +16,7 @@ int ResourceSet_FindIndexByName(void *resourceSet, u32 resType, const char *name
 // comes down around it, sways, and goes as "appear00" runs backwards). It is the character's member at 0x2CDC.
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40Cover {
+class InteractionCover {
 public:
     enum Kind {
         KIND_BED,
@@ -47,4 +47,4 @@ public:
     /* 0xE4 */ BOOL mDisappearing; // The curtain's animation runs backwards
 }; // 0xE8
 
-#endif // OV075_SCENE40COVER_H
+#endif // OV075_INTERACTIONCOVER_H

@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40CHOICELIST_H
-#define OV075_SCENE40CHOICELIST_H
+#ifndef OV075_INTERACTIONCHOICELIST_H
+#define OV075_INTERACTIONCHOICELIST_H
 
 #include <nitro.h>
 
@@ -7,7 +7,7 @@
 #include "text/MessageFile.h"
 
 // A set of answers the player can choose from (this file's tables): how many, and their messages
-struct Scene40ChoiceSet {
+struct InteractionChoiceSet {
     /* 0x00 */ int mCount;
     /* 0x04 */ u32 mMessages[4];
 }; // 0x14
@@ -16,7 +16,7 @@ struct Scene40ChoiceSet {
 // at the same place whatever their number. It opens after a delay, reports the button pressed, and closes.
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40ChoiceList {
+class InteractionChoiceList {
 public:
     enum State {
         STATE_HIDDEN,
@@ -47,4 +47,4 @@ public:
     /* 0x1BE4 */ int mTimer;        // Frames since Open or Close
 }; // 0x1BE8
 
-#endif // OV075_SCENE40CHOICELIST_H
+#endif // OV075_INTERACTIONCHOICELIST_H

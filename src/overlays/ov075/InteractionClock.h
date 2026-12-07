@@ -1,5 +1,5 @@
-#ifndef OV075_SCENE40CLOCK_H
-#define OV075_SCENE40CLOCK_H
+#ifndef OV075_INTERACTIONCLOCK_H
+#define OV075_INTERACTIONCLOCK_H
 
 #include <nitro.h>
 
@@ -9,9 +9,9 @@
 // chooses its messages by this date and time, and Exit gives the character the date as the date they last met.
 //
 // The name is descriptive, not the original: no name of this class survives in the ROM.
-class Scene40Clock {
+class InteractionClock {
 public:
-    Scene40Clock();
+    InteractionClock();
     void Update();
     void UpdateIfArchiveIdle();
 
@@ -20,4 +20,4 @@ public:
     /* 0x1C */ s64 mSeconds; // The same moment as seconds, as Clock_GetDateTime returns it
 }; // 0x24
 
-#endif // OV075_SCENE40CLOCK_H
+#endif // OV075_INTERACTIONCLOCK_H

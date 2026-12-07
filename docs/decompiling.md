@@ -1360,54 +1360,54 @@ Each was found on one function and checked on a second where the shape recurs:
   helper style (`SetBodyPosition(Mannequin *, VecFx32)`).
 - **`a | (b != 0)` with calls compares as soon as it can.** Written as one expression, the first call's result is
   compared before the second call; the original keeps the raw value across the call and compares after: the values
-  are assigned to locals first (`Scene40ListTabs::UpdateAvailable`).
+  are assigned to locals first (`InteractionListTabs::UpdateAvailable`).
 - **A switch gives branches where if/else gives conditional moves**, for three cases that each assign a value
   (`UpdateRelationAnswer`); and a switch case that only re-assigns the default keeps its own branch in the jump
   table (`UpdateTroubleAnswer`).
 - **A redundant `else if (x >= N)` after `if (x < N)`** is the source of a conditional return (`poplt`) right after
-  the branch target: the compiler reuses the first compare for the second test (`Scene40CallButton::UpdateCall`).
+  the branch target: the compiler reuses the first compare for the second test (`InteractionCallButton::UpdateCall`).
 - **Register colouring follows variables, not values.** A second loop with a counter of its own colours its two
-  registers as the original; reusing the first loop's counter swaps them (`Scene40OptionPage::UpdateDone`). A table
-  read twice, rather than named in a local, gives the original's registers (`Scene40MenuBar::Init`).
+  registers as the original; reusing the first loop's counter swaps them (`InteractionOptionPage::UpdateDone`). A table
+  read twice, rather than named in a local, gives the original's registers (`InteractionMenuBar::Init`).
 - **A u16 field set from an int is cast**: `mClothesId = (u16)mChosenId` gives the original's `lsl #16; lsr #16`
   before the bitfield insert.
 **Found on overlay 75's character, meters and pages (ov075-c, round 5)**
 - A clamp whose instructions are right but whose registers are rotated is the SDK's `MATH_CLAMP` (a nested
   conditional expression whose result is a fresh temporary, so the loop's hoisted constants become its operands),
-  where an if/else on the variable itself colours them otherwise (`Scene40SegmentMeter::Show`, found by the advisor).
+  where an if/else on the variable itself colours them otherwise (`InteractionSegmentMeter::Show`, found by the advisor).
   Try `MATH_CLAMP`/`MATH_MIN`/`MATH_MAX` before permuting declarations.
 - A third test of an if/else-if chain on the same two values: `else if (mTarget < mValue)` keeps a compare of its
-  own, `else if (mValue > mTarget)` reuses the flags of the test before (`popge` after `bge`) (`Scene40Meter::Update`).
+  own, `else if (mValue > mTarget)` reuses the flags of the test before (`popge` after `bge`) (`InteractionMeter::Update`).
   With one operand read through a pointer (`*mCounter`) the flags are reused either way.
 - A member array read through a local pointer to it (`MtxFx43 *matrices = mJointMatrices; matrices[3]._30`) keeps
   the array's address apart from the element's offset (`add 0x860; add 0x2000; ldr [#0xbc]`), where indexing the
-  member folds both into one offset (`Scene40Character::PlaceHeadIconAt*`). An inline accessor returning
+  member folds both into one offset (`InteractionCharacter::PlaceHeadIconAt*`). An inline accessor returning
   `&mJointMatrices[joint]` folds as well.
 - One counter declared at the top and used by two loops keeps, in the second loop (which calls nothing), the
   callee-saved register the first loop needed; a fresh `int i` per loop gives the second a scratch register
-  (`Scene40ClothesList::LoadOwnedBy`).
+  (`InteractionClothesList::LoadOwnedBy`).
 - A value added from one of two constants chosen in an if/else (`lineHeight = 28; ... else lineHeight = 14;
   height += lineHeight;`) hoists both constants into registers and moves one into a temporary, as the original;
-  `height += 28` in each branch does not (`Scene40ProfilePage::FindRelations`).
+  `height += 28` in each branch does not (`InteractionProfilePage::FindRelations`).
 - A by-value `VecFx32` setter that copies its parameter into a local before storing the fields gives three stack
-  copies (the call's result, the parameter, the local), as `Scene40Character::ShowBed` has them.
+  copies (the call's result, the parameter, the local), as `InteractionCharacter::ShowBed` has them.
 - mwcc calls a direct member object's virtual function through its table (`ldr r3, [r0]; ldr r3, [r3, #4]; blx`):
   it does not devirtualise, so a member whose calls go through a table is still a plain member, not a pointer.
 - A `while (x < table[i] && ++i < 7) {}` or `for (;;) { if (x >= table[i]) break; if (++i >= 7) break; }` search
   gives the original's predicated loop (`addlt; cmplt; blt`) where `while (x < table[i]) { if (++i >= 7) break; }`
-  does not (`Scene40ProfilePage::GetMeterGrade`).
+  does not (`InteractionProfilePage::GetMeterGrade`).
 - Booleans materialised again and again (`cmp; moveq #1; movne #0; cmp #0; beq`, then after a call `movne #1;
   moveq #0` twice, then once more at the join) are nested inline functions returning BOOL, each `&&` inside one:
   `HasText(t) { return wcslen(t) != 0; }`, `HasMotto(c, mood, t) { return c->mMood == mood && HasText(t); }`,
   `WillSayMotto(...) { return HasMotto(...) && Random(100) < chance; }`, called as `if (WillSayMotto(...))`. The
   same conditions written inline in the `if` give branches only, and the eight IR passes off change nothing there
-  (`Scene40Character::UpdateStates1ATo1C`, 0x02163758, matched so).
+  (`InteractionCharacter::UpdateStates1ATo1C`, 0x02163758, matched so).
 - A global's address loaded at a function's entry and kept in a callee-saved register for one late use is a local
   pointer to it at the top (`Camera *camera = &gCamera;`); and a local `FloorPos` whose dead copies sit above a
   block's locals is declared at function scope, not in its case (the same function).
 - A text button's (or a page's) text cleared and drawn through inlines taking the button keeps a pointer to the
   button, with the field stores in between made through the indexed member (`ClearButtonText(&mButtons[i]);
-  mButtons[i].mText.mMessage = m; DrawButtonText(&mButtons[i]);`, `Scene40ChoiceList::SetChoices`).
+  mButtons[i].mText.mMessage = m; DrawButtonText(&mButtons[i]);`, `InteractionChoiceList::SetChoices`).
 
 **Rules measured on overlay 75's character code (ov075-e)**
 - Animation-by-name calls (`m.SetAnimation(type, ResourceSet_FindIndexByName(m.mUnknown04, type, "name"))`) match
@@ -1435,23 +1435,23 @@ Each was found on one function and checked on a second where the shape recurs:
   original's form; overlay 110's camera setters, which use the pragma, are candidates for the `const` form.
 - **A struct assignment of a char-array struct** (`struct ArchiveName { char mName[4]; }; name = sTemplate;
   name.mName[2] = '0' + i;`) gives in-order `ldrb` of the template and `and rX, rY, #255` copies held in registers;
-  char arrays copied element by element reload with `ldrsb` instead (`Scene40::StartLoading`). The destination
+  char arrays copied element by element reload with `ldrsb` instead (`ResidentInteractionScene::StartLoading`). The destination
   declared before the template takes the higher stack slot.
 - **A zero vector declared inside a loop body** re-stores the stack temporary every iteration and propagates only
-  `.x` into the destination store; declared outside the loop, the stores are hoisted (`Scene40CharacterTouch::
+  `.x` into the destination store; declared outside the loop, the stores are hoisted (`InteractionCharacterTouch::
   Clear`). A local `const VecFx32 up = {...}` is copied from `.rodata` with `ldm`/`stm`; a file `static const` of
   the same value is folded into immediates.
 - **Locals are given stack slots by declaration order** (the first declared at the highest address): eight vectors
   declared in the original's slot order matched `ProjectTouch` at once.
 - **A sparse switch needs its empty case to keep the jump table**: cases 0, 1 and 3 compile to compares, with
-  `case 2: break;` to the original's four-entry table (`Scene40Pages::UpdateOptionPage`, `UpdateKeyboardPage`).
-- **The scene's constructor is a probe of the original's member nesting.** Scene40's implicit constructor
+  `case 2: break;` to the original's four-entry table (`InteractionPages::UpdateOptionPage`, `UpdateKeyboardPage`).
+- **The scene's constructor is a probe of the original's member nesting.** ResidentInteractionScene's implicit constructor
   (main 0x020428E0) inlines every member's; with ItemListView's list view a member of the pages' controller
   directly it recolours the inlined loops (99.8%), flat in the scene or inside a list-page class it matches. Each
   class introduced over a range of members was checked so; the destructor (ov075 0x0217B040) matches with the
   final nesting.
 - **A member's address is rematerialised, pointer arithmetic is not**: `&this->mPage` is formed again at each use,
-  `(u8 *)this + 0x2A49C` is kept in a register (`Scene40Pages::Init` before its pages had classes).
+  `(u8 *)this + 0x2A49C` is kept in a register (`InteractionPages::Init` before its pages had classes).
 
 ## Functions emitted in every file that uses them
 

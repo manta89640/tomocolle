@@ -1,22 +1,22 @@
-#ifndef OV075_SCENE40PRESENTPAGE_H
-#define OV075_SCENE40PRESENTPAGE_H
+#ifndef OV075_INTERACTIONPRESENTPAGE_H
+#define OV075_INTERACTIONPRESENTPAGE_H
 
 #include <nitro.h>
 
 #include "Model.h"
 #include "Sprite.h"
-#include "Scene40Context.h"
+#include "InteractionContext.h"
 
-class Scene40Character;
-class Scene40CharacterTouch;
-class Scene40ItemModel;
+class InteractionCharacter;
+class InteractionCharacterTouch;
+class InteractionItemModel;
 
 // The present page (pages+0x1E1C, the controller's page 3): the character offers three boxes (the scene's three
 // models), each with a goods item of one group (ChooseItemInGroup(1, 4, box)); the player touches one, it opens,
 // and the item is the player's (Item::Add).
 //
 // The name is descriptive: no name of this class survives in the ROM.
-class Scene40PresentPage {
+class InteractionPresentPage {
 public:
     enum State {
         STATE_NONE = 0,
@@ -31,7 +31,7 @@ public:
         STATE_DONE = 9,
     };
 
-    void Init(Scene40Context *context, Scene40CharacterTouch *touch);
+    void Init(InteractionContext *context, InteractionCharacterTouch *touch);
     void Update();
     void Start();
     void UpdateStart();
@@ -55,14 +55,14 @@ public:
     /* 0x030 */ fx32 mScale;                 // By the boxes' distance from the camera
     /* 0x034 */ int mChosenBox;
     /* 0x038 */ int mOpenedBox;
-    /* 0x03C */ Scene40Character *mCharacter;
-    /* 0x040 */ Scene40ItemModel *mItemModels[3]; // The items, one in each box
+    /* 0x03C */ InteractionCharacter *mCharacter;
+    /* 0x040 */ InteractionItemModel *mItemModels[3]; // The items, one in each box
     /* 0x04C */ int mItems[3];
     /* 0x058 */ ScreenPoint mItemPoints[3];  // Where on the screen the items rise
     /* 0x070 */ Sprite mSprite;
-    /* 0x11C */ Scene40CharacterTouch *mTouch;
-    /* 0x120 */ Scene40Context *mContext;
+    /* 0x11C */ InteractionCharacterTouch *mTouch;
+    /* 0x120 */ InteractionContext *mContext;
     /* 0x124 */ BOOL mUnknown124;
 }; // 0x128
 
-#endif // OV075_SCENE40PRESENTPAGE_H
+#endif // OV075_INTERACTIONPRESENTPAGE_H
