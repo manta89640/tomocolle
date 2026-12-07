@@ -2463,7 +2463,7 @@ void InteractionTouchPage::UpdatePress() {
                 StartCall();
             }
             mCharacter->ChooseAfterTouch();
-            if (mCharacter->mUnknown2ED0) {
+            if (mCharacter->mSkipTroubleChoices) {
                 mMenu->SetEnabled(FALSE);
                 mResult = 1;
                 SetState(STATE_DONE);
@@ -3330,7 +3330,7 @@ void InteractionTalkPage::UpdateStart() {
         mContext->mCharacter->SetState(0x86);
         InteractionCharacter *character = mContext->mCharacter;
         if (character->IsInTrouble() && GetTrouble(character)->kind == 18) {
-            if (!mContext->mCharacter->mUnknown2ED0) {
+            if (!mContext->mCharacter->mSkipTroubleChoices) {
                 mNextState = STATE_WAIT_QUESTION;
             } else {
                 mResult = 0;
@@ -3338,7 +3338,7 @@ void InteractionTalkPage::UpdateStart() {
             }
         } else {
             mChoices.SetChoicesForTrouble(mContext->mCharacter->mTroubleCategory, mContext->mCharacter->mTroubleId);
-            if (!mContext->mCharacter->mUnknown2ED0) {
+            if (!mContext->mCharacter->mSkipTroubleChoices) {
                 mChoices.Open();
                 mNextState = STATE_ANSWER;
             } else {
@@ -3697,7 +3697,7 @@ void InteractionTalkPage::UpdateWaitQuestion() {
         return;
     }
     mContext->mCharacter->SetState(0xAD);
-    mChoices.SetSpecialChoices(mContext->mCharacter->mUnknown2EE0[0]);
+    mChoices.SetSpecialChoices(mContext->mCharacter->mTroubleTargetRelationType);
     mChoices.Open();
     mNextState = STATE_RELATION_ANSWER;
 }
@@ -3709,7 +3709,7 @@ void InteractionTalkPage::UpdateRelationAnswer() {
         mChoices.mAnswer = mChoices.mPressed;
         mChoices.Close();
         mChoice = mChoices.mPressed;
-        mContext->mCharacter->mUnknown2EE0[2] = mChoices.mPressed;
+        mContext->mCharacter->mTroubleTargetAnswer = mChoices.mPressed;
         InteractionCharacter *character = mContext->mCharacter;
         int answer = mChoices.mPressed;
         u16 target = character->mTroubleTarget;
@@ -6389,10 +6389,9 @@ void InteractionGift::Set(int kind, int id) {
 // The goods whose marks the profile shows when the character has had them (0x0217ba2c)
 extern const int sHadItemMarkItems[8];
 
+// The last message in each group is used for trouble kinds 9 and 10.
 extern const u32 sRelationMessages[][7];
 
-// By relation group; [6] is the one while in a trouble of kind
-                                                // 9 or 10 (0x0217c618; dsd's symbol at 0x0217c630 is [0][6])
 extern const int sRelationRankKeys[];
 
 // By RelationRank (0x0217bb08)
@@ -6949,13 +6948,15 @@ void InteractionProfilePage::FindRelations() {
     mPage = 0;
 }
 
-// NOT MATCHING: the trouble table's address, category and id take r1, r2, r3 in the original, r2, r3, r1 here;
-// a pointer to the entry, a pointer to the row, the character or the id in locals leave them so.
-// The message of a relation group's line: groups 0 and 2 have their seventh while the character is in a trouble
-// of kind 9 or 10
+#pragma push
+#pragma opt_propagation off
 u32 InteractionProfilePage::GetRelationMessage(int group, int index) {
     if ((group == 0 || group == 2) && mCharacter->IsInTrouble()) {
-        switch (gTroubleInfoTables[mCharacter->mTroubleCategory][mCharacter->mTroubleId].kind) {
+        const SavedCharacter *character = mCharacter;
+        u8 id = character->mTroubleId;
+        u8 category = character->mTroubleCategory;
+        const TroubleInfo *trouble = &gTroubleInfoTables[category][id];
+        switch (trouble->kind) {
         case 9:
         case 10:
             return sRelationMessages[group][6];
@@ -6963,6 +6964,7 @@ u32 InteractionProfilePage::GetRelationMessage(int group, int index) {
     }
     return sRelationMessages[group][index];
 }
+#pragma pop
 
 // Sorts the relations by rank (in the order of sRelationRankKeys) and, within a rank, by the meter, highest first
 int InteractionProfilePage::GetRelationSortKey(int rank, int meter) {
@@ -7111,16 +7113,16 @@ void InteractionCharacter::Init(int resourceId, int unk, u32 defaultMii) {
     mHeldItem = NULL;
     mLipSync = TRUE;
     mUnknown30A0 = 0;
-    mUnknown2ED0 = FALSE;
+    mSkipTroubleChoices = FALSE;
     mUnknown2ED4 = FALSE;
     mUnknown2ED8 = FALSE;
     mUnknown2EDC = FALSE;
     mUnknown1C4Added[0] = FALSE;
     mUnknown1C4Added[1] = FALSE;
     mUnknown1C4Added[2] = FALSE;
-    mUnknown2EE0[0] = 0;
-    mUnknown2EE0[1] = 0;
-    mUnknown2EE0[2] = 0;
+    mTroubleTargetRelationType = 0;
+    mTroubleTargetMeterBand = 0;
+    mTroubleTargetAnswer = 0;
     mUnknown3094 = TRUE;
 }
 
@@ -10160,8 +10162,8 @@ void InteractionCharacter::UpdateStates86ToB2() {
         if (mFrame < 60) {
             return;
         }
-        if (mUnknown2ED0) {
-            mUnknown2ED0 = FALSE;
+        if (mSkipTroubleChoices) {
+            mSkipTroubleChoices = FALSE;
             SetState(0);
         } else if (IsInTrouble() && gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 18) {
             SetState(0xAC);
@@ -11329,7 +11331,7 @@ void InteractionCharacter::UpdateStates86ToB2() {
     case 0xAD:
         if (mEntered) {
             mEntered = FALSE;
-            SpeakAboutTarget2();
+            AskAboutTroubleTarget();
         }
         break;
     case 0xAE:
@@ -11342,7 +11344,7 @@ void InteractionCharacter::UpdateStates86ToB2() {
             if (mFrame < 30) {
                 return;
             }
-            SpeakAboutTarget3();
+            ReplyAboutTroubleTarget();
             mStep++;
             mFrame = 0;
             break;
@@ -11919,60 +11921,58 @@ void InteractionCharacter::SpeakTroubleProgress() {
     Speak(0, sTroubleProgressMessages[mTroubleId], 0);
 }
 
-// What the character says about its trouble's target: by the relation to it (mUnknown2EE0[0], 0 to 4), the meter
-// (mUnknown2EE0[1], 0 to 4) and a third choice (mUnknown2EE0[2], 0 to 2)
-static const int sTargetMessages[5][5] = {
+static const int sTroubleTargetIntroductionMessages[5][5] = {
     {615, 617, 619, 621, 623}, {660, 662, 664, 666, 668}, {705, 707, 709, 711, 713},
     {750, 752, 754, 756, 758}, {795, 795, 795, 795, 795},
 };
-static const int sTargetMessages2[5] = {625, 670, 715, 760, 797};
+static const int sTroubleTargetQuestionMessages[5] = {625, 670, 715, 760, 797};
 
 // Its relation to the trouble's target (spouse 0, lover 1, best friend 2, friend 3, none 4, else -1) and how much
 // it likes the target (0 the most to 4); with no such character or relation, the trouble talk has nothing to say
 void InteractionCharacter::FindTargetRelation() {
     u16 target = mTroubleTarget;
     if (!GameData_CharacterExists(&gGameData, target)) {
-        mUnknown2EE0[0] = -1;
+        mTroubleTargetRelationType = -1;
     } else {
         switch (mRelationRank[target]) {
         case RELATION_SPOUSES:
-            mUnknown2EE0[0] = 0;
+            mTroubleTargetRelationType = 0;
             break;
         case RELATION_LOVERS:
-            mUnknown2EE0[0] = 1;
+            mTroubleTargetRelationType = 1;
             break;
         case RELATION_BEST_FRIENDS:
-            mUnknown2EE0[0] = 2;
+            mTroubleTargetRelationType = 2;
             break;
         case RELATION_FRIENDS:
-            mUnknown2EE0[0] = 3;
+            mTroubleTargetRelationType = 3;
             break;
         case RELATION_NONE:
-            mUnknown2EE0[0] = 4;
+            mTroubleTargetRelationType = 4;
             break;
         default:
-            mUnknown2EE0[0] = -1;
+            mTroubleTargetRelationType = -1;
             break;
         }
-        mUnknown2EE0[1] = (199 - mRelationMeter[target]) / 40;
-        mUnknown2EE0[1] = MATH_CLAMP(mUnknown2EE0[1], 0, 4);
+        mTroubleTargetMeterBand = (199 - mRelationMeter[target]) / 40;
+        mTroubleTargetMeterBand = MATH_CLAMP(mTroubleTargetMeterBand, 0, 4);
     }
-    if (mUnknown2EE0[0] == -1) {
-        mUnknown2ED0 = TRUE;
+    if (mTroubleTargetRelationType == -1) {
+        mSkipTroubleChoices = TRUE;
     } else {
-        mUnknown2ED0 = FALSE;
+        mSkipTroubleChoices = FALSE;
     }
 }
 
 void InteractionCharacter::SpeakAboutTarget() {
-    Speak(0, sTargetMessages[mUnknown2EE0[0]][mUnknown2EE0[1]], 1, mTroubleTarget, 2);
+    Speak(0, sTroubleTargetIntroductionMessages[mTroubleTargetRelationType][mTroubleTargetMeterBand], 1, mTroubleTarget, 2);
 }
 
-void InteractionCharacter::SpeakAboutTarget2() {
-    Speak(0, sTargetMessages2[mUnknown2EE0[0]], 1, mTroubleTarget, 2);
+void InteractionCharacter::AskAboutTroubleTarget() {
+    Speak(0, sTroubleTargetQuestionMessages[mTroubleTargetRelationType], 1, mTroubleTarget, 2);
 }
 
-static const int sTargetMessages3[5][5][3] = {
+static const int sTroubleTargetReplyMessages[5][5][3] = {
     {{630, 640, 650}, {632, 642, 652}, {634, 644, 654}, {636, 646, 656}, {638, 648, 658}},
     {{675, 685, 695}, {677, 687, 697}, {679, 689, 699}, {681, 691, 701}, {683, 693, 703}},
     {{720, 730, 740}, {722, 732, 742}, {724, 734, 744}, {726, 736, 746}, {728, 738, 748}},
@@ -11980,12 +11980,12 @@ static const int sTargetMessages3[5][5][3] = {
     {{802, 804, 806}, {802, 804, 806}, {802, 804, 806}, {802, 804, 806}, {802, 804, 806}},
 };
 
-void InteractionCharacter::SpeakAboutTarget3() {
-    Speak(0, sTargetMessages3[mUnknown2EE0[0]][mUnknown2EE0[1]][mUnknown2EE0[2]], 1, mTroubleTarget, 0);
+void InteractionCharacter::ReplyAboutTroubleTarget() {
+    Speak(0, sTroubleTargetReplyMessages[mTroubleTargetRelationType][mTroubleTargetMeterBand][mTroubleTargetAnswer], 1, mTroubleTarget, 0);
 }
 
 // What happens after the character was touched (state 0x86), by its trouble: mUnknown2ED8 for trouble 1 and
-// mUnknown2EDC for trouble 4 while they progress, mUnknown2ED4 for trouble 1 before; mUnknown2ED0 when the
+// mUnknown2EDC for trouble 4 while they progress, mUnknown2ED4 for trouble 1 before; mSkipTroubleChoices when the
 // trouble's kind has no answers to choose from (sChoiceSets by sTroubleChoiceSets)
 void InteractionCharacter::ChooseAfterTouch() {
     if (IsProgressingTroubleInState2()) {
@@ -11993,23 +11993,23 @@ void InteractionCharacter::ChooseAfterTouch() {
         case 1:
             if (Random(100) < 100) {
                 mUnknown2ED8 = TRUE;
-                mUnknown2ED0 = FALSE;
+                mSkipTroubleChoices = FALSE;
             }
             return;
         case 4:
             if (Random(100) < 100) {
                 mUnknown2EDC = TRUE;
-                mUnknown2ED0 = FALSE;
+                mSkipTroubleChoices = FALSE;
             }
             return;
         default:
-            mUnknown2ED0 = sChoiceSets[sTroubleChoiceSets[GetTrouble(this)->kind]].mCount == 0;
+            mSkipTroubleChoices = sChoiceSets[sTroubleChoiceSets[GetTrouble(this)->kind]].mCount == 0;
             return;
         }
     }
     if (IsProgressingTrouble() && mTroubleId == 1) {
         mUnknown2ED4 = TRUE;
-        mUnknown2ED0 = FALSE;
+        mSkipTroubleChoices = FALSE;
         return;
     }
     if (IsInTrouble() && GetTrouble(this)->kind == 18) {
@@ -12017,20 +12017,22 @@ void InteractionCharacter::ChooseAfterTouch() {
         return;
     }
     if (IsInTrouble() && GetTrouble(this)->kind == 6) {
-        mUnknown2ED0 = FALSE;
+        mSkipTroubleChoices = FALSE;
         return;
     }
-    mUnknown2ED0 = sChoiceSets[sTroubleChoiceSets[GetTrouble(this)->kind]].mCount == 0;
+    mSkipTroubleChoices = sChoiceSets[sTroubleChoiceSets[GetTrouble(this)->kind]].mCount == 0;
 }
 
 // Speaks about its trouble: how it is going, about the target of a trouble of kind 18, or the trouble's message
 // with the target as its argument
+#pragma push
+#pragma opt_propagation off
 void InteractionCharacter::SpeakAboutTrouble() {
     if (!IsInTrouble()) {
         return;
     }
     int mode;
-    if (mUnknown2ED0) {
+    if (mSkipTroubleChoices) {
         mode = 0;
     } else {
         mode = 2;
@@ -12040,7 +12042,7 @@ void InteractionCharacter::SpeakAboutTrouble() {
         return;
     }
     if (IsInTrouble() && GetTrouble(this)->kind == 18) {
-        if (mUnknown2EE0[0] != -1) {
+        if (mTroubleTargetRelationType != -1) {
             SpeakAboutTarget();
             return;
         }
@@ -12048,8 +12050,11 @@ void InteractionCharacter::SpeakAboutTrouble() {
         ClearTrouble();
         return;
     }
-    if (GetTrouble(this)->hasTarget == 1) {
-        switch (GetTrouble(this)->kind) {
+    u8 id = mTroubleId;
+    u8 category = mTroubleCategory;
+    const TroubleInfo *trouble = &gTroubleInfoTables[category][id];
+    if (trouble->hasTarget == 1) {
+        switch (trouble->kind) {
         case 1:
         case 2:
             Speak(0, GetTroubleMessage(), 4, mTroubleTarget, mode);
@@ -12074,6 +12079,7 @@ void InteractionCharacter::SpeakAboutTrouble() {
         Speak(0, GetTroubleMessage(), mode);
     }
 }
+#pragma pop
 
 // --- The character's talk ---------------------------------------------------------------------------------------
 

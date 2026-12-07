@@ -161,8 +161,8 @@ public:
     void SpeakTroubleProgress();
     void FindTargetRelation();
     void SpeakAboutTarget();
-    void SpeakAboutTarget2();
-    void SpeakAboutTarget3();
+    void AskAboutTroubleTarget();
+    void ReplyAboutTroubleTarget();
     int ChooseGame();
     void FindRelations();
     int ChooseMusic();
@@ -221,11 +221,13 @@ public:
     /* 0x2EC0 */ int mUnknown2EC0;
     /* 0x2EC4 */ BOOL mLipSync;    // Update moves the lips with the speech only while it is set
     /* 0x2EC8 */ u8 mUnknown2EC8[0x8];
-    /* 0x2ED0 */ BOOL mUnknown2ED0;   // State 0x86 (standing after a touch) tests these four: back to state 0,
+    /* 0x2ED0 */ BOOL mSkipTroubleChoices;
     /* 0x2ED4 */ BOOL mUnknown2ED4;   // sound group 0x37 and sequence 0x62 then state 0x87 at frame 30,
     /* 0x2ED8 */ BOOL mUnknown2ED8;   // 0x0217680c,
     /* 0x2EDC */ BOOL mUnknown2EDC;   // 0x021768f0
-    /* 0x2EE0 */ int mUnknown2EE0[3];
+    /* 0x2EE0 */ int mTroubleTargetRelationType;
+    /* 0x2EE4 */ int mTroubleTargetMeterBand;
+    /* 0x2EE8 */ int mTroubleTargetAnswer;
     /* 0x2EEC */ BOOL mHoldingGift;   // The gift page sets it while the character holds the item it received
     /* 0x2EF0 */ int mCharacterCount; // Saved characters that exist
     /* 0x2EF4 */ int mFriendCount;
