@@ -148,19 +148,23 @@ static void GetGoodsKind3(Inventory *inventory, Item **list, int *count) {
 }
 
 // Lists the goods of kinds 4 to 6 (the third goods tab)
+#pragma push
+#pragma opt_propagation off
 static void GetGoodsKinds4To6(Inventory *inventory, Item **list, int *count) {
     *count = 0;
     int n = 0;
     for (int i = 0; i < inventory->mCount; i++) {
         InventoryItem *item = inventory->mList[i];
         int kind = gGoodsTable[item->mId].mKind;
-        if (kind >= 4 && kind <= 6) {
+        if (kind == 4 || kind == 5 || kind == 6) {
             list[n] = item;
             (*count)++;
             n++;
         }
     }
 }
+
+#pragma pop
 
 // Counts the clothes, and those the player has had (clothes 0 counts as had)
 static void CountClothes(ClothesList *clothes, int *count, int *owned) {
@@ -1210,10 +1214,14 @@ void AlbumList::ShowPrice(int kind, int id) {
     switch (kind) {
     case 0: {
         const ItemInfo *info = &gGoodsTable[id];
-        if (info->mKind == 3 || info->mKind == 6) {
+        switch (info->mKind) {
+        case 3:
+        case 6:
             price = -1;
-        } else {
+            break;
+        default:
             price = info->mPrice;
+            break;
         }
         break;
     }
