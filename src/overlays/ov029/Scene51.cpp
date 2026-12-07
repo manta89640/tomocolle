@@ -19,12 +19,12 @@ void ScreenControl_SetBlendAlpha(ScreenControl *screens, int planes, int secondP
 
 static const u32 RESOURCE_BMA0 = 0x30414D42;
 static const u32 RESOURCE_BTA0 = 0x30415442;
-static const ButtonSounds sReturnSounds = {{-1, 1, 0, -1}};
 static const FloorPos sActorPositions[2] = {{0x1800, 0}, {-0x1800, 0}};
+static const ButtonSounds sReturnSounds = {{-1, 1, 0, -1}};
 static const VecFx32 sCameraTarget = {0, 0x1CCC, 0};
-static const VecFx32 sFirstLightDirection = {0, -200, 1000};
-static const VecFx32 sCameraPosition = {0, 0x3B33, 0x1A000};
 static const VecFx32 sSecondLightDirection = {0, -1000, -100};
+static const VecFx32 sCameraPosition = {0, 0x3B33, 0x1A000};
+static const VecFx32 sFirstLightDirection = {0, -200, 1000};
 static const u16 sActorAngles[2] = {0x8000, 0x8000};
 static GXRgb sBeachLightColors[2] = {0x2ADF, 0x2ADF};
 
@@ -39,8 +39,8 @@ static inline u8 GetSceneScratchFlag() {
 
 void Scene51::StartLoading() {
     if (gSceneManager.mPreviousSceneId == 0x40) {
-        int first = gSceneMemory.mCharacters[0];
-        int second = gSceneMemory.mCharacters[1];
+        u8 first = gSceneMemory.mCharacters[0];
+        u8 second = gSceneMemory.mCharacters[1];
         if (GameData_CharacterExists(&gGameData, first)) {
             GameData_CharacterExists(&gGameData, second);
         }
@@ -202,7 +202,7 @@ void Scene51::SetStep(int step) {
         case 10:
         case 12:
             mSpeechWindow.SetStringArg(mCharacters[1].mName, 0);
-            mText.SetStringArg(mCast.mSpeechTexts[1].mGivenNameReading, 0);
+            mText.SetStringArg(mCast.GetSpeechTexts(1)->mGivenNameReading, 0);
             break;
         }
         Speak(0, 0x323 + mMessageVariant * 2, SpeechWindow::MODE_UNTIL_SPOKEN);

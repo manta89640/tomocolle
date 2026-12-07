@@ -9,26 +9,27 @@ _ZN7Scene51D1Ev kind:function(arm,size=0x90) addr:0x0214a548
 _ZN7Scene51D0Ev kind:function(arm,size=0x98) addr:0x0214a5d8
 sActorAngles kind:data(any) addr:0x0214a670 local
 sSecondLightDirection kind:data(any) addr:0x0214a674 local
+sCameraPosition kind:data(any) addr:0x0214a680 local
 sFirstLightDirection kind:data(any) addr:0x0214a68c local
+sCameraTarget kind:data(any) addr:0x0214a698 local
 sActorPositions kind:data(any) addr:0x0214a6a4 local
 sReturnSounds kind:data(any) addr:0x0214a6b4 local
 sBeachLightColors kind:data(any) addr:0x0214a6e0 local
 _ZTV7Scene51 kind:data(any) addr:0x0214a6e4
-gStr_Mdl_Ica_ica_mii_mini_contents_LZ_bin_ov029 kind:data(any) addr:0x0214a708
-gStr_RM0_ov029 kind:data(any) addr:0x0214a730
-gStr_Mdl_Misc_beach_3D_LZ_bin kind:data(any) addr:0x0214a734
-gStr_TBM_ov029 kind:data(any) addr:0x0214a750
-gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov029 kind:data(any) addr:0x0214a754
-gStr_SFL_ov029 kind:data(any) addr:0x0214a774
-gStr_Scn_Scene_NgCaption_LZ_bin_ov029 kind:data(any) addr:0x0214a778
-gStr_RM0_beach_imd kind:data(any) addr:0x0214a794
-gStr_RM0_beach_ita kind:data(any) addr:0x0214a7a4
-gStr_RM0_beach_ica kind:data(any) addr:0x0214a7b4
-gStr_RM0_beach_ima kind:data(any) addr:0x0214a7c4
-gStr_TBM_tmd_minicontents_msg_JP_bmg_ov029 kind:data(any) addr:0x0214a7d4
-gStr_SFL_caption_ncg_ov029 kind:data(any) addr:0x0214a7f8
-gStr_SFL_caption_nsc_ov029 kind:data(any) addr:0x0214a80c
-gStr_RM0_ov029_2 kind:data(any) addr:0x0214a820
-gStr_TBM_ov029_2 kind:data(any) addr:0x0214a824
-gStr_SFL_ov029_2 kind:data(any) addr:0x0214a828
-data_ov029_0214a838 kind:data(any) addr:0x0214a838 ambiguous
+@14482 kind:data(any) addr:0x0214a708 local
+@14483 kind:data(any) addr:0x0214a730 local
+@14484 kind:data(any) addr:0x0214a734 local
+@14485 kind:data(any) addr:0x0214a750 local
+@14486 kind:data(any) addr:0x0214a754 local
+@14487 kind:data(any) addr:0x0214a774 local
+@14488 kind:data(any) addr:0x0214a778 local
+@14513 kind:data(any) addr:0x0214a794 local
+@14514 kind:data(any) addr:0x0214a7a4 local
+@14515 kind:data(any) addr:0x0214a7b4 local
+@14516 kind:data(any) addr:0x0214a7c4 local
+@14517 kind:data(any) addr:0x0214a7d4 local
+@14518 kind:data(any) addr:0x0214a7f8 local
+@14519 kind:data(any) addr:0x0214a80c local
+@14547 kind:data(any) addr:0x0214a820 local
+@14548 kind:data(any) addr:0x0214a824 local
+@14549 kind:data(any) addr:0x0214a828 local
