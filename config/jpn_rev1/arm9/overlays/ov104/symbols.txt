@@ -52,21 +52,17 @@ _ZN17ReconcileDebugMap10PlaceMarksEv kind:function(arm,size=0x19c) addr:0x0214d4
 _ZN17ReconcileDebugMap8ToScreenEP11ScreenPointP7VecFx32 kind:function(arm,size=0x5c) addr:0x0214d654
 _ZN14ReconcileSceneD1Ev kind:function(arm,size=0xa4) addr:0x0214d6b0
 _ZN14ReconcileSceneD0Ev kind:function(arm,size=0xac) addr:0x0214d754
-data_ov104_0214d808 kind:data(any) addr:0x0214d808
-data_ov104_0214d814 kind:data(any) addr:0x0214d814
-gText_C_ov104 kind:data(any) addr:0x0214d820
-gText_A_ov104 kind:data(any) addr:0x0214d824
-gText_MaPercent_ov104 kind:data(any) addr:0x0214d828
-gText_HiPercent_ov104 kind:data(any) addr:0x0214d82c
-data_ov104_0214d830 kind:data(any) addr:0x0214d830
-data_ov104_0214d848 kind:data(any) addr:0x0214d848
-gStr_X_ov104 kind:data(any) addr:0x0214d860
-data_ov104_0214d8c0 kind:data(any) addr:0x0214d8c0
-data_ov104_0214d8c4 kind:data(any) addr:0x0214d8c4
-data_ov104_0214d8c8 kind:data(any) addr:0x0214d8c8
-__sinit_ov104_0214dc80 kind:function(arm,size=0x1c) addr:0x0214dc80
-.p__sinit_ov104_0214dc80 kind:data(word) addr:0x0214dc9c
-data_ov104_0214dcc0 kind:data(any) addr:0x0214dcc0
+data_ov104_0214d800 kind:data(any) addr:0x0214d800 local
+sSecondPosition kind:data(any) addr:0x0214d808 local
+sFirstPosition kind:data(any) addr:0x0214d814 local
+sDebugMapMarks kind:data(any) addr:0x0214d820 local
+sLinePositions kind:data(any) addr:0x0214d830 local
+sLightDirections kind:data(any) addr:0x0214d848 local
+sLines kind:data(any) addr:0x0214d860 local
+sScript kind:data(any) addr:0x0214d8c0 local
+__sinit_ReconcileScene.cpp kind:function(arm,size=0x1c) addr:0x0214dc80
+.p__sinit_ReconcileScene.cpp kind:data(word) addr:0x0214dc9c
+sMapScale kind:data(any) addr:0x0214dcc0 local
 _ZTV14ReconcileScene kind:data(any) addr:0x0214dcc4
 gStr_3H0_ov104 kind:data(any) addr:0x0214dce8
 gStr_3H1_ov104 kind:data(any) addr:0x0214dcec

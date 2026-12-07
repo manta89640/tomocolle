@@ -58,12 +58,20 @@ struct ScriptCommand {
 static const int data_ov104_0214d800[2] = {25, 128};
 static const VecFx32 sSecondPosition = {0, 0, -0x1800};
 static const VecFx32 sFirstPosition = {0, 0, 0x1800};
+enum DebugMapMark {
+    MARK_CAMERA,
+    MARK_CAMERA_TARGET,
+    MARK_FIRST_CHARACTER,
+    MARK_SECOND_CHARACTER,
+};
+
+static const wchar_t sDebugMapMarks[4][2] = {L"Ｃ", L"Ａ", L"●", L"○"};
 static const ScreenPoint sLinePositions[3] = {{140, 156}, {140, 168}, {140, 180}};
 static const VecFx32 sLightDirections[2] = {{0x640, -0x258, -0xFA0}, {0, -0xFA0, 0x5DC}};
 static const wchar_t sLines[3][16] = {
     L"X/Y：操作切り替え",
     L"START：パラメータ出力",
-    L"SELECT：イベントに移る",
+    L"SELECT：イベントに戻る",
 };
 
 static const ScriptCommand sScript[48] = {
@@ -680,6 +688,8 @@ static inline void SetFloorTarget(ReconcileCharacter *character, FloorPos target
     character->mTarget.z = target.z;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void ReconcileCharacter::UpdateState() {
     switch (mCurrentState = mState) {
     case STATE_STAND:
@@ -771,7 +781,9 @@ void ReconcileCharacter::UpdateState() {
             Character::BlendToAnimation(RESOURCE_BCA0, 0x18);
             GetAnimation()->mPlayOnce = TRUE;
             CharacterBase::SetFace(8);
-        } else if (!mDone && !mUnknown2B20) {
+        } else if (mDone) {
+            int frame = mFrame;
+        } else if (!mActionPaused) {
             ModelAnimation *animation = GetAnimation();
             int frames = (((NNSG3dResJntAnm *)animation->mAnmObj->resAnm)->numFrame << FX32_SHIFT) / (fx32)animation->mUnknown10 + 1;
             if (mFrame == frames / 2) {
@@ -791,7 +803,9 @@ void ReconcileCharacter::UpdateState() {
             Character::BlendToAnimation(RESOURCE_BCA0, 0x19);
             GetAnimation()->mPlayOnce = TRUE;
             CharacterBase::SetFace(8);
-        } else if (!mDone && !mUnknown2B20) {
+        } else if (mDone) {
+            int frame = mFrame;
+        } else if (!mActionPaused) {
             ModelAnimation *animation = GetAnimation();
             int frames = (((NNSG3dResJntAnm *)animation->mAnmObj->resAnm)->numFrame << FX32_SHIFT) / (fx32)animation->mUnknown10 + 1;
             if (mFrame == frames / 2) {
@@ -897,9 +911,11 @@ void ReconcileCharacter::UpdateState() {
     mFrame++;
 }
 
+#pragma pop
+
 void ReconcileCharacter::SetState(int state) {
     mState = state;
-    mUnknown2B20 = FALSE;
+    mActionPaused = FALSE;
     mEntered = TRUE;
     mDone = FALSE;
     mFrame = 0;
@@ -1254,6 +1270,8 @@ void ReconcileLights::SetColor(u16 color) {
 
 // The colour mFrame frames of "frames" from one colour to another. The blue is computed from the first colour's
 // green, not its blue: so the original has it.
+#pragma push
+#pragma opt_dead_assignments off
 void ReconcileLights::BlendColor(u16 from, u16 to, u16 *color, int frames) {
     int r0, g0, b0;
     int r1, g1, b1;
@@ -1267,6 +1285,8 @@ void ReconcileLights::BlendColor(u16 from, u16 to, u16 *color, int frames) {
     b = Clamp(b, 0, 31);
     *color = r | (g << 5) | (b << 10);
 }
+
+#pragma pop
 
 // --- The debug map -------------------------------------------------------------------------------------------------
 
@@ -1319,7 +1339,7 @@ void ReconcileDebugMap::Init(ReconcileCharacter *first, ReconcileCharacter *seco
     mMarks[0].mColor = 2;
     mMarks[0].mSprite.mOverwritePalette = 1;
     charOffset += mMarks[0].GetCharCount();
-    mMarks[0].SetText((const NNSG2dChar *)L"Ｃ");
+    mMarks[0].SetText((const NNSG2dChar *)sDebugMapMarks[MARK_CAMERA]);
     NNS_G2dCharCanvasClear(&mMarks[0].mCanvas, 0);
     mMarks[0].Redraw();
 
@@ -1327,7 +1347,7 @@ void ReconcileDebugMap::Init(ReconcileCharacter *first, ReconcileCharacter *seco
     mMarks[1].mColor = 8;
     mMarks[1].mSprite.mOverwritePalette = 1;
     charOffset += mMarks[1].GetCharCount();
-    mMarks[1].SetText((const NNSG2dChar *)L"Ａ");
+    mMarks[1].SetText((const NNSG2dChar *)sDebugMapMarks[MARK_CAMERA_TARGET]);
     NNS_G2dCharCanvasClear(&mMarks[1].mCanvas, 0);
     mMarks[1].Redraw();
 
@@ -1335,7 +1355,7 @@ void ReconcileDebugMap::Init(ReconcileCharacter *first, ReconcileCharacter *seco
     mMarks[2].mColor = 8;
     mMarks[2].mSprite.mOverwritePalette = 1;
     charOffset += mMarks[2].GetCharCount();
-    mMarks[2].SetText((const NNSG2dChar *)L"●");
+    mMarks[2].SetText((const NNSG2dChar *)sDebugMapMarks[MARK_FIRST_CHARACTER]);
     NNS_G2dCharCanvasClear(&mMarks[2].mCanvas, 0);
     mMarks[2].Redraw();
 
@@ -1343,7 +1363,7 @@ void ReconcileDebugMap::Init(ReconcileCharacter *first, ReconcileCharacter *seco
     mMarks[3].mColor = 8;
     mMarks[3].mSprite.mOverwritePalette = 1;
     charOffset += mMarks[3].GetCharCount();
-    mMarks[3].SetText((const NNSG2dChar *)L"○");
+    mMarks[3].SetText((const NNSG2dChar *)sDebugMapMarks[MARK_SECOND_CHARACTER]);
     NNS_G2dCharCanvasClear(&mMarks[3].mCanvas, 0);
     mMarks[3].Redraw();
 

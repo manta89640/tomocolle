@@ -106,7 +106,7 @@ public:
 
     /* 0x2B18 */ int mCurrentState;
     /* 0x2B1C */ int mState;
-    /* 0x2B20 */ BOOL mUnknown2B20; // Cleared by SetState; while set, STATE_ACT and STATE_ACT_2 wait
+    /* 0x2B20 */ BOOL mActionPaused;
     /* 0x2B24 */ BOOL mEntered;     // The state has just been set
     /* 0x2B28 */ BOOL mDone;        // The state has done what it does: the script goes on
     /* 0x2B2C */ int mFrame;        // Frames in the state

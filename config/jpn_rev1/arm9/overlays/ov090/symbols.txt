@@ -107,9 +107,9 @@ data_ov090_021553cc kind:data(any) addr:0x021553cc
 data_ov090_0215590c kind:data(any) addr:0x0215590c
 data_ov090_02155e4c kind:data(any) addr:0x02155e4c
 data_ov090_0215638c kind:data(any) addr:0x0215638c
-__sinit_ov090_02156920 kind:function(arm,size=0x1c) addr:0x02156920
-.p__sinit_ov090_02156920 kind:data(word) addr:0x0215693c
-data_ov090_02156960 kind:data(any) addr:0x02156960
+__sinit_RomanceScene.cpp kind:function(arm,size=0x1c) addr:0x02156920
+.p__sinit_RomanceScene.cpp kind:data(word) addr:0x0215693c
+sMapScale kind:data(any) addr:0x02156960 local
 _ZTV12RomanceScene kind:data(any) addr:0x02156964
 gStr_3M0_ov090 kind:data(any) addr:0x02156988
 gStr_3M1_ov090 kind:data(any) addr:0x0215698c
