@@ -1127,7 +1127,7 @@ void InteractionPages::UpdateTouchPage() {
         mProfilePage.SetSwitchable(FALSE);
         mTouchPage.SetMenuDisabled(TRUE);
         mGiftPage.mReaction = 4;
-        mGiftPage.SetItem(mContext->mUnknown14, mContext->mGiftValue);
+        mGiftPage.SetItemReaction(mContext->mGiftReaction, mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mFrames = 0;
@@ -1189,7 +1189,7 @@ void InteractionPages::UpdateTouchPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 4;
-        mGiftPage.SetItem(0, 30);
+        mGiftPage.SetItemReaction(0, 30);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mFrames = 0;
@@ -1200,7 +1200,7 @@ void InteractionPages::UpdateTouchPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 4;
-        mGiftPage.SetItem(3, -30);
+        mGiftPage.SetItemReaction(3, -30);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mFrames = 0;
@@ -1329,7 +1329,7 @@ void InteractionPages::UpdateTalkPage() {
         mProfilePage.ShowProfile();
         mProfilePage.SetSwitchable(FALSE);
         mGiftPage.mReaction = 4;
-        mGiftPage.SetItem(mContext->mUnknown14, mContext->mGiftValue);
+        mGiftPage.SetItemReaction(mContext->mGiftReaction, mContext->mGiftValue);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mFrames = 0;
@@ -1443,7 +1443,7 @@ void InteractionPages::UpdateListGivePage() {
         GetGiftReaction(&gift, &reaction, &value);
         mGiftPage.mReaction = 0;
         mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
-        mGiftPage.SetItem(reaction, value);
+        mGiftPage.SetItemReaction(reaction, value);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mFrames = 0;
@@ -1559,7 +1559,7 @@ void InteractionPages::UpdateKeyboardPage() {
             gift.Set(4, 0);
             mGiftPage.mReaction = 1;
             mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
-            mGiftPage.SetItem(0, 0);
+            mGiftPage.SetItemReaction(0, 0);
             mGiftPage.mNextState = 1;
             mGiftPage.mStep = 0;
             mGiftPage.mFrames = 0;
@@ -1611,7 +1611,7 @@ void InteractionPages::UpdateKeyboardPage() {
             gift.Set(4, 0);
             mGiftPage.mReaction = 2;
             mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
-            mGiftPage.SetItem(0, 0);
+            mGiftPage.SetItemReaction(0, 0);
             mGiftPage.mNextState = 1;
             mGiftPage.mStep = 0;
             mGiftPage.mFrames = 0;
@@ -1666,7 +1666,7 @@ void InteractionPages::UpdateOptionPage() {
         gift.Set(mOptionPage.mGift.mKind, mOptionPage.mGift.mItem.InventoryItem::mId);
         mGiftPage.mReaction = 2;
         mGiftPage.mGift.Set(gift.mKind, gift.mItem.InventoryItem::mId);
-        mGiftPage.SetItem(0, 0);
+        mGiftPage.SetItemReaction(0, 0);
         mGiftPage.mNextState = 1;
         mGiftPage.mStep = 0;
         mGiftPage.mFrames = 0;
@@ -2802,7 +2802,7 @@ void InteractionTouchPage::UpdateRubbed() {
             mCharacter->AddUnknown1C4Once1();
             if (mCharacter->UpdatePatDate()) {
                 mContext->mGiftValue = 10;
-                mContext->mUnknown14 = 12;
+                mContext->mGiftReaction = 12;
                 mMenu->SetEnabled(FALSE);
                 mResult = 2;
                 SetState(STATE_DONE);
@@ -4141,7 +4141,7 @@ void InteractionGiftPage::Init(InteractionContext *context, InteractionCharacter
     mExcludedRewardItemId = -1;
     mSatisfactionMeterFilled = FALSE;
     mResumeReactionAfterReward = 0;
-    mItem = -1;
+    mItemReaction = -1;
     mValue = 0;
     mActive = TRUE;
     mNextState = STATE_NONE;
@@ -4162,8 +4162,8 @@ void InteractionGiftPage::Update() {
     case STATE_HOLD_ITEM:
         UpdateHoldItem();
         break;
-    case STATE_3:
-        Update3();
+    case STATE_OFFER_ITEM:
+        UpdateOfferItem();
         break;
     case STATE_WAIT_FOR_GIFT_RESPONSE:
         UpdateGiftResponse();
@@ -4200,7 +4200,7 @@ void InteractionGiftPage::Update() {
         mGotTarget = FALSE;
         mExcludedRewardItemId = -1;
         mResumeReactionAfterReward = 0;
-        mItem = -1;
+        mItemReaction = -1;
         break;
     }
 }
@@ -4214,7 +4214,7 @@ void InteractionGiftPage::UpdateHoldItem() {
     }
     mItemModel->mMotion.mOffered = TRUE;
     gSoundManager.StartSeqArc(1, 10, 3);
-    mNextState = STATE_3;
+    mNextState = STATE_OFFER_ITEM;
 }
 
 void InteractionGiftPage::UpdateGiftResponse() {
@@ -4354,7 +4354,7 @@ void InteractionGiftPage::UpdateApplyReaction() {
     {
         InteractionCharacter *character = mCharacter;
         if (character->IsInTrouble() && GetTrouble(character)->kind == 8 &&
-            (mItem == 18 || mItem == 0 || mItem == 1 || mItem == 5 || mItem == 6 ||
+            (mItemReaction == 18 || mItemReaction == 0 || mItemReaction == 1 || mItemReaction == 5 || mItemReaction == 6 ||
              mCharacter->mPrevState == 0x71 || mCharacter->mPrevState == 0x7E || mCharacter->mPrevState == 0x85)) {
             mCharacter->SetState(0xA4);
             return;
@@ -4751,8 +4751,8 @@ void InteractionGiftPage::SetValue(int value) {
     mValue = value;
 }
 
-void InteractionGiftPage::SetItem(int item, int value) {
-    mItem = item;
+void InteractionGiftPage::SetItemReaction(int reaction, int value) {
+    mItemReaction = reaction;
     mValue = value;
 }
 
@@ -4794,10 +4794,9 @@ BOOL InteractionGiftPage::SolveTrouble(InteractionGift *gift, int count) {
 }
 #pragma pop
 
-// The character's state for the item it was given (mItem: 0 to 19)
 void InteractionGiftPage::StartCharacterReaction() {
-    mCharacter->mUnknown2EB4 = mItem;
-    switch (mItem) {
+    mCharacter->mGiftReaction = mItemReaction;
+    switch (mItemReaction) {
     case 18:
         mCharacter->SetState(0x36);
         break;
@@ -4852,11 +4851,10 @@ void InteractionGiftPage::StartCharacterReaction() {
     }
 }
 
-// The music of the reaction to the item given (mItem), in its sound group
 void InteractionGiftPage::PlayReactionMusic() {
     int sequence;
     int group = 107;
-    switch (mItem) {
+    switch (mItemReaction) {
     case 18:
         sequence = 118;
         break;

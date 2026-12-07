@@ -78,6 +78,7 @@ public:
     void UpdateStates1DTo27();
     void UpdateStates28To2D();
     void UpdateStates2ETo43();
+    BOOL AdvanceFavoriteGiftReaction(int frame, BOOL *finished);
     void UpdateStates44To47();
     void UpdateStates48To4E();
     void UpdateStates4FTo66();
@@ -215,7 +216,7 @@ public:
     /* 0x2EA8 */ FloorPos mUnknown2EA8; // State 0x8F walks to it (0x0217a48c of the context's mUnknown54)
     /* 0x2EB0 */ u16 mUnknown2EB0;
     /* 0x2EB2 */ u16 mCameraAngle; // mAngle less the angle to the camera's eye (0x02173f18)
-    /* 0x2EB4 */ int mUnknown2EB4;
+    /* 0x2EB4 */ int mGiftReaction;
     /* 0x2EB8 */ int mUnknown2EB8;
     /* 0x2EBC */ int mUnknown2EBC;
     /* 0x2EC0 */ int mUnknown2EC0;
@@ -239,7 +240,7 @@ public:
     /* 0x3098 */ int mUnknown3098;    // The eating state 0x72 clears it
     /* 0x309C */ int mUnknown309C;    // and sets it to the number of bites (3, or 80 / the animation's length + 1)
     /* 0x30A0 */ BOOL mPendingGiftTroubleCheck;
-    /* 0x30A4 */ int mUnknown30A4;
+    /* 0x30A4 */ int mFavoriteGiftCueIndex;
     /* 0x30A8 */ int mAnimStopKind;       // 0 and 1: StopAnimationAtFrame ends the body animation at mAnimStopFrame
     /* 0x30AC */ fx32 mAnimStopFrame;
     /* 0x30B0 */ BOOL mAnimStopping;

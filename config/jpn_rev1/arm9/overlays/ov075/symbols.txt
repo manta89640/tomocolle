@@ -111,7 +111,7 @@ _ZN19InteractionGiftPage4InitEP18InteractionContextP25InteractionCharacterTouchP
 _ZN19InteractionGiftPage6UpdateEv kind:function(arm,size=0xd8) addr:0x02154b08
 _ZN19InteractionGiftPage11UpdateReactEv kind:function(arm,size=0xb50) addr:0x02154be0
 _ZN19InteractionGiftPage14UpdateHoldItemEv kind:function(arm,size=0x58) addr:0x02155730
-_ZN19InteractionGiftPage7Update3Ev kind:function(arm,size=0x358) addr:0x02155788
+_ZN19InteractionGiftPage15UpdateOfferItemEv kind:function(arm,size=0x358) addr:0x02155788
 _ZN19InteractionGiftPage18UpdateGiftResponseEv kind:function(arm,size=0x5cc) addr:0x02155ae0
 _ZN19InteractionGiftPage19UpdateApplyReactionEv kind:function(arm,size=0x428) addr:0x021560ac
 _ZN19InteractionGiftPage23UpdateAfterTroubleMeterEv kind:function(arm,size=0xcc) addr:0x021564d4
@@ -125,7 +125,7 @@ _ZN19InteractionGiftPage4DrawEv kind:function(arm,size=0x4) addr:0x02157004
 _ZN19InteractionGiftPage8SetLuckyEi kind:function(arm,size=0x10) addr:0x02157008
 _ZN19InteractionGiftPage8SetLuckyEii kind:function(arm,size=0x54) addr:0x02157018
 _ZN19InteractionGiftPage8SetValueEi kind:function(arm,size=0x8) addr:0x0215706c
-_ZN19InteractionGiftPage7SetItemEii kind:function(arm,size=0xc) addr:0x02157074
+_ZN19InteractionGiftPage15SetItemReactionEii kind:function(arm,size=0xc) addr:0x02157074
 _ZN19InteractionGiftPage12SolveTroubleEP15InteractionGifti kind:function(arm,size=0x1c4) addr:0x02157080
 _ZN19InteractionGiftPage22StartCharacterReactionEv kind:function(arm,size=0x184) addr:0x02157244
 _ZN19InteractionGiftPage17PlayReactionMusicEv kind:function(arm,size=0x164) addr:0x021573c8
@@ -403,7 +403,7 @@ _ZN20InteractionCharacter5SpeakEimiPiS0_i kind:function(arm,size=0x74c) addr:0x0
 _ZN20InteractionCharacter5SpeakEimiii kind:function(arm,size=0x3c) addr:0x0217765c
 _ZN20InteractionCharacter5SpeakEimi kind:function(arm,size=0x24) addr:0x02177698
 _ZN20InteractionCharacter6GetAgeEP14SavedCharacterP7RTCDate kind:function(arm,size=0x6c) addr:0x021776bc
-func_ov075_02177728 kind:function(arm,size=0x5c0) addr:0x02177728
+_ZN20InteractionCharacter27AdvanceFavoriteGiftReactionEiPi kind:function(arm,size=0x5c0) addr:0x02177728
 _ZN20InteractionCharacter20StopAnimationAtFrameEv kind:function(arm,size=0x88) addr:0x02177ce8
 _ZN20InteractionCharacter18UpdateSpinAndSlideEv kind:function(arm,size=0x11c) addr:0x02177d70
 _ZN20InteractionCharacter10MoveCameraEv kind:function(arm,size=0xc8) addr:0x02177e8c
@@ -608,7 +608,7 @@ data_ov075_0217e138 kind:data(any) addr:0x0217e138
 data_ov075_0217e140 kind:data(any) addr:0x0217e140
 data_ov075_0217e144 kind:data(any) addr:0x0217e144
 data_ov075_0217e148 kind:data(any) addr:0x0217e148
-data_ov075_0217e768 kind:data(any) addr:0x0217e768
+sFavoriteGiftReactionCues kind:data(any) addr:0x0217e768
 data_ov075_0217ef28 kind:data(any) addr:0x0217ef28
 data_ov075_0217fb88 kind:data(any) addr:0x0217fb88
 data_ov075_021809a4 kind:data(any) addr:0x021809a4

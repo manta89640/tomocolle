@@ -22,7 +22,7 @@ public:
         STATE_NONE = 0,
         STATE_REACT = 1,         // 0x02154BE0
         STATE_HOLD_ITEM = 2,
-        STATE_3 = 3,             // 0x02155788
+        STATE_OFFER_ITEM = 3,
         STATE_WAIT_FOR_GIFT_RESPONSE = 4,
         STATE_APPLY_REACTION = 5,
         STATE_FINISH_REACTION = 6,
@@ -41,7 +41,7 @@ public:
     void Update();
     void UpdateReact();
     void UpdateHoldItem();
-    void Update3();
+    void UpdateOfferItem();
     void UpdateGiftResponse();
     void UpdateApplyReaction();
     void UpdateFinishReaction();
@@ -55,7 +55,7 @@ public:
     void SetLucky(BOOL lucky);
     void SetLucky(BOOL lucky, int chance);
     void SetValue(int value);
-    void SetItem(int item, int value);
+    void SetItemReaction(int reaction, int value);
     BOOL SolveTrouble(InteractionGift *gift, int count);
     void StartCharacterReaction();
     void PlayReactionMusic();
@@ -70,7 +70,7 @@ public:
     /* 0x18 */ BOOL mActive;
     /* 0x1C */ InteractionItemModel *mItemModel;
     /* 0x20 */ InteractionGift mGift;
-    /* 0x58 */ int mItem;   // -1 for none
+    /* 0x58 */ int mItemReaction;
     /* 0x5C */ int mValue;
     /* 0x60 */ BOOL mLucky; // Set by SetLucky with a chance in a thousand
     /* 0x64 */ BOOL mGotTarget; // The gift was the very item the trouble was about (its target)
