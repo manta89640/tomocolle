@@ -162,7 +162,7 @@ extern "C" {
 extern u32 gGraphicsManager[];
 struct Unknown02120a10 {
     /* 0x000 */ u8 mUnknown000[0x99C];
-    /* 0x99C */ int mUnknown99C;
+    /* 0x99C */ int mDefaultSpritePalette;
 };
 extern Unknown02120a10 data_02120a10;
 void GraphicsManager_SaveState(void *manager, void *state, u32 flags);
@@ -171,7 +171,7 @@ void ScreenLoader_SaveState(void *manager, void *state, u32 flags);
 void ScreenLoader_RestoreState(void *manager, void *state, u32 flags);
 void ScreenControl_SaveState(ScreenControl *screens, void *state, u32 flags);
 void ScreenControl_RestoreState(ScreenControl *screens, void *state, u32 flags);
-void func_02027270(void *manager);
+void ObjResourceManager_ResetSpriteDefaults(void *manager);
 void PaletteLoader_ClearDefaults(void *manager);
 void DestroyMainFrameHeap(void);
 // The pad input: +0x14 says whether it is read
@@ -234,8 +234,8 @@ void SceneManager::Init() {
     ScreenLoader_SetPriority(&gScreenLoader, 0x1, 1);
     ScreenLoader_SetPriority(&gScreenLoader, 0x8, 2);
     ScreenLoader_SetPriority(&gScreenLoader, 0x4, 3);
-    func_02027270(&gObjResourceManager);
-    data_02120a10.mUnknown99C = 1;
+    ObjResourceManager_ResetSpriteDefaults(&gObjResourceManager);
+    data_02120a10.mDefaultSpritePalette = 1;
     PaletteLoader_ClearDefaults(&gPaletteLoader);
     gPaletteLoader.mUnknown41C = 0x1E0;
     gPadInput.mEnabled = TRUE;
@@ -262,8 +262,8 @@ void SceneManager::Update() {
         GraphicsManager_RestoreState(gGraphicsManager, mGraphicsState, GRAPHICS_STATE_ALL);
         ScreenLoader_RestoreState(&gScreenLoader, mScreenLoaderState, GRAPHICS_STATE_ALL);
         ScreenControl_RestoreState(&gScreenControl, mScreenControlState, GRAPHICS_STATE_ALL);
-        func_02027270(&gObjResourceManager);
-        data_02120a10.mUnknown99C = 1;
+        ObjResourceManager_ResetSpriteDefaults(&gObjResourceManager);
+        data_02120a10.mDefaultSpritePalette = 1;
         PaletteLoader_ClearDefaults(&gPaletteLoader);
         gPaletteLoader.mUnknown41C = 0x1E0;
     }

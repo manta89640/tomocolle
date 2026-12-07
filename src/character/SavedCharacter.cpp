@@ -159,12 +159,12 @@ struct ReactionInfo {
 extern const TalkReactionInfo gTalkReactions[12];
 extern const s8 *const data_021135f0[];    // By relation: the weights of the reactions by the partner's reaction
 extern const ReactionInfo gReactions[15];
-extern const u8 data_020f5e28[][15];       // By the reaction before: the weights of the next
+extern const u8 gReactionTransitionWeights[][15];       // By the reaction before: the weights of the next
 int GameData_GetCharacterMood(GameData *game, int index);
 u8 GameData_GetCharacterAffinity(GameData *game, int index, int other); // Its mRelationMeter for another
 extern u8 gIslandState[];
-extern const s8 gStr_AFKPUUA[24];  // By hour: the chance (of 100) that an idle character goes to sleep
-extern const s8 data_020f8ca8[24]; // By hour: how many hours it then sleeps on top of the activity's length
+extern const s8 gHourlySleepChances[24];  // By hour: the chance (of 100) that an idle character goes to sleep
+extern const s8 gHourlySleepExtensionHours[24]; // By hour: how many hours it then sleeps on top of the activity's length
 
 extern MATHRandContext16 gRandom;
 // The long activities (CharacterRecord::mLongActState)
@@ -1938,9 +1938,9 @@ void SavedCharacter::StartLongAct(int state, s64 now, RTCTime *time, SavedCharac
     } else if (state == 0x15 || state == 0x16) {
         SetLongAct(state, 0, now + GetLongActDuration(state, 4));
     } else if (state == 0 || state == 0x17) {
-        if (time->hour < 24 && MATH_Rand16(&gRandom, 100) < gStr_AFKPUUA[time->hour]) {
+        if (time->hour < 24 && MATH_Rand16(&gRandom, 100) < gHourlySleepChances[time->hour]) {
             s64 end = now + GetLongActDuration(0x12, 3);
-            SetLongAct(0x12, 0, end + (s64)data_020f8ca8[time->hour] * 3600);
+            SetLongAct(0x12, 0, end + (s64)gHourlySleepExtensionHours[time->hour] * 3600);
             SetUnknown246ByChance();
         } else {
             SetLongAct(0, 0, now + GetLongActDuration(0, 3));
@@ -3096,7 +3096,7 @@ int SavedCharacter::ScaleReactionWeightByAnswers(int kind, int weight) {
 
 // The weight of one of the fifteen reactions that follow the one before
 int SavedCharacter::GetReactionWeight(s8 previous, s8 reaction) {
-    int weight = data_020f5e28[previous][reaction];
+    int weight = gReactionTransitionWeights[previous][reaction];
     const ReactionInfo *info = &gReactions[reaction];
     if ((info->personalities & (1 << gPersonalityKinds[mPersonality])) && (info->moods & (1 << mMood)) && weight != 0) {
         weight += ScaleReactionWeightByAnswers(info->answerScaling, weight);

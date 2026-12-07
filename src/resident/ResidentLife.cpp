@@ -111,7 +111,7 @@ extern "C" {
 extern GameClock *gGameClock;
 extern MATHRandContext16 gRandom;
 extern const EventInfo gEventTable[];    // By event
-extern const s8 data_020f8ca8[];           // By month: an adjustment in hours
+extern const s8 gHourlySleepExtensionHours[24];
 extern const u8 data_020f8f5c[];           // By number of residents
 extern const OutingEntry *const gTroubleInfoTables[];
 extern const s8 *const data_021135a0[];    // By relation: changes of affinity
@@ -297,7 +297,7 @@ void LimitEventTimes(s64 now) {
                 character.mIndex = (u8)i;
                 s64 newEnd = now + length;
                 if (character.mLongActState == 0x12) {
-                    newEnd += (s64)data_020f8ca8[time.hour] * 3600;
+                    newEnd += (s64)gHourlySleepExtensionHours[time.hour] * 3600;
                 }
                 character.mLongActEnd = newEnd;
                 GameData_WriteCharacter(&gGameData, i, &character);
@@ -378,7 +378,7 @@ void ShiftEventTimes(s64 now) {
             if (now + length * 2 < end || otherConsole) {
                 end = now + length;
                 if (character.mLongActState == 0x12) {
-                    end += (s64)data_020f8ca8[time.hour] * 3600;
+                    end += (s64)gHourlySleepExtensionHours[time.hour] * 3600;
                 }
             }
             character.mLongActEnd = end;
