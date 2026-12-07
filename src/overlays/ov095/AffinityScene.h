@@ -92,7 +92,6 @@ public:
     /* 0x1C5B0 */ MessageFile mMessageFiles[1];
     /* 0x1C5C8 */ MessageText mTexts[5];
     /* 0x1E378 */ Sprite mSprites[5];
-    /* 0x1E6B4 */ u8 mUnknown1E6B4[0x20];
 }; // 0x1E6D4
 
 class AffinityScene : public Scene {
