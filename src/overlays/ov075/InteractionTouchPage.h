@@ -56,10 +56,10 @@ public:
         STATE_WAIT_IDLE = 6,      // Waits for the character's state 0, then the menu again
         STATE_IDLE_RIGHT_MENU = 7, // The idle state with only the menu's right buttons (5 and 6) and the balloon
         STATE_PROPOSE = 8,        // The balloon tapped in state 7: after 45 frames the character proposes an activity
-        STATE_WAIT_9 = 9,         // Waits for the character's state 17
-        STATE_10 = 10,
+        STATE_WAIT_FOR_GIFT_POSE = 9,
+        STATE_RECEIVE_GIFT = 10,
         STATE_RESUME_RESIDENT_MUSIC = 11,
-        STATE_12 = 12,
+        STATE_NEW_MENU_BUTTON = 12,
         STATE_TROUBLE_RECOVERY = 13,
         STATE_CHECK_FACILITY_UNLOCK = 14,
         STATE_WAIT_MESSAGES = 15, // Waits for the scene's message chain, then its return state
@@ -88,10 +88,10 @@ public:
     void UpdateWaitIdle();
     void UpdateIdleRightMenu();
     void UpdatePropose();
-    void UpdateWait9();
-    void Update10();
+    void UpdateWaitForGiftPose();
+    void UpdateReceiveGift();
     void UpdateResumeResidentMusic();
-    void Update12();
+    void UpdateNewMenuButton();
     void UpdateTroubleRecovery();
     void UpdateFacilityUnlock();
     void UpdateWaitMessages();
@@ -118,10 +118,10 @@ public:
     /* 0x20 */ BOOL mTouching; // The stylus came down on the page (not on the menu) and has not gone up
     /* 0x24 */ BOOL mMenuHidden;
     /* 0x28 */ InteractionGift mGift; // What the character is given after a scene (PlaceGift)
-    /* 0x60 */ int mUnknown60;
+    /* 0x60 */ BOOL mHasSceneGift;
     /* 0x64 */ BOOL mRubSoundX; // The rub's sound played for a move across, until the stylus slows down
     /* 0x68 */ BOOL mRubSoundY; // The same for a move up or down
-    /* 0x6C */ u8 mUnknown6C[0x4];
+    /* 0x6C */ int mNewMenuButton;
     /* 0x70 */ InteractionMenuBar *mMenu;
     /* 0x74 */ InteractionTouch *mTracker;
     /* 0x78 */ InteractionCharacterTouch *mTouch;

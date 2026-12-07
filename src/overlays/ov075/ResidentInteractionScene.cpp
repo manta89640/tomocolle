@@ -2212,7 +2212,7 @@ void InteractionTouchPage::Init(InteractionContext *context, InteractionCharacte
     mTouching = FALSE;
     mMenuHidden = FALSE;
     mActive = TRUE;
-    mUnknown60 = 0;
+    mHasSceneGift = 0;
     mRubSoundX = FALSE;
     mRubSoundY = FALSE;
     mMenu = menu;
@@ -2249,17 +2249,17 @@ void InteractionTouchPage::Update() {
     case STATE_PROPOSE:
         UpdatePropose();
         break;
-    case STATE_WAIT_9:
-        UpdateWait9();
+    case STATE_WAIT_FOR_GIFT_POSE:
+        UpdateWaitForGiftPose();
         break;
-    case STATE_10:
-        Update10();
+    case STATE_RECEIVE_GIFT:
+        UpdateReceiveGift();
         break;
     case STATE_RESUME_RESIDENT_MUSIC:
         UpdateResumeResidentMusic();
         break;
-    case STATE_12:
-        Update12();
+    case STATE_NEW_MENU_BUTTON:
+        UpdateNewMenuButton();
         break;
     case STATE_TROUBLE_RECOVERY:
         UpdateTroubleRecovery();
@@ -2325,7 +2325,7 @@ void InteractionTouchPage::UpdateStart() {
         break;
     case 2:
         UpdateMenu();
-        SetState(STATE_12);
+        SetState(STATE_NEW_MENU_BUTTON);
         break;
     case 3:
         mCharacter->SetState(26);
@@ -2346,7 +2346,7 @@ void InteractionTouchPage::UpdateStart() {
     case 6:
         mMenu->SetDisabled(TRUE);
         mCharacter->SetState(18);
-        SetState(STATE_WAIT_9);
+        SetState(STATE_WAIT_FOR_GIFT_POSE);
         PlaceGift();
         break;
     case 8:
@@ -2360,7 +2360,7 @@ void InteractionTouchPage::UpdateStart() {
         int interior = mCharacter->mInterior;
         mCharacter->mOwnedInteriors[interior >> 5] |= 1 << (interior & 31);
         UpdateMenu();
-        SetState(STATE_12);
+        SetState(STATE_NEW_MENU_BUTTON);
         break;
     }
     case 10:
@@ -2899,18 +2899,110 @@ void InteractionTouchPage::UpdateWaitIdle() {
     SetState(STATE_IDLE);
 }
 
-void InteractionTouchPage::UpdateWait9() {
+void InteractionTouchPage::UpdateWaitForGiftPose() {
     if (mCharacter->mState != 17) {
         return;
     }
     mCharacter->ClearUnknown246();
-    if (mUnknown60) {
-        SetState(STATE_10);
+    if (mHasSceneGift) {
+        SetState(STATE_RECEIVE_GIFT);
         return;
     }
     mMenu->SetRightDisabled(FALSE);
     SetState(STATE_IDLE_RIGHT_MENU);
 }
+
+#pragma push
+#pragma opt_common_subs off
+void InteractionTouchPage::UpdateReceiveGift() {
+    switch (mStep) {
+    case 0:
+        if (mFrames < 40) {
+            return;
+        }
+        gSoundManager.StartSeqArc(1, 10, 6);
+        mFrames = 0;
+        mStep++;
+        return;
+    case 1: {
+        mContext->mItemModels->mPosition.y += 0xCC;
+        if (mFrames < 32) {
+            return;
+        }
+        mFrames = 0;
+        mStep++;
+        wchar_t name[21];
+        u32 message = 448;
+        MI_CpuClear16(name, sizeof(name));
+        if (mGift.mKind == 0) {
+            wcscpy(name, mContext->mItemMessages->GetText(mGift.mItem.InventoryItem::mId));
+            u16 id = mGift.mItem.InventoryItem::mId;
+            if (gGoodsTable[id].mKind == 4) {
+                message = 449;
+            }
+            mContext->mInventory->mItems[id].Add(1);
+        } else {
+            wcscpy(name, mContext->mCostumeMessages->GetText(mGift.mItem.InventoryItem::mId));
+            mContext->mClothesList->mItems[mGift.mItem.InventoryItem::mId].Add(1);
+        }
+        mContext->mSpeechWindow->SetStringArg(name, 0);
+        mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+        mContext->mSpeechWindow->mText[0].mHAlign = 1;
+        mContext->mSpeechWindow->Show(message, 2, 120);
+        gSoundManager.StartSeqArc(1, 10, 7);
+        return;
+    }
+    case 2:
+        if (!gTouchInput.mTouched) {
+            return;
+        }
+        mFrames = 0;
+        mStep++;
+        gSoundManager.StartSeqArc(1, 26, 12);
+        return;
+    case 3:
+        mContext->mItemModels->mVisible = FALSE;
+        if (mFrames < 31) {
+            return;
+        }
+        mContext->mItemModels->Hide();
+        mContext->mItemModels = NULL;
+        mFrames = 0;
+        mStep++;
+        return;
+    case 4:
+        if (mFrames < 45) {
+            return;
+        }
+        mContext->mSpeechWindow->Hide();
+        if (mGift.mKind != 0 || gGoodsTable[mGift.mItem.InventoryItem::mId].mKind != 4 || GetGameFlags(0x400)) {
+            mStep = 5;
+            mFrames = 0;
+        } else {
+            SetGameFlags(0x400, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_RECEIVE_GIFT;
+            mState = STATE_WAIT_MESSAGES;
+            mContext->mMessageSequence->mEntry = 20;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+            mStep++;
+        }
+        return;
+    case 5:
+        if (mFrames < 30) {
+            return;
+        }
+        mContext->mIslandProgress->Count();
+        if (mContext->mIslandProgress->GetNewFacility(0) != -1) {
+            gSoundManager.StartSeqArc(1, 1, 13);
+            gSceneManager.RequestScene(0x5F);
+            return;
+        }
+        mMenu->SetRightDisabled(FALSE);
+        SetState(STATE_IDLE_RIGHT_MENU);
+        break;
+    }
+}
+#pragma pop
 
 void InteractionTouchPage::UpdateResumeResidentMusic() {
     if (mCharacter->mState != 21) {
@@ -2923,6 +3015,89 @@ void InteractionTouchPage::UpdateResumeResidentMusic() {
     gSoundManager.MoveSeqVolume(0, 127, 120);
     gSoundManager.LoadGroup(77);
     SetState(STATE_TROUBLE_RECOVERY);
+}
+
+void InteractionTouchPage::UpdateNewMenuButton() {
+    switch (mStep) {
+    case 0: {
+        int button = -1;
+        if (mMenu->mAvailable[1] && !mContext->mMenuAvailable[1]) {
+            button = 1;
+        } else if (mMenu->mAvailable[3] && !mContext->mMenuAvailable[3]) {
+            button = 3;
+        } else if (mMenu->mAvailable[4] && !mContext->mMenuAvailable[4]) {
+            button = 4;
+        } else if (mMenu->mAvailable[2] && !mContext->mMenuAvailable[2]) {
+            button = 2;
+        }
+        if (button != -1) {
+            mContext->mMenuAvailable[button] = TRUE;
+            mNewMenuButton = button;
+            SetMenuDisabled(FALSE);
+            mFrames = 0;
+            mStep++;
+        } else {
+            SetState(STATE_TROUBLE_RECOVERY);
+        }
+        return;
+    }
+    case 1:
+        mWaitFrames = 45;
+        if (mFrames < mWaitFrames) {
+            return;
+        }
+        mStep++;
+        return;
+    case 2: {
+        mMenu->Choose(mNewMenuButton);
+        BOOL explain = FALSE;
+        u32 flag = 0;
+        int entry = 0;
+        switch (mNewMenuButton) {
+        case 1:
+            if (!GetGameFlags(2)) {
+                explain = TRUE;
+                flag = 2;
+                entry = 10;
+            }
+            mStep = 0;
+            break;
+        case 2:
+            if (!GetGameFlags(1)) {
+                explain = TRUE;
+                flag = 1;
+                entry = 9;
+            }
+            mStep = 0;
+            break;
+        case 3:
+            if (!GetGameFlags(8)) {
+                explain = TRUE;
+                flag = 8;
+                entry = 12;
+            }
+            mStep = 0;
+            break;
+        case 4:
+            if (!GetGameFlags(4)) {
+                explain = TRUE;
+                flag = 4;
+                entry = 11;
+            }
+            mStep = 0;
+            break;
+        }
+        if (explain) {
+            SetGameFlags(flag, TRUE);
+            mContext->mMessageSequence->mReturnState = STATE_NEW_MENU_BUTTON;
+            mState = STATE_WAIT_MESSAGES;
+            mContext->mMessageSequence->mEntry = entry;
+            mContext->mMessageSequence->mState = InteractionMessageSequence::STATE_START;
+            mStep = 0;
+        }
+        return;
+    }
+    }
 }
 
 void InteractionTouchPage::UpdateTroubleRecovery() {
@@ -3018,11 +3193,11 @@ void InteractionTouchPage::SetState(int state) {
 // scene's item models, placed a little to the side of the character and in front of it, and held there
 void InteractionTouchPage::PlaceGift() {
     int index = FindPresentScene(gSceneManager.mPreviousSceneId);
-    mUnknown60 = FALSE;
+    mHasSceneGift = FALSE;
     if (sPresentScenes[index].mGiftKind == 2) {
         return;
     }
-    mUnknown60 = TRUE;
+    mHasSceneGift = TRUE;
     int kind = 1;
     if (sPresentScenes[index].mGiftKind == 0) {
         kind = 0;
