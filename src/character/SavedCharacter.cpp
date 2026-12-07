@@ -2258,16 +2258,19 @@ int SavedCharacter::ChooseWantedClothes(s64 now) {
     RTCTime time;
     u16 clothes[CLOTHES_SIZE];
     int count = 0;
+    u16 i;
+    BOOL summer;
+    BOOL winter;
     RTC_ConvertSecondToDateTime(&date, &time, now);
-    BOOL summer = FALSE;
+    summer = FALSE;
     if (date.month >= 4 && date.month <= 9) {
         summer = TRUE;
     }
-    BOOL winter = TRUE;
+    winter = TRUE;
     if (date.month > 3 && date.month < 10) {
         winter = FALSE;
     }
-    for (u16 i = 0; i < CLOTHES_SIZE; i = (u16)(i + 1)) {
+    for (i = 0; i < CLOTHES_SIZE; i++) {
         if ((mOwnedClothes.m[i >> 5] >> (i & 0x1F)) & 1) {
             continue;
         }
@@ -3095,16 +3098,21 @@ int SavedCharacter::ScaleReactionWeightByAnswers(int kind, int weight) {
 }
 
 // The weight of one of the fifteen reactions that follow the one before
+#pragma push
+#pragma opt_propagation off
 int SavedCharacter::GetReactionWeight(s8 previous, s8 reaction) {
     int weight = gReactionTransitionWeights[previous][reaction];
     const ReactionInfo *info = &gReactions[reaction];
-    if ((info->personalities & (1 << gPersonalityKinds[mPersonality])) && (info->moods & (1 << mMood)) && weight != 0) {
+    int kind = gPersonalityKinds[mPersonality];
+    int personalities = info->personalities;
+    if ((personalities & (1 << kind)) && (info->moods & (1 << mMood)) && weight != 0) {
         weight += ScaleReactionWeightByAnswers(info->answerScaling, weight);
     } else {
         weight = 0;
     }
     return weight;
 }
+#pragma pop
 
 int SavedCharacter::GetTotalReactionWeight(s8 previous) {
     int total = 0;
