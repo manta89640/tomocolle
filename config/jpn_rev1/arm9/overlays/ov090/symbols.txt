@@ -29,7 +29,7 @@ data_ov090_0214c444 kind:data(any) addr:0x0214c444
 data_ov090_0214c450 kind:data(any) addr:0x0214c450
 data_ov090_0214c45c kind:data(any) addr:0x0214c45c
 data_ov090_0214c468 kind:data(any) addr:0x0214c468
-data_ov090_0214c474 kind:data(any) addr:0x0214c474
+sRomanceScripts kind:data(any) addr:0x0214c474 local
 data_ov090_0214c478 kind:data(any) addr:0x0214c478
 data_ov090_0214c4cc kind:data(any) addr:0x0214c4cc ambiguous
 data_ov090_0214c520 kind:data(any) addr:0x0214c520 ambiguous

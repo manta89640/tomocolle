@@ -6531,16 +6531,15 @@ void Scene40ProfilePage::ShowFullness() {
     mFullnessMeter.SetValue(mCharacter->GetFullness(mContext->mClock->mSeconds));
 }
 
-// NOT MATCHING (4 bytes short): the original halves mTroubleProgress (a u8) as a signed int, with the sign fix-up
-// (add r0, r0, lsr #31) that ours leaves out as the compiler knows the byte is not negative; casts, a local int,
-// one variable for both branches and an inline taking int do not keep it.
 // The trouble meter shows 100 less half the trouble's progress (0 to 200)
 int Scene40ProfilePage::GetTroubleMeterValue() {
     int value = 100;
     if (mCharacter->IsProgressingTroubleInState2()) {
         value = 100 - (int)mCharacter->GetTroubleProgress(mContext->mClock->mSeconds) / 2;
     } else if (mCharacter->IsProgressingTrouble()) {
-        value = 100 - mCharacter->mTroubleProgress / 2;
+        int progress = mCharacter->mTroubleProgress;
+        const int roundedProgress = progress + (static_cast<u32>(progress) >> 31);
+        value = 100 - (roundedProgress >> 1);
     }
     return value;
 }

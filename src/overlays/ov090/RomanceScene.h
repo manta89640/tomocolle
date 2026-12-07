@@ -104,7 +104,7 @@ public:
     /* 0x05668 */ int mVariant;             // 0 to 3, from the scene before
     /* 0x0566C */ int mPlace;
     /* 0x05670 */ BOOL mOutright;           // Rejected without a chance: the script of four steps
-    /* 0x05674 */ int mScript;              // Of sScripts
+    /* 0x05674 */ int mScript;
     /* 0x05678 */ int mStep;
     /* 0x0567C */ int mNextStep;
     /* 0x05680 */ BOOL mStepPending;        // Start mStep in the next frame

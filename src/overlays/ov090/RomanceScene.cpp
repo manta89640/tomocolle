@@ -674,7 +674,7 @@ static const RomanceStep sClassroomStepsOutright[4] = {
     {STEP_SPEAK, 0, -1, "", 0, 558, -1, {0, 0, 0}, -1, {0, 0, 0}, -1, 0, 30, 9},
 };
 
-static const RomanceScript sScripts[36] = {
+static const RomanceScript sRomanceScripts[36] = {
     {sSeaSteps0Accepted, 12},
     {sSeaSteps0Rejected, 12},
     {sSeaSteps1Accepted, 16},
@@ -717,14 +717,19 @@ static const RomanceScript sScripts[36] = {
 static const fx32 sMapScale = FX_Inv(0x4B0);
 
 static inline const RomanceStep *GetStep(int script, int step) {
-    return &sScripts[script].mSteps[step];
+    return &sRomanceScripts[script].mSteps[step];
 }
 
 void RomanceScene::StartLoading() {
     if (gSceneManager.mPreviousSceneId == 0x40) {
         mStandalone = FALSE;
-        mVariant = gSceneScratch[0];
-        mPlace = gSceneScratch[1];
+        struct RomanceSetup {
+            u8 mVariant;
+            u8 mPlace;
+        };
+        const RomanceSetup *setup = reinterpret_cast<const RomanceSetup *>(gSceneScratch);
+        mVariant = setup->mVariant;
+        mPlace = setup->mPlace;
         mCharacterIndices[0] = gSceneMemory.mCharacters[0];
         mCharacterIndices[1] = gSceneMemory.mCharacters[1];
     } else {
@@ -1127,8 +1132,9 @@ BOOL RomanceScene::UpdateStep() {
     if (mWaiting & STEP_ANIMATE) {
         int c = GetStep(mScript, mStep)->mAnimCharacter;
         if (AnimModel_FindAnimation(&mCharacters[c].mAnim, RESOURCE_BCA0, mCharacters[c].mAnimId)->mFinished) {
-            mCharacters[c].Character::BlendToAnimation(
-                RESOURCE_BCA0, ResourceSet_FindIndexByName((void *)mCharacters[c].mAnim.mUnknown04, RESOURCE_BCA0, "idle00"));
+            const char *name = "idle00";
+            int animation = ResourceSet_FindIndexByName((void *)mCharacters[c].mAnim.mUnknown04, RESOURCE_BCA0, name);
+            mCharacters[c].Character::BlendToAnimation(RESOURCE_BCA0, animation);
             mWaiting ^= STEP_ANIMATE;
         }
     }
@@ -1163,8 +1169,9 @@ BOOL RomanceScene::UpdateStep() {
     if (mWaiting & STEP_WALK) {
         int c = GetStep(mScript, mStep)->mWalker;
         if (mCharacters[c].WalkToTarget(mCharacters[c].ScaleBySpeed(0x7A), 0x22, 4)) {
-            mCharacters[c].Character::BlendToAnimation(
-                RESOURCE_BCA0, ResourceSet_FindIndexByName((void *)mCharacters[c].mAnim.mUnknown04, RESOURCE_BCA0, "idle00"));
+            const char *name = "idle00";
+            int animation = ResourceSet_FindIndexByName((void *)mCharacters[c].mAnim.mUnknown04, RESOURCE_BCA0, name);
+            mCharacters[c].Character::BlendToAnimation(RESOURCE_BCA0, animation);
             mWaiting ^= STEP_WALK;
         }
         mCharacters[c].MoveAlongAngle();
@@ -1173,8 +1180,9 @@ BOOL RomanceScene::UpdateStep() {
     if (mWaiting & STEP_TURN) {
         int c = GetStep(mScript, mStep)->mTurner;
         if (mCharacters[c].TurnToWalkTarget(0x180, 0)) {
-            mCharacters[c].Character::BlendToAnimation(
-                RESOURCE_BCA0, ResourceSet_FindIndexByName((void *)mCharacters[c].mAnim.mUnknown04, RESOURCE_BCA0, "idle00"));
+            const char *name = "idle00";
+            int animation = ResourceSet_FindIndexByName((void *)mCharacters[c].mAnim.mUnknown04, RESOURCE_BCA0, name);
+            mCharacters[c].Character::BlendToAnimation(RESOURCE_BCA0, animation);
             mWaiting ^= STEP_TURN;
         }
         mCharacters[c].MoveAlongAngle();
@@ -1193,7 +1201,7 @@ BOOL RomanceScene::UpdateStep() {
 
 // Goes on to the next step, or at the script's end applies the answer and leaves
 void RomanceScene::NextStep() {
-    if (mNextStep < sScripts[mScript].mCount - 1) {
+    if (mNextStep < sRomanceScripts[mScript].mCount - 1) {
         mNextStep++;
         mStepPending = TRUE;
         return;
