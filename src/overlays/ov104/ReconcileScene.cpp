@@ -286,12 +286,18 @@ void ReconcileScene::Finish() {
 }
 
 static inline int GetTroubleKind(SavedCharacter *character) {
-    return gTroubleInfoTables[character->mTroubleCategory][character->mTroubleId].mKind;
+    u8 id = character->mTroubleId;
+    u8 category = character->mTroubleCategory;
+    int offset = id * sizeof(TroubleInfo);
+    const TroubleInfo *row = gTroubleInfoTables[category];
+    return reinterpret_cast<const TroubleInfo *>(reinterpret_cast<const u8 *>(row) + offset)->mKind;
 }
 
 // Lovers and spouses who made up are that again, and the trouble of the second ends (kind 11) or goes (kind 9 for
 // lovers, 10 for spouses). Otherwise they are ex-lovers or divorced, and the second gets heartbreak (category 4,
 // id 1 or 2) over the first, unless it has a trouble that keeps it
+#pragma push
+#pragma opt_dead_assignments off
 void ReconcileScene::ApplyOutcome(BOOL madeUp) {
     int id = 0xFF;
     BOOL parted = FALSE;
@@ -354,7 +360,7 @@ void ReconcileScene::ApplyOutcome(BOOL madeUp) {
     mCharacters[1].mSatisfyMeter = 0;
     if (mCharacters[1].IsLongActPaired()) {
         SavedCharacter partner;
-        u8 index = mCharacters[1].mLongActPartner;
+        s16 index = mCharacters[1].mLongActPartner;
         if (mCharacters[0].mIndex == (u16)index) {
             mCharacters[0].ClearLongAct();
         } else {
@@ -366,6 +372,7 @@ void ReconcileScene::ApplyOutcome(BOOL madeUp) {
     }
     mCharacters[1].ClearLongAct();
 }
+#pragma pop
 
 // Back from the touch scene, the two it left; otherwise two of the saved characters at random
 void ReconcileScene::ChooseCharacters(int *first, int *second) {

@@ -1243,15 +1243,21 @@ void RomanceScene::FindPartners() {
 }
 
 // The answer of the second to the first
+#pragma push
+#pragma opt_dead_assignments off
 void RomanceScene::DecideAnswer(BOOL *rejected, BOOL *outright) {
     *outright = FALSE;
     int rank = mCharacters[0].mRelationRank[mCharacters[1].mIndex];
     int meter = mCharacters[1].mRelationMeter[mCharacters[0].mIndex];
     if (rank == RELATION_FRIENDS || rank == RELATION_BEST_FRIENDS) {
+        int pair = mCharacters[1].GetPersonalityPairValue(mCharacters[0].mPersonality, mCharacters[1].mPersonality);
         int half = meter / 2;
-        int chance = mCharacters[1].GetPersonalityPairValue(mCharacters[0].mPersonality, mCharacters[1].mPersonality) / 5 - 10 +
-                     half * half / 100;
-        int kind = gTroubleInfoTables[mCharacters[1].mTroubleCategory][mCharacters[1].mTroubleId].kind;
+        int chance = pair / 5 - 10 + half * half / 100;
+        u8 id = mCharacters[1].mTroubleId;
+        u8 category = mCharacters[1].mTroubleCategory;
+        int offset = id * sizeof(TroubleInfo);
+        const TroubleInfo *row = gTroubleInfoTables[category];
+        int kind = reinterpret_cast<const TroubleInfo *>(reinterpret_cast<const u8 *>(row) + offset)->kind;
         if (kind == 11) {
             chance += 20;
         }
@@ -1271,11 +1277,13 @@ void RomanceScene::DecideAnswer(BOOL *rejected, BOOL *outright) {
         }
     } else if (rank == RELATION_LOVERS || rank == RELATION_SPOUSES) {
         *rejected = FALSE;
-    } else if (rank == RELATION_NONE || rank == RELATION_EX_LOVERS || (rank >= RELATION_DIVORCED && rank <= RELATION_SPOUSES_FIGHTING)) {
+    } else if (rank == RELATION_NONE || rank == RELATION_EX_LOVERS ||
+               static_cast<unsigned int>(rank - RELATION_DIVORCED) <= RELATION_SPOUSES_FIGHTING - RELATION_DIVORCED) {
         *rejected = TRUE;
         *outright = TRUE;
     }
 }
+#pragma pop
 
 // The lovers the two leave: each such partner is now an ex, heartbroken, and its long activity ends
 void RomanceScene::EndPartnerships() {
