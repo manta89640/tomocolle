@@ -5249,8 +5249,7 @@ void InteractionPresentPage::Draw() {
 
 void InteractionListPage::Init(InteractionContext *context, int *charOffset) {
     mContext = context;
-    mNextState = STATE_NONE;
-    mState = STATE_NONE;
+    mState = mNextState = STATE_NONE;
     mMode = MODE_GIVE;
     mTab = 0;
     mActive = TRUE;
@@ -7447,8 +7446,8 @@ void InteractionProfilePage::Draw() {
     for (int i = 0; i < 5; i++) {
         mGroupTitles[i].Draw();
     }
-    mText8920.Draw();
-    mTextD060.Draw();
+    mRelationsTitle.Draw();
+    mNoRelationsMessage.Draw();
 }
 
 // The trouble meter while the character has a trouble that progresses, else the satisfaction meter
@@ -7651,9 +7650,9 @@ void InteractionProfilePage::ShowRelationsTitle() {
     mTitle.SetStringArg(name, 0);
     ClearMessageText(&mTitle);
     mTitle.DrawAll();
-    mText8920.mMessage = 19;
-    ClearMessageText(&mText8920);
-    mText8920.DrawAll();
+    mRelationsTitle.mMessage = 19;
+    ClearMessageText(&mRelationsTitle);
+    mRelationsTitle.DrawAll();
 }
 
 void InteractionProfilePage::ShowProfile() {
@@ -7704,8 +7703,8 @@ void InteractionProfilePage::ShowProfileScreen() {
         mRelationNames[i].mSprite.mVisible = FALSE;
         mRelationTexts[i].mSprite.mVisible = FALSE;
     }
-    mText8920.mSprite.mVisible = FALSE;
-    mTextD060.mSprite.mVisible = FALSE;
+    mRelationsTitle.mSprite.mVisible = FALSE;
+    mNoRelationsMessage.mSprite.mVisible = FALSE;
     ScreenLoader_LoadFile(&gScreenLoader, "SMT:/BG_up.nsc", 0x100, 0, 0, 0, 0, -1);
     mFirstGroup = 0;
     mPage = 0;
@@ -7748,7 +7747,7 @@ void InteractionProfilePage::ShowRelationsScreen() {
         mRelationNames[i].mSprite.mVisible = FALSE;
         mRelationTexts[i].mSprite.mVisible = FALSE;
     }
-    mText8920.mSprite.mVisible = FALSE;
+    mRelationsTitle.mSprite.mVisible = FALSE;
     ScreenLoader_LoadFile(&gScreenLoader, "SMT:/BG_relation.nsc", 0x100, 0, 0, 0, 0, -1);
 }
 
@@ -7764,7 +7763,7 @@ void InteractionProfilePage::UpdateRelations() {
     mScreen = SCREEN_PROFILE;
     int titles = 0;
     mFirstGroup = mGroups[mPage];
-    mText8920.mSprite.mVisible = TRUE;
+    mRelationsTitle.mSprite.mVisible = TRUE;
     SetCanvasPosition(&mGroupTitles[titles], sFirstGroupTitlePosition);
     mGroupTitles[titles].mSprite.mVisible = TRUE;
     mGroupTitles[titles].mMessage = sGroupTitleMessages[mFirstGroup];
@@ -7830,9 +7829,9 @@ void InteractionProfilePage::UpdateRelations() {
 
 void InteractionProfilePage::UpdateNoRelations() {
     mScreen = SCREEN_PROFILE;
-    *(BOOL *)((u8 *)&mTextD060 + 0x64) = TRUE;
-    ClearMessageText(&mTextD060);
-    mTextD060.DrawAll();
+    mNoRelationsMessage.mSprite.mVisible = TRUE;
+    ClearMessageText(&mNoRelationsMessage);
+    mNoRelationsMessage.DrawAll();
 }
 
 // L and R: the next screen, after the last the profile again
@@ -9147,9 +9146,9 @@ void InteractionCharacter::UpdateStates4FTo66() {
             mEntered = FALSE;
             ShowBalloon(3);
             ResetHeadTurn();
-            mUnknown2EA0.x = 0;
-            mUnknown2EA0.z = 0;
-            SetTargetFloorPos(mUnknown2EA0);
+            mRoomCenterTarget.x = 0;
+            mRoomCenterTarget.z = 0;
+            SetTargetFloorPos(mRoomCenterTarget);
             if (!WalkToTarget(ScaleBySpeed(0x7A), 0x22, 4)) {
                 ResetSoundPhase(0);
                 BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
@@ -11337,8 +11336,8 @@ void InteractionCharacter::UpdateStates86ToB2() {
                 PlayAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood], FALSE);
                 UpdateAnimSpeed();
                 ResetSoundPhase(0);
-                mUnknown2EA8 = mContext->mCamera->GetEyeFloorPos();
-                SetTargetFloorPos(mUnknown2EA8);
+                mCameraWalkTarget = mContext->mCamera->GetEyeFloorPos();
+                SetTargetFloorPos(mCameraWalkTarget);
                 mStep = 0;
             }
             return;
@@ -11599,9 +11598,9 @@ void InteractionCharacter::UpdateStates86ToB2() {
             mEntered = FALSE;
             ShowBalloon(3);
             ResetHeadTurn();
-            mUnknown2EA0.x = 0;
-            mUnknown2EA0.z = 0;
-            SetTargetFloorPos(mUnknown2EA0);
+            mRoomCenterTarget.x = 0;
+            mRoomCenterTarget.z = 0;
+            SetTargetFloorPos(mRoomCenterTarget);
             if (!WalkToTarget(ScaleBySpeed(0x7A), 0x22, 4)) {
                 ResetSoundPhase(0);
                 BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
@@ -15302,11 +15301,11 @@ BOOL InteractionCharacter::WalkToMiddleIfAway() {
     fx32 eyeX = gCamera.mEye.x;
     fx32 eyeZ = gCamera.mEye.z;
     if (mPos.x < -FX32_ONE || mPos.x > FX32_ONE || mPos.z < -FX32_ONE || mPos.z > FX32_ONE) {
-        mUnknown2EA0.x = 0;
-        mUnknown2EA0.z = 0;
-        mUnknown2EA8.x = eyeX;
-        mUnknown2EA8.z = eyeZ;
-        SetTargetFloorPos(mUnknown2EA0);
+        mRoomCenterTarget.x = 0;
+        mRoomCenterTarget.z = 0;
+        mCameraWalkTarget.x = eyeX;
+        mCameraWalkTarget.z = eyeZ;
+        SetTargetFloorPos(mRoomCenterTarget);
         away = TRUE;
     }
     return away;
@@ -15318,9 +15317,9 @@ BOOL InteractionCharacter::WalkToCameraIfNotFacing() {
     fx32 eyeX = gCamera.mEye.x;
     fx32 eyeZ = gCamera.mEye.z;
     if (!IsFacingCamera()) {
-        mUnknown2EA8.x = eyeX;
-        mUnknown2EA8.z = eyeZ;
-        SetTargetFloorPos(mUnknown2EA8);
+        mCameraWalkTarget.x = eyeX;
+        mCameraWalkTarget.z = eyeZ;
+        SetTargetFloorPos(mCameraWalkTarget);
         turning = TRUE;
     }
     return turning;

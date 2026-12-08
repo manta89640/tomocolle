@@ -98,9 +98,9 @@ public:
     /* 0x3B3C */ Sprite mHadItemMarks[8];  // One for each of sHadItemMarkItems that it has had
     /* 0x409C */ MessageText mGroupTitles[9];     // The relations screen's group titles (five used)
     /* 0x760C */ ObjTextBox mRelationNames[11];  // and its lines: a name
-    /* 0x8920 */ MessageText mText8920;     // The relations screen's title
+    /* 0x8920 */ MessageText mRelationsTitle;
     /* 0x8F10 */ MessageText mRelationTexts[11];  // and what they are to each other
-    /* 0xD060 */ MessageText mTextD060;     // Message 19 of the relations screen
+    /* 0xD060 */ MessageText mNoRelationsMessage;
     /* 0xD650 */ BOOL mRelationsChanged;      // ShowProfile finds the relations again while it is set (the talk page sets it)
     /* 0xD654 */ InteractionRelation mRelations[100];
     /* 0xE144 */ int mRelationCount;

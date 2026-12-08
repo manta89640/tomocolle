@@ -212,8 +212,8 @@ public:
     /* 0x2E94 */ BOOL mEntered;  // The state has just been set
     /* 0x2E98 */ int mFrame;     // Frames in the state, or in the step
     /* 0x2E9C */ int mWait;      // Frames a step waits
-    /* 0x2EA0 */ FloorPos mUnknown2EA0; // State 0x55 walks to it (the middle of the room, which it sets)
-    /* 0x2EA8 */ FloorPos mUnknown2EA8; // State 0x8F walks to it (0x0217a48c of the context's mUnknown54)
+    /* 0x2EA0 */ FloorPos mRoomCenterTarget;
+    /* 0x2EA8 */ FloorPos mCameraWalkTarget;
     /* 0x2EB0 */ u16 mUnknown2EB0;
     /* 0x2EB2 */ u16 mCameraAngle; // mAngle less the angle to the camera's eye (0x02173f18)
     /* 0x2EB4 */ int mGiftReaction;
