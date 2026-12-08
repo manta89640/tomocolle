@@ -560,6 +560,8 @@ int ResidentInteractionScene::GetLayout(int request) {
 
 // Loads the upper screen's backgrounds and sprites of a layout (request 1 to 4: LAYOUT_SMT_UP to LAYOUT_SMT_DOWN)
 // over the state InitLowerScreen saved, and returns the layout
+#pragma push
+#pragma opt_propagation off
 int ResidentInteractionScene::LoadLayout(int request) {
     int layout = LAYOUT_SMT_UP;
     switch (request) {
@@ -640,7 +642,7 @@ int ResidentInteractionScene::LoadLayout(int request) {
         gScreenControl.mUnknown44Changed = TRUE;
         layout = LAYOUT_KEYBOARD;
         break;
-    case 4:
+    case 4: {
         GraphicsManager_RestoreState(gGraphicsManager, mSavedGraphics, 0x3F00);
         ScreenLoader_SetScrollX(&gScreenLoader, 0x100, 0);
         PaletteLoader_LoadFile(&gPaletteLoader, "SMT:/BG_down.ncl", 0x2F00, -1, -1, -1);
@@ -651,15 +653,19 @@ int ResidentInteractionScene::LoadLayout(int request) {
         ScreenLoader_SetScrollX(&gScreenLoader, 0x2F00, 0);
         ScreenLoader_SetScrollY(&gScreenLoader, 0x2F00, 0);
         PaletteLoader_LoadFile(&gPaletteLoader, "SMT:/Obj_present.ncl", 0x1000, -1, -1, -1);
-        VramTransferQueue_LoadFile(&gVramTransferQueue, "SMT:/Obj_present.ncg", 0x1000, 0, 0, 0, -1);
+        int offset = 0;
+        int size = offset - 1;
+        VramTransferQueue_LoadFile(&gVramTransferQueue, "SMT:/Obj_present.ncg", 0x1000, offset, offset, offset, size);
         ObjResourceManager_LoadCell(&gObjResourceManager, "SMT:/Obj_present.nce", 0x1000, 4);
         gScreenControl.mUnknown44 = 1;
         gScreenControl.mUnknown44Changed = TRUE;
         layout = LAYOUT_SMT_DOWN;
         break;
     }
+    }
     return layout;
 }
+#pragma pop
 
 // For the first nine frames the room and the character are updated from here as well
 void ResidentInteractionScene::Draw() {
