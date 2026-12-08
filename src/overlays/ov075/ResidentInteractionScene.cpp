@@ -2378,7 +2378,7 @@ void InteractionTouchPage::UpdateStart() {
         SetState(STATE_WAIT_IDLE);
         break;
     case 12:
-        mCharacter->SetState(0xC6);
+        mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_INTRODUCTION);
         mCharacter->mUnknown054Bit20 = (u8)(mCharacter->mUnknown054Bit20 + 1);
         mStep = 0;
         SetState(STATE_MESSAGES_0);
@@ -3600,18 +3600,18 @@ void InteractionTalkPage::UpdateStart() {
     case 4:
         switch (gSceneMemory.mTutorialStep) {
         case 9:
-            mContext->mCharacter->SetState(0xC7);
+            mContext->mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_LONELY);
             mStep = 0;
             mNextState = STATE_LEAVE_A;
             break;
         case 17:
-            mContext->mCharacter->SetState(0xCB);
+            mContext->mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_FIRST_HUNGER);
             mStep = 0;
             mNextState = STATE_LEAVE_B;
             break;
         case 22:
             mContext->mCharacter->ChooseAfterTouch();
-            mContext->mCharacter->SetState(0xCE);
+            mContext->mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_HUNGER_REMINDER);
             if (!mUnknown1C10) {
                 mResult = 0;
             } else {
@@ -4094,7 +4094,7 @@ void InteractionTalkPage::UpdateWaitCharacter() {
 void InteractionTalkPage::UpdateLeaveA() {
     switch (mStep) {
     case 0:
-        if (mContext->mCharacter->mState != 0xC9) {
+        if (mContext->mCharacter->mState != InteractionCharacter::STATE_TUTORIAL_LONELY_DONE) {
             return;
         }
         mContext->mCharacter->SetState(0);
@@ -4113,7 +4113,7 @@ void InteractionTalkPage::UpdateLeaveA() {
 void InteractionTalkPage::UpdateLeaveB() {
     switch (mStep) {
     case 0:
-        if (mContext->mCharacter->mState != 0xCD) {
+        if (mContext->mCharacter->mState != InteractionCharacter::STATE_TUTORIAL_FIRST_HUNGER_DONE) {
             return;
         }
         mContext->mCharacter->SetState(0);
@@ -4693,11 +4693,11 @@ void InteractionGiftPage::UpdateLeaveA() {
         mStep++;
         break;
     case 1:
-        mContext->mCharacter->SetState(0xD0);
+        mContext->mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_VISIT_NEIGHBOR);
         mStep++;
         break;
     case 2:
-        if (mContext->mCharacter->mState != 0xD1) {
+        if (mContext->mCharacter->mState != InteractionCharacter::STATE_TUTORIAL_VISIT_NEIGHBOR_DONE) {
             return;
         }
         gSceneManager.RequestScene(0x69);
@@ -4849,7 +4849,7 @@ void InteractionGiftPage::StartCharacterReaction() {
         mCharacter->SetState(0x34);
         break;
     case 17:
-        mCharacter->SetState(0xCA);
+        mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_NEW_NEIGHBOR);
         break;
     default:
         mCharacter->SetState(0x31);
@@ -8257,8 +8257,8 @@ void InteractionCharacter::UpdateState() {
         UpdateGameAndPresentStates();
     } else if (mState <= 0xC5) {
         UpdateGiftFollowUpStates();
-    } else if (mState <= 0xD1) {
-        UpdateStatesC6ToD1();
+    } else if (mState <= STATE_TUTORIAL_VISIT_NEIGHBOR_DONE) {
+        UpdateOpeningTutorialStates();
     }
     mFrame++;
 }
@@ -12768,6 +12768,230 @@ void Model_SetAlpha(Model *model, int alpha);
 }
 
 #define RESOURCE_BTA0 0x30415442 // Texture SRT animation
+
+static inline void BeginTutorialDialogue(InteractionCharacter *character, int turnState) {
+    character->mEntered = FALSE;
+    character->UpdateCameraAngle();
+    if (character->IsFacingCamera()) {
+        character->BlendToNamedAnimation(sWaitAnimations[ToPersonalityKind(character->mPersonality)][character->mMood]);
+        character->UpdateAnimSpeed();
+        character->TurnHeadToCamera();
+    } else {
+        character->SetState(turnState);
+    }
+}
+
+static inline void BeginTutorialTurn(InteractionCharacter *character, const Camera *camera, FloorPos &target) {
+    character->mEntered = FALSE;
+    character->ResetHeadTurn();
+    character->BlendToNamedAnimation(sWalkAnimations[ToPersonalityKind(character->mPersonality)][character->mMood]);
+    character->UpdateAnimSpeed();
+    character->ResetSoundPhase(0);
+    character->UpdateSpeedScales();
+    target.x = camera->mEye.x;
+    target.z = camera->mEye.z;
+    character->SetTargetFloorPos(target);
+}
+
+static inline void TurnForTutorialDialogue(InteractionCharacter *character, int dialogueState) {
+    if (character->TurnToWalkTarget(0x280, 0)) {
+        character->SetState(dialogueState);
+    }
+    character->MoveAlongAngle();
+    character->PlaySoundOnce(1, 0, 26);
+}
+
+void InteractionCharacter::UpdateOpeningTutorialStates() {
+    FloorPos cameraTarget;
+    const Camera *camera = &gCamera;
+    switch (mState) {
+    case STATE_TUTORIAL_INTRODUCTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(8);
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            GetAnimation()->mPlayOnce = FALSE;
+            TurnHeadToCamera();
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame < 30) {
+                return;
+            }
+            PlayAnimation("greet01", TRUE);
+            Speak(2, 101, 1, 0, 0);
+            mStep++;
+            break;
+        case 1:
+            if (GetAnimation()->mFinished) {
+                PlayAnimation("idle00", FALSE);
+                TurnHeadToCamera();
+            }
+            if (!mTtsPlayer->IsEngineIdle()) {
+                return;
+            }
+            SetState(0);
+            break;
+        }
+        break;
+    case STATE_TUTORIAL_LONELY:
+        if (mEntered) {
+            BeginTutorialDialogue(this, STATE_TUTORIAL_TURN_FOR_LONELY);
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame != 30) {
+                return;
+            }
+            Speak(2, 104, 0);
+            mStep++;
+            break;
+        case 1:
+            if (!mTtsPlayer->IsEngineIdle()) {
+                return;
+            }
+            SetState(STATE_TUTORIAL_LONELY_DONE);
+            break;
+        }
+        break;
+    case STATE_TUTORIAL_TURN_FOR_LONELY:
+        if (mEntered) {
+            BeginTutorialTurn(this, camera, cameraTarget);
+            return;
+        }
+        TurnForTutorialDialogue(this, STATE_TUTORIAL_LONELY);
+        break;
+    case STATE_TUTORIAL_LONELY_DONE:
+        if (mEntered) {
+            mEntered = FALSE;
+        }
+        break;
+    case STATE_TUTORIAL_NEW_NEIGHBOR:
+        if (mEntered) {
+            mEntered = FALSE;
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mBlendFrames > 0) {
+                return;
+            }
+            SetFace(2);
+            PlayAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood], FALSE);
+            UpdateAnimSpeed();
+            TurnHeadToCamera();
+            mFrame = 0;
+            mStep++;
+            break;
+        case 1:
+            if (mFrame < 30) {
+                return;
+            }
+            Speak(2, 107, 1, 1, 0);
+            mStep++;
+            break;
+        case 2:
+            if (!mTtsPlayer->IsEngineIdle()) {
+                return;
+            }
+            gSoundManager.StartSeqArc(1, 31, 0);
+            SetFace(2);
+            PlayAnimation("happy00", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            mStep++;
+            break;
+        case 3:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            SetState(0x33);
+            break;
+        }
+        break;
+    case STATE_TUTORIAL_FIRST_HUNGER:
+        if (mEntered) {
+            BeginTutorialDialogue(this, STATE_TUTORIAL_TURN_FOR_FIRST_HUNGER);
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame < 30) {
+                return;
+            }
+            Speak(0, 56, 0);
+            mStep++;
+            break;
+        case 1:
+            if (!mTtsPlayer->IsEngineIdle()) {
+                return;
+            }
+            SetState(STATE_TUTORIAL_FIRST_HUNGER_DONE);
+            break;
+        }
+        break;
+    case STATE_TUTORIAL_TURN_FOR_FIRST_HUNGER:
+        if (mEntered) {
+            BeginTutorialTurn(this, camera, cameraTarget);
+            return;
+        }
+        TurnForTutorialDialogue(this, STATE_TUTORIAL_FIRST_HUNGER);
+        break;
+    case STATE_TUTORIAL_FIRST_HUNGER_DONE:
+        if (mEntered) {
+            mEntered = FALSE;
+        }
+        break;
+    case STATE_TUTORIAL_HUNGER_REMINDER:
+        if (mEntered) {
+            BeginTutorialDialogue(this, STATE_TUTORIAL_TURN_FOR_HUNGER_REMINDER);
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame != 30) {
+                return;
+            }
+            Speak(2, 122, 0);
+            mStep++;
+            break;
+        case 1:
+            if (!mTtsPlayer->IsEngineIdle()) {
+                return;
+            }
+            SetState(0);
+            break;
+        }
+        break;
+    case STATE_TUTORIAL_TURN_FOR_HUNGER_REMINDER:
+        if (mEntered) {
+            BeginTutorialTurn(this, camera, cameraTarget);
+            return;
+        }
+        TurnForTutorialDialogue(this, STATE_TUTORIAL_HUNGER_REMINDER);
+        break;
+    case STATE_TUTORIAL_VISIT_NEIGHBOR:
+        if (mEntered) {
+            mEntered = FALSE;
+            TurnHeadToCamera();
+            Speak(2, 109, 0);
+            return;
+        }
+        if (!mTtsPlayer->IsEngineIdle()) {
+            return;
+        }
+        SetState(STATE_TUTORIAL_VISIT_NEIGHBOR_DONE);
+        break;
+    case STATE_TUTORIAL_VISIT_NEIGHBOR_DONE:
+        if (mEntered) {
+            mEntered = FALSE;
+        }
+        break;
+    }
+}
 
 // The character's state machine: a new state takes effect at the next update, which sees mEntered set
 void InteractionCharacter::SetState(int state) {

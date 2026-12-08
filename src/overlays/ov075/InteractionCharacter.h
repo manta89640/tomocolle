@@ -56,6 +56,21 @@ public:
         ICON_AT_HAND,  // At the right hand
     };
 
+    enum OpeningTutorialState {
+        STATE_TUTORIAL_INTRODUCTION = 0xC6,
+        STATE_TUTORIAL_LONELY = 0xC7,
+        STATE_TUTORIAL_TURN_FOR_LONELY = 0xC8,
+        STATE_TUTORIAL_LONELY_DONE = 0xC9,
+        STATE_TUTORIAL_NEW_NEIGHBOR = 0xCA,
+        STATE_TUTORIAL_FIRST_HUNGER = 0xCB,
+        STATE_TUTORIAL_TURN_FOR_FIRST_HUNGER = 0xCC,
+        STATE_TUTORIAL_FIRST_HUNGER_DONE = 0xCD,
+        STATE_TUTORIAL_HUNGER_REMINDER = 0xCE,
+        STATE_TUTORIAL_TURN_FOR_HUNGER_REMINDER = 0xCF,
+        STATE_TUTORIAL_VISIT_NEIGHBOR = 0xD0,
+        STATE_TUTORIAL_VISIT_NEIGHBOR_DONE = 0xD1,
+    };
+
     void Init(int resourceId, int unk, u32 defaultMii);
     void LoadHeadIcons(ParticleSystem *particles);
     void PlaceHeadIcons();
@@ -85,8 +100,8 @@ public:
     void UpdateStates67To85();
     void UpdateStates86ToB2();
     void UpdateGameAndPresentStates();
-    void UpdateStatesC6ToD1();
     void UpdateGiftFollowUpStates();
+    void UpdateOpeningTutorialStates();
 
     void SetState(int state);
     void PlaceHeldItem();
