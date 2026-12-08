@@ -25,7 +25,7 @@ public:
         STATE_CHOOSE = 3,
         STATE_OPEN = 4,
         STATE_RISE = 5,
-        STATE_GIVE = 6,
+        STATE_AWARD_PRIZE = 6,
         STATE_END = 7,
         STATE_WAIT_MESSAGES = 8,
         STATE_DONE = 9,
@@ -39,7 +39,7 @@ public:
     void UpdateChoose();
     void UpdateOpen();
     void UpdateRise();
-    void UpdateGive();
+    void UpdateAwardPrize();
     void UpdateEnd();
     void UpdateWaitMessages();
     void Draw();

@@ -4977,8 +4977,8 @@ void InteractionPresentPage::Update() {
     case STATE_RISE:
         UpdateRise();
         break;
-    case STATE_GIVE:
-        UpdateGive();
+    case STATE_AWARD_PRIZE:
+        UpdateAwardPrize();
         break;
     case STATE_END:
         UpdateEnd();
@@ -5169,7 +5169,57 @@ void InteractionPresentPage::UpdateRise() {
     }
     mFrames = 0;
     mWaitFrames = 30;
-    mNextState = STATE_GIVE;
+    mNextState = STATE_AWARD_PRIZE;
+}
+
+static inline void GetPrizeIconDirection(FloorPos &delta, FloorPos camera, const VecFx32 &prize) {
+    camera.x -= prize.x;
+    camera.z -= prize.z;
+    delta = camera;
+}
+
+static inline void GetPrizeIconDirection(FloorPos &delta, const VecFx32 &camera, const VecFx32 &prize) {
+    FloorPos origin = {camera.x, camera.z};
+    GetPrizeIconDirection(delta, origin, prize);
+}
+
+void InteractionPresentPage::UpdateAwardPrize() {
+    if (++mFrames < mWaitFrames) {
+        return;
+    }
+    mContext->mInventory->mItems[mItems[mChosenBox]].Add(1);
+    wchar_t itemName[21];
+    MI_CpuClear16(itemName, sizeof(itemName));
+    wcscpy(itemName, mContext->mItemMessages->GetText(mItems[mChosenBox]));
+    mContext->mSpeechWindow->SetStringArg(itemName, 0);
+    mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+    mContext->mSpeechWindow->mText[0].mHAlign = 1;
+    mContext->mSpeechWindow->Show(456, 2, 120);
+    BOOL valuable = FALSE;
+    u16 id = mItems[mChosenBox];
+    if (gGoodsTable[id].mPrice >= 10000) {
+        gSoundManager.StartSeqArc(1, 10, 8);
+        valuable = TRUE;
+    } else {
+        gSoundManager.StartSeqArc(1, 10, 7);
+    }
+    if (valuable || mAlwaysShowPrizeIcon) {
+        VecFx32 camera = mContext->mCamera->mPosition;
+        FloorPos delta;
+        GetPrizeIconDirection(delta, camera, mItemModels[mChosenBox]->mPosition);
+        u16 angle = FX_Atan2Idx(delta.z, delta.x);
+        VecFx32 position = mItemModels[mChosenBox]->mPosition;
+        mContext->mHeadIcon->SetPos(position.x, position.y, position.z);
+        mContext->mHeadIcon->mAngle = angle;
+        HeadIcon *icon = mContext->mHeadIcon;
+        icon->Show();
+        icon->mIconId = 2;
+        icon->Reload();
+        mContext->mHeadIcon->SetMode(3);
+    }
+    mFrames = 0;
+    mStep = 0;
+    mNextState = STATE_END;
 }
 
 void InteractionPresentPage::UpdateEnd() {
