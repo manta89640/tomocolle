@@ -85,8 +85,8 @@ public:
     void UpdateStates67To85();
     void UpdateStates86ToB2();
     void UpdateStatesB3ToBC();
-    void UpdateStatesBDToC5();
     void UpdateStatesC6ToD1();
+    void UpdateGiftFollowUpStates();
 
     void SetState(int state);
     void PlaceHeldItem();

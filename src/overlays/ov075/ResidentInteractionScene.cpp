@@ -8256,7 +8256,7 @@ void InteractionCharacter::UpdateState() {
     } else if (mState <= 0xBC) {
         UpdateStatesB3ToBC();
     } else if (mState <= 0xC5) {
-        UpdateStatesBDToC5();
+        UpdateGiftFollowUpStates();
     } else if (mState <= 0xD1) {
         UpdateStatesC6ToD1();
     }
@@ -11121,6 +11121,108 @@ void InteractionCharacter::UpdateStates67To85() {
             }
             SetState(0x33);
             break;
+        }
+        break;
+    }
+}
+
+static inline void BeginGiftFollowUp(InteractionCharacter *character) {
+    character->mEntered = FALSE;
+    character->SetFace(8);
+    character->BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[character->mPersonality]][character->mMood]);
+    character->UpdateAnimSpeed();
+    character->GetAnimation()->mPlayOnce = FALSE;
+    character->TurnHeadToCamera();
+    character->mFrame = 0;
+    character->mStep = 0;
+}
+
+static inline void UpdateGiftFollowUpSpeech(InteractionCharacter *character, int message) {
+    switch (character->mStep) {
+    case 0:
+        character->mWait = 40;
+        if (character->mFrame < character->mWait) {
+            return;
+        }
+        character->mStep++;
+        character->Speak(0, message, 0);
+        break;
+    case 1:
+        if (!character->mTtsPlayer->IsEngineIdle()) {
+            return;
+        }
+        character->SetState(0x33);
+        break;
+    }
+}
+
+void InteractionCharacter::UpdateGiftFollowUpStates() {
+    switch (mState) {
+    case 0xBD:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        UpdateGiftFollowUpSpeech(this, 0x1D0);
+        break;
+    case 0xBE:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        UpdateGiftFollowUpSpeech(this, 0x1D2);
+        break;
+    case 0xBF:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        UpdateGiftFollowUpSpeech(this, 0x1D4);
+        break;
+    case 0xC0:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        SetState(0x33);
+        break;
+    case 0xC1:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        UpdateGiftFollowUpSpeech(this, 0x1D8);
+        break;
+    case 0xC2:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        UpdateGiftFollowUpSpeech(this, 0x1DA);
+        break;
+    case 0xC3:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        if (mFrame < 60) {
+            return;
+        }
+        SetState(0x33);
+        break;
+    case 0xC4:
+        if (mEntered) {
+            BeginGiftFollowUp(this);
+            return;
+        }
+        if (mFrame < 60) {
+            return;
+        }
+        SetState(0x33);
+        break;
+    case 0xC5:
+        if (mEntered) {
+            mEntered = FALSE;
         }
         break;
     }
