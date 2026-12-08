@@ -21,9 +21,9 @@ public:
         STATE_START = 1,             // 0x02153644
         STATE_ANSWER = 2,            // 0x021538D4
         STATE_SECOND_ANSWER = 3,     // Kept for the next scene (its second answer byte)
-        STATE_FIRST_OF_TWO = 4,      // Kept for the next scene, then the second question
-        STATE_SECOND_OF_TWO = 5,
-        STATE_YES_NO = 6,
+        STATE_CHOOSE_CONFESSION_STYLE = 4,
+        STATE_CHOOSE_CONFESSION_LOCATION = 5,
+        STATE_ASK_ABOUT_CONFESSION_OUTFIT = 6,
         STATE_TROUBLE_ANSWER = 7,    // The answer ends the trouble and starts another
         STATE_WAIT_QUESTION = 8,     // Waits for the character's state 0xAC, then asks
         STATE_RELATION_ANSWER = 9,   // The answer changes the character's relation with the trouble's target
@@ -42,9 +42,9 @@ public:
     void UpdateStart();
     void UpdateAnswer();
     void UpdateSecondAnswer();
-    void UpdateFirstOfTwo();
-    void UpdateSecondOfTwo();
-    void UpdateYesNo();
+    void UpdateConfessionStyleChoice();
+    void UpdateConfessionLocationChoice();
+    void UpdateConfessionOutfitPrompt();
     void UpdateTroubleAnswer();
     void UpdateWaitQuestion();
     void UpdateRelationAnswer();

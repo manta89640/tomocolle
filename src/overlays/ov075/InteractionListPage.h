@@ -75,7 +75,7 @@ public:
         MODE_GIVE = 0,            // Something to give the character
         MODE_GIVE_FROM_SHOP = 1,  // The same, back from a shop: the item bought (gSceneScratch) is chosen
         MODE_DRESS = 2,           // Clothes of the character's to dress it in (its state 0x55 then)
-        MODE_DRESS_2 = 3,         // The same, its state 0x9A then
+        MODE_CONFESSION_OUTFIT = 3,
     };
     // mState, mNextState
     enum State {

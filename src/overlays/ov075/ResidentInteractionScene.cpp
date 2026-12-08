@@ -1076,8 +1076,8 @@ void InteractionPages::Update() {
         case PAGE_LIST_DRESS:
             UpdateListDressPage();
             break;
-        case PAGE_LIST_DRESS_2:
-            UpdateListDress2Page();
+        case PAGE_CONFESSION_OUTFIT:
+            UpdateConfessionOutfitPage();
             break;
         case PAGE_KEYBOARD:
             UpdateKeyboardPage();
@@ -1317,13 +1317,13 @@ void InteractionPages::UpdateTalkPage() {
         mNextPage = PAGE_KEYBOARD;
         break;
     case 5:
-        mListPage.mMode = InteractionListPage::MODE_DRESS_2;
+        mListPage.mMode = InteractionListPage::MODE_CONFESSION_OUTFIT;
         mListPage.mTab = 0;
         mListPage.mNextState = InteractionListPage::STATE_OPEN;
         mWaitingForLayout = TRUE;
         mRequestedLayout = 2;
         mListFrame = 1;
-        mNextPage = PAGE_LIST_DRESS_2;
+        mNextPage = PAGE_CONFESSION_OUTFIT;
         break;
     case 6:
         mProfilePage.ShowProfile();
@@ -1503,7 +1503,7 @@ void InteractionPages::UpdateListDressPage() {
     mNextPage = PAGE_TOUCH;
 }
 
-void InteractionPages::UpdateListDress2Page() {
+void InteractionPages::UpdateConfessionOutfitPage() {
     mListPage.Update();
     if (mListPage.mState == InteractionListPage::STATE_CHOSEN) {
         mRequestedLayout = 1;
@@ -1841,7 +1841,7 @@ void InteractionPages::Draw() {
     case PAGE_LIST_GIVE:
     case PAGE_LIST_GIVE_FROM_SHOP:
     case PAGE_LIST_DRESS:
-    case PAGE_LIST_DRESS_2:
+    case PAGE_CONFESSION_OUTFIT:
         mListPage.Draw();
         break;
     case PAGE_KEYBOARD:
@@ -3504,14 +3504,14 @@ void InteractionTalkPage::Update() {
     case STATE_SECOND_ANSWER:
         UpdateSecondAnswer();
         break;
-    case STATE_FIRST_OF_TWO:
-        UpdateFirstOfTwo();
+    case STATE_CHOOSE_CONFESSION_STYLE:
+        UpdateConfessionStyleChoice();
         break;
-    case STATE_SECOND_OF_TWO:
-        UpdateSecondOfTwo();
+    case STATE_CHOOSE_CONFESSION_LOCATION:
+        UpdateConfessionLocationChoice();
         break;
-    case STATE_YES_NO:
-        UpdateYesNo();
+    case STATE_ASK_ABOUT_CONFESSION_OUTFIT:
+        UpdateConfessionOutfitPrompt();
         break;
     case STATE_TROUBLE_ANSWER:
         UpdateTroubleAnswer();
@@ -3690,7 +3690,7 @@ void InteractionTalkPage::UpdateAnswer() {
             mChoices.SetChoices(13);
             mChoices.Open();
             mContext->mCharacter->SetState(0x95);
-            mNextState = STATE_FIRST_OF_TWO;
+            mNextState = STATE_CHOOSE_CONFESSION_STYLE;
             break;
         case 1:
             mChoices.SetChoices(16);
@@ -3813,7 +3813,7 @@ void InteractionTalkPage::UpdateSecondAnswer() {
     mNextState = STATE_DONE;
 }
 
-void InteractionTalkPage::UpdateFirstOfTwo() {
+void InteractionTalkPage::UpdateConfessionStyleChoice() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         MI_CpuFill8(&gSceneScratch, 0, 100);
@@ -3828,10 +3828,10 @@ void InteractionTalkPage::UpdateFirstOfTwo() {
     mContext->mCharacter->SetState(0x96);
     mChoices.SetChoices(14);
     mChoices.Open();
-    mNextState = STATE_SECOND_OF_TWO;
+    mNextState = STATE_CHOOSE_CONFESSION_LOCATION;
 }
 
-void InteractionTalkPage::UpdateSecondOfTwo() {
+void InteractionTalkPage::UpdateConfessionLocationChoice() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         GetSceneMemory().mTalkAnswers[1] = mChoices.mPressed;
@@ -3845,10 +3845,10 @@ void InteractionTalkPage::UpdateSecondOfTwo() {
     mContext->mCharacter->SetState(0x97);
     mChoices.SetChoices(15);
     mChoices.Open();
-    mNextState = STATE_YES_NO;
+    mNextState = STATE_ASK_ABOUT_CONFESSION_OUTFIT;
 }
 
-void InteractionTalkPage::UpdateYesNo() {
+void InteractionTalkPage::UpdateConfessionOutfitPrompt() {
     mChoices.Update();
     if (mChoices.mPressed != -1) {
         mChoices.mAnswer = mChoices.mPressed;
@@ -5393,17 +5393,18 @@ void InteractionListPage::Open() {
         if (mMode == MODE_GIVE_FROM_SHOP) {
             mContext->mCharacter->SetState(0);
             u16 *bought = &gSceneScratch.mShopItem;
-            int item = *bought;
+            const u16 boughtId = *bought;
+            int item = boughtId;
             int shownTab = mTab;
             if (item != 0xFFFF) {
                 switch (shownTab) {
                 case 0:
-                    filterTab = InteractionGoodsTabs::FindTab(GetGoodsInfo(item)->mFlags);
+                    filterTab = InteractionGoodsTabs::FindTab(GetGoodsInfo(static_cast<u16>(item))->mFlags);
                     break;
                 case 1:
                     break;
                 case 2:
-                    filterTab = InteractionClothesTabs::FindTab(GetClothesInfo(item)->mKind);
+                    filterTab = InteractionClothesTabs::FindTab(GetClothesInfo(static_cast<u16>(item))->mKind);
                     break;
                 case 3:
                     break;
@@ -5411,7 +5412,7 @@ void InteractionListPage::Open() {
             }
             ShowList(shownTab, filterTab);
             if (item != 0xFFFF) {
-                int index = mList.FindItem(item);
+                int index = mList.FindItem(boughtId);
                 if (index != -1) {
                     mList.Select(index);
                     mList.ScrollToSelected();
@@ -5423,6 +5424,7 @@ void InteractionListPage::Open() {
             if (character->mTroubleState == 2) {
                 switch (character->mTroubleCategory) {
                 case 0:
+                    tab = 0;
                     break;
                 case 1:
                     tab = 1;
@@ -5445,7 +5447,7 @@ void InteractionListPage::Open() {
         break;
     }
     case MODE_DRESS:
-    case MODE_DRESS_2: {
+    case MODE_CONFESSION_OUTFIT: {
         wchar_t name[12];
         MiiData_GetName(mContext->mCharacter, name);
         mTitle.SetStringArg(name, 0);
@@ -5453,7 +5455,11 @@ void InteractionListPage::Open() {
         NNS_G2dCharCanvasClear(&mTitle.mCanvas, 0);
         mTitle.DrawAll();
         mShopButton.mVisible = FALSE;
-        mCloseButton.mVisible = mMode == MODE_DRESS ? TRUE : FALSE;
+        if (mMode == MODE_DRESS) {
+            mCloseButton.mVisible = TRUE;
+        } else {
+            mCloseButton.mVisible = FALSE;
+        }
         mListTabs.SetVisible(FALSE);
         mGoodsTabs.SetVisible(FALSE);
         mClothesTabs.SetVisible(TRUE);
@@ -5505,7 +5511,7 @@ void InteractionListPage::Choose() {
             mList.SetItems(mItems, mItemCount);
             break;
         case MODE_DRESS:
-        case MODE_DRESS_2:
+        case MODE_CONFESSION_OUTFIT:
             mOwnClothes.GetOwned(mItems, &mItemCount, mClothesTabs.GetKind());
             mList.SetItems(mItems, mItemCount);
             break;
@@ -5545,7 +5551,7 @@ void InteractionListPage::Choose() {
                 mContext->mCharacter->AddUnknown1C4Once2();
                 mContext->mCharacter->SetState(0x55);
                 break;
-            case MODE_DRESS_2:
+            case MODE_CONFESSION_OUTFIT:
                 mContext->mCharacter->mClothesId = (u16)mChosenId;
                 mContext->mCharacter->AddUnknown1C4Once2();
                 mContext->mCharacter->SetState(0x9A);
@@ -5645,7 +5651,11 @@ void InteractionListPage::ShowList(int tab, int filterTab) {
         mList.SetMessageFile(mContext->mItemMessages);
         mList.mMarkKind = InteractionListView::MARK_ITEMS;
         mList.SetItems(mItems, mItemCount);
-        mShopButton.mVisible = mContext->mSceneId == 0x40 ? TRUE : FALSE;
+        if (mContext->mSceneId == 0x40) {
+            mShopButton.mVisible = TRUE;
+        } else {
+            mShopButton.mVisible = FALSE;
+        }
         mGift.Set(0, 0);
         break;
     case 1:
@@ -5666,7 +5676,11 @@ void InteractionListPage::ShowList(int tab, int filterTab) {
         mList.SetMessageFile(mContext->mCostumeMessages);
         mList.mMarkKind = InteractionListView::MARK_CLOTHES;
         mList.SetItems(mItems, mItemCount);
-        mShopButton.mVisible = gIslandState.GetUnknown44(10) ? TRUE : FALSE;
+        if (gIslandState.GetUnknown44(10)) {
+            mShopButton.mVisible = TRUE;
+        } else {
+            mShopButton.mVisible = FALSE;
+        }
         mGift.Set(1, 0);
         break;
     case 3:
@@ -5676,7 +5690,11 @@ void InteractionListPage::ShowList(int tab, int filterTab) {
         mList.SetMessageFile(mContext->mRoomMessages);
         mList.mMarkKind = InteractionListView::MARK_INTERIORS;
         mList.SetItems(mItems, mItemCount);
-        mShopButton.mVisible = gIslandState.GetUnknown44(11) ? TRUE : FALSE;
+        if (gIslandState.GetUnknown44(11)) {
+            mShopButton.mVisible = TRUE;
+        } else {
+            mShopButton.mVisible = FALSE;
+        }
         mGift.Set(2, 0);
         break;
     }

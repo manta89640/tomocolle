@@ -27,7 +27,7 @@ public:
         PAGE_LIST_GIVE = 4,           // mListPage, in the mode of the page less 4
         PAGE_LIST_GIVE_FROM_SHOP = 5,
         PAGE_LIST_DRESS = 6,
-        PAGE_LIST_DRESS_2 = 7,
+        PAGE_CONFESSION_OUTFIT = 7,
         PAGE_KEYBOARD = 8,            // mKeyboardPage
         PAGE_OPTIONS = 9,             // mOptionPage
     };
@@ -41,7 +41,7 @@ public:
     void UpdateListGivePage();
     void UpdateListGiveFromShopPage();
     void UpdateListDressPage();
-    void UpdateListDress2Page();
+    void UpdateConfessionOutfitPage();
     void UpdateKeyboardPage();
     void UpdateOptionPage();
     void Start(int entry);
