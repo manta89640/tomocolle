@@ -6212,6 +6212,8 @@ void InteractionButton::SetDone(BOOL done) {
 
 static const u16 sListTabSequences[InteractionListTabs::TAB_COUNT] = {41, 47, 43, 45};
 
+static const ScreenPoint sLevelMeterPosition = {151, 33};
+
 static const u16 sListTabPressedSequences[InteractionListTabs::TAB_COUNT] = {42, 48, 44, 46};
 
 static const ScreenPoint sListTabPositions[InteractionListTabs::TAB_COUNT] = {{23, 13}, {158, 13}, {68, 13}, {113, 13}};
@@ -7142,8 +7144,6 @@ void InteractionSegmentMeter::SetVisible(BOOL visible) {
 }
 
 #define sLevelTextPosition INTERACTION_POOL(ScreenPoint, 0x2C) // TEMP pool
-
-static const ScreenPoint sLevelMeterPosition = {151, 33};
 
 // The profile page's trouble meter stands where the level meter's segments do. A copy made at run time by the file's
 // static initialiser (0x02182aa4), so it is in .data and zero in the ROM; InteractionProfilePage::Init passes it.
@@ -14981,6 +14981,242 @@ void InteractionCharacter::PlayBiteSound() {
     } else {
         gSoundManager.StartSeqArc(1, 0x21, 3);
     }
+}
+
+enum FavoriteGiftCueKind {
+    FAVORITE_GIFT_PLAY_ANIMATION,
+    FAVORITE_GIFT_START_SLIDE,
+    FAVORITE_GIFT_STOP_SLIDE,
+    FAVORITE_GIFT_START_SPIN,
+    FAVORITE_GIFT_SET_FACE,
+    FAVORITE_GIFT_RESET_HEAD,
+    FAVORITE_GIFT_STOP_HEAD,
+    FAVORITE_GIFT_TURN_HEAD_TO_CAMERA,
+    FAVORITE_GIFT_SNAP_HEAD_TO_CAMERA,
+    FAVORITE_GIFT_DRAW_CHARACTER,
+    FAVORITE_GIFT_SET_CAMERA,
+    FAVORITE_GIFT_SET_CAMERA_AT_NECK,
+    FAVORITE_GIFT_START_CAMERA_MOVE,
+    FAVORITE_GIFT_STOP_CAMERA_MOVE,
+    FAVORITE_GIFT_FINISH,
+};
+
+struct FavoriteGiftCue {
+    int mFrame;
+    FavoriteGiftCueKind mKind;
+    int mArgs[6];
+};
+
+static const FavoriteGiftCue sFavoriteGiftReactionCues[] = {
+    {0, FAVORITE_GIFT_PLAY_ANIMATION, {1, 1, 2, 24, -1, 100}},
+    {0, FAVORITE_GIFT_SET_FACE, {7, 0, 0, 0, 0, 0}},
+    {0, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {12, 70, -800, 12, 70, 0}},
+    {50, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {13, 70, -500, 13, 70, 0}},
+    {95, FAVORITE_GIFT_SET_FACE, {5, 0, 0, 0, 0, 0}},
+    {95, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {16, 65, -200, 16, 65, 0}},
+    {149, FAVORITE_GIFT_SET_FACE, {1, 0, 0, 0, 0, 0}},
+    {149, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {0, -10, -850, 0, 50, 0}},
+    {149, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 1, 45, 200}},
+    {172, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 1, 45, 200}},
+    {195, FAVORITE_GIFT_SET_CAMERA, {-500, 500, -1000, 0, 150, 0}},
+    {195, FAVORITE_GIFT_START_CAMERA_MOVE, {5, 0, 0, 0, 0, 0}},
+    {195, FAVORITE_GIFT_PLAY_ANIMATION, {2, 1, 0, 1, 77, 150}},
+    {255, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 1, 45, 200}},
+    {283, FAVORITE_GIFT_PLAY_ANIMATION, {4, 1, 0, 9, 50, 150}},
+    {300, FAVORITE_GIFT_SET_CAMERA, {200, 170, -850, 0, 170, 0}},
+    {300, FAVORITE_GIFT_START_CAMERA_MOVE, {-5, 2, 0, 0, 0, 0}},
+    {300, FAVORITE_GIFT_PLAY_ANIMATION, {2, 1, 1, 77, 1, 150}},
+    {355, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 1, 45, 200}},
+    {379, FAVORITE_GIFT_PLAY_ANIMATION, {4, 1, 0, 7, -1, 150}},
+    {380, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {200, 400, -1200, 0, 50, 0}},
+    {380, FAVORITE_GIFT_START_CAMERA_MOVE, {3, 1, 0, 0, 0, 0}},
+    {380, FAVORITE_GIFT_PLAY_ANIMATION, {5, 1, 0, 1, -2, 200}},
+    {380, FAVORITE_GIFT_START_SPIN, {1, 2, 0, 0, 0, 0}},
+    {383, FAVORITE_GIFT_TURN_HEAD_TO_CAMERA, {0, 0, 0, 0, 0, 0}},
+    {388, FAVORITE_GIFT_START_SLIDE, {0x8000, 0, 0, 0, 0, 0}},
+    {465, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {0, -20, -1000, 0, 0, 0}},
+    {465, FAVORITE_GIFT_START_CAMERA_MOVE, {0, 0, -1, 0, 0, 0}},
+    {465, FAVORITE_GIFT_RESET_HEAD, {0, 0, 0, 0, 0, 0}},
+    {465, FAVORITE_GIFT_STOP_SLIDE, {0, 0, 0, 0, 0, 0}},
+    {465, FAVORITE_GIFT_PLAY_ANIMATION, {6, 1, 0, 1, 1, 50}},
+    {465, FAVORITE_GIFT_START_SPIN, {0, 10, 0, 0, 0, 0}},
+    {475, FAVORITE_GIFT_PLAY_ANIMATION, {6, 0, 0, 30, 30, 50}},
+    {475, FAVORITE_GIFT_STOP_HEAD, {0, 0, 0, 0, 0, 0}},
+    {478, FAVORITE_GIFT_SET_FACE, {2, 0, 0, 0, 0, 0}},
+    {495, FAVORITE_GIFT_STOP_CAMERA_MOVE, {0, 0, 0, 0, 0, 0}},
+    {516, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {-200, 400, -1000, 0, 0, 0}},
+    {516, FAVORITE_GIFT_START_CAMERA_MOVE, {-3, 1, 0, 0, 0, 0}},
+    {516, FAVORITE_GIFT_PLAY_ANIMATION, {5, 1, 0, 1, -2, 200}},
+    {516, FAVORITE_GIFT_START_SPIN, {0, 2, 0, 0, 0, 0}},
+    {518, FAVORITE_GIFT_SNAP_HEAD_TO_CAMERA, {0, 0, 0, 0, 0, 0}},
+    {529, FAVORITE_GIFT_START_SLIDE, {0x8000, 0, 0, 0, 0, 0}},
+    {529, FAVORITE_GIFT_SET_FACE, {1, 0, 0, 0, 0, 0}},
+    {560, FAVORITE_GIFT_STOP_SLIDE, {0, 0, 0, 0, 0, 0}},
+    {560, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 11, -1, 200}},
+    {560, FAVORITE_GIFT_START_SPIN, {1, 2, 0, 0, 0, 0}},
+    {560, FAVORITE_GIFT_RESET_HEAD, {0, 0, 0, 0, 0, 0}},
+    {565, FAVORITE_GIFT_STOP_HEAD, {0, 0, 0, 0, 0, 0}},
+    {565, FAVORITE_GIFT_SET_CAMERA, {500, 100, -700, 100, 150, 0}},
+    {565, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 1, 20, 11, 100}},
+    {577, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 11, 20, 100}},
+    {580, FAVORITE_GIFT_SET_CAMERA, {-150, 200, -900, 100, 150, 0}},
+    {580, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 1, 20, 11, 100}},
+    {590, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 0, 11, 20, 100}},
+    {600, FAVORITE_GIFT_SET_CAMERA, {400, 800, -400, 100, 150, 0}},
+    {600, FAVORITE_GIFT_PLAY_ANIMATION, {3, 1, 1, 20, 11, 100}},
+    {610, FAVORITE_GIFT_SET_FACE, {2, 0, 0, 0, 0, 0}},
+    {612, FAVORITE_GIFT_PLAY_ANIMATION, {7, 1, 0, 10, 60, 100}},
+    {612, FAVORITE_GIFT_SET_CAMERA_AT_NECK, {0, 50, -350, 0, 50, 0}},
+    {612, FAVORITE_GIFT_START_CAMERA_MOVE, {0, 0, -12, 0, 0, 0}},
+    {650, FAVORITE_GIFT_STOP_CAMERA_MOVE, {0, 0, 0, 0, 0, 0}},
+    {706, FAVORITE_GIFT_FINISH, {0, 0, 0, 0, 0, 0}},
+};
+
+static char sFavoriteGiftAnimations[][12] = {
+    "idle00",
+    "land00",
+    "c_react00",
+    "c_react01",
+    "happy00",
+    "i_walk00",
+    "i_hoist00",
+    "levelup00",
+};
+
+BOOL InteractionCharacter::AdvanceFavoriteGiftReaction(int frame, BOOL *finished) {
+    *finished = FALSE;
+    const FavoriteGiftCue *cue = &sFavoriteGiftReactionCues[mFavoriteGiftCueIndex];
+    if (cue->mFrame > frame) {
+        return FALSE;
+    }
+
+    BOOL advanced = TRUE;
+    switch (cue->mKind) {
+    case FAVORITE_GIFT_PLAY_ANIMATION: {
+        const char *animation = sFavoriteGiftAnimations[cue->mArgs[0]];
+        if (cue->mArgs[1] == 0) {
+            SetNamedAnimation(animation);
+        } else {
+            BlendToNamedAnimation(animation);
+        }
+        BOOL once;
+        if (cue->mArgs[4] == -2) {
+            once = FALSE;
+            mAnimStopping = FALSE;
+        } else {
+            if (cue->mArgs[4] == -1) {
+                once = TRUE;
+                mAnimStopping = FALSE;
+            } else {
+                once = TRUE;
+                mAnimStopFrame = cue->mArgs[4] * FX32_ONE;
+                mAnimStopping = TRUE;
+            }
+        }
+        mAnimStopKind = cue->mArgs[2];
+        fx32 startFrame = cue->mArgs[3] * FX32_ONE;
+        switch (mAnimStopKind) {
+        case 0:
+            SetAnimSpeed(cue->mArgs[5] * FX32_ONE / 100);
+            SetAnimFlagsAndFrame(once, startFrame, FALSE);
+            break;
+        case 1:
+            SetAnimSpeed(-cue->mArgs[5] * FX32_ONE / 100);
+            SetAnimFlagsAndFrame(once, startFrame, FALSE);
+            break;
+        case 2:
+            GetAnimation()->mFinished = TRUE;
+            SetAnimFlagsAndFrame(once, startFrame, TRUE);
+            break;
+        }
+        break;
+    }
+    case FAVORITE_GIFT_START_SLIDE:
+        mMoveAngle = cue->mArgs[0] + mMoveAngle;
+        mSliding = TRUE;
+        break;
+    case FAVORITE_GIFT_STOP_SLIDE:
+        mMoveAngle = mAngle;
+        mSliding = FALSE;
+        break;
+    case FAVORITE_GIFT_START_SPIN:
+        mSpinning = TRUE;
+        mSpinDirection = cue->mArgs[0];
+        mSpinFrame = 0;
+        mSpinFrames = cue->mArgs[1];
+        break;
+    case FAVORITE_GIFT_SET_FACE:
+        SetFace(cue->mArgs[0]);
+        UpdateFace();
+        break;
+    case FAVORITE_GIFT_RESET_HEAD:
+        ResetHeadTurn();
+        break;
+    case FAVORITE_GIFT_STOP_HEAD:
+        ResetHeadTurn();
+        StopHeadTurn();
+        break;
+    case FAVORITE_GIFT_TURN_HEAD_TO_CAMERA:
+        TurnHeadToCamera();
+        break;
+    case FAVORITE_GIFT_SNAP_HEAD_TO_CAMERA:
+        SnapHeadToCamera();
+        break;
+    case FAVORITE_GIFT_DRAW_CHARACTER:
+        CharacterModel::Draw();
+        break;
+    case FAVORITE_GIFT_SET_CAMERA: {
+        VecFx32 position = {
+            cue->mArgs[0] * FX32_ONE / 100, cue->mArgs[1] * FX32_ONE / 100, cue->mArgs[2] * FX32_ONE / 100,
+        };
+        VecFx32 target = {
+            cue->mArgs[3] * FX32_ONE / 100, cue->mArgs[4] * FX32_ONE / 100, cue->mArgs[5] * FX32_ONE / 100,
+        };
+        mContext->mCamera->SetPosition(position);
+        mContext->mCamera->SetTarget(target);
+        Camera_UpdateEye(mContext->mCamera->mCamera);
+        mContext->mLights->Update();
+        break;
+    }
+    case FAVORITE_GIFT_SET_CAMERA_AT_NECK: {
+        VecFx32 position = {
+            cue->mArgs[0] * FX32_ONE / 100, cue->mArgs[1] * FX32_ONE / 100, cue->mArgs[2] * FX32_ONE / 100,
+        };
+        VecFx32 target = {
+            cue->mArgs[3] * FX32_ONE / 100, cue->mArgs[4] * FX32_ONE / 100, cue->mArgs[5] * FX32_ONE / 100,
+        };
+        VecFx32 neck;
+        const VecFx32 &joint = GetJointPosition(JOINT_NECK);
+        CopyVec(&neck, &joint);
+        neck.x = mPos.x;
+        neck.z = mPos.z;
+        VEC_Add(&position, &neck, &position);
+        VEC_Add(&target, &neck, &target);
+        mContext->mCamera->SetPosition(position);
+        mContext->mCamera->SetTarget(target);
+        Camera_UpdateEye(mContext->mCamera->mCamera);
+        mContext->mLights->Update();
+        break;
+    }
+    case FAVORITE_GIFT_START_CAMERA_MOVE:
+        mCameraMoving = TRUE;
+        mCameraPositionStep.x = cue->mArgs[0] * FX32_ONE / 100;
+        mCameraPositionStep.y = cue->mArgs[1] * FX32_ONE / 100;
+        mCameraPositionStep.z = cue->mArgs[2] * FX32_ONE / 100;
+        mCameraTargetStep.x = cue->mArgs[3] * FX32_ONE / 100;
+        mCameraTargetStep.y = cue->mArgs[4] * FX32_ONE / 100;
+        mCameraTargetStep.z = cue->mArgs[5] * FX32_ONE / 100;
+        break;
+    case FAVORITE_GIFT_STOP_CAMERA_MOVE:
+        mCameraMoving = FALSE;
+        break;
+    case FAVORITE_GIFT_FINISH:
+        *finished = TRUE;
+        advanced = FALSE;
+        break;
+    }
+    mFavoriteGiftCueIndex++;
+    return advanced;
 }
 
 // Ends the body animation (marks it finished) once it reaches mAnimStopFrame

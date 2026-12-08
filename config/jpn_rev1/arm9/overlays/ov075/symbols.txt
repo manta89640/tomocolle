@@ -671,7 +671,7 @@ sWaitAnimations kind:data(any) addr:0x02182d10
 data_ov075_02182d14 kind:data(any) addr:0x02182d14
 sWalkAnimations kind:data(any) addr:0x02182d60
 data_ov075_02182d64 kind:data(any) addr:0x02182d64
-gStr_idle00_ov075 kind:data(any) addr:0x02182db0
+sFavoriteGiftAnimations kind:data(any) addr:0x02182db0
 gStr_3HM_ov075 kind:data(any) addr:0x02182e10
 gStr_3HM_ov075_2 kind:data(any) addr:0x02182e14
 gStr_CO0_ov075 kind:data(any) addr:0x02182e18
