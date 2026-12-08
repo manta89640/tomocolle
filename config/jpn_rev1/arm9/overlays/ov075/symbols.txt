@@ -328,7 +328,7 @@ _ZN20InteractionCharacter18UpdateStates48To4EEv kind:function(arm,size=0x778) ad
 _ZN20InteractionCharacter18UpdateStates4FTo66Ev kind:function(arm,size=0x2008) addr:0x021690f4
 _ZN20InteractionCharacter18UpdateStates67To85Ev kind:function(arm,size=0x39a0) addr:0x0216b0fc
 _ZN20InteractionCharacter18UpdateStates86ToB2Ev kind:function(arm,size=0x382c) addr:0x0216ea9c
-_ZN20InteractionCharacter18UpdateStatesB3ToBCEv kind:function(arm,size=0x8f8) addr:0x021722c8
+_ZN20InteractionCharacter26UpdateGameAndPresentStatesEv kind:function(arm,size=0x8f8) addr:0x021722c8
 _ZN20InteractionCharacter24UpdateGiftFollowUpStatesEv kind:function(arm,size=0x7e4) addr:0x02172bc0
 _ZN20InteractionCharacter18UpdateStatesC6ToD1Ev kind:function(arm,size=0xae8) addr:0x021733a4
 _ZN20InteractionCharacter8SetStateEi kind:function(arm,size=0x28) addr:0x02173e8c
@@ -670,7 +670,6 @@ _ZTV24ResidentInteractionScene kind:data(any) addr:0x02182cec
 sWaitAnimations kind:data(any) addr:0x02182d10
 data_ov075_02182d14 kind:data(any) addr:0x02182d14
 sWalkAnimations kind:data(any) addr:0x02182d60
-data_ov075_02182d64 kind:data(any) addr:0x02182d64
 sFavoriteGiftAnimations kind:data(any) addr:0x02182db0
 gStr_3HM_ov075 kind:data(any) addr:0x02182e10
 gStr_3HM_ov075_2 kind:data(any) addr:0x02182e14

@@ -84,7 +84,7 @@ public:
     void UpdateStates4FTo66();
     void UpdateStates67To85();
     void UpdateStates86ToB2();
-    void UpdateStatesB3ToBC();
+    void UpdateGameAndPresentStates();
     void UpdateStatesC6ToD1();
     void UpdateGiftFollowUpStates();
 
@@ -212,7 +212,7 @@ public:
     /* 0x2E94 */ BOOL mEntered;  // The state has just been set
     /* 0x2E98 */ int mFrame;     // Frames in the state, or in the step
     /* 0x2E9C */ int mWait;      // Frames a step waits
-    /* 0x2EA0 */ FloorPos mRoomCenterTarget;
+    /* 0x2EA0 */ FloorPos mApproachTarget;
     /* 0x2EA8 */ FloorPos mCameraWalkTarget;
     /* 0x2EB0 */ u16 mUnknown2EB0;
     /* 0x2EB2 */ u16 mCameraAngle; // mAngle less the angle to the camera's eye (0x02173f18)

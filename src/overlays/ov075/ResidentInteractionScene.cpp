@@ -8254,7 +8254,7 @@ void InteractionCharacter::UpdateState() {
     } else if (mState <= 0xB2) {
         UpdateStates86ToB2();
     } else if (mState <= 0xBC) {
-        UpdateStatesB3ToBC();
+        UpdateGameAndPresentStates();
     } else if (mState <= 0xC5) {
         UpdateGiftFollowUpStates();
     } else if (mState <= 0xD1) {
@@ -9170,9 +9170,9 @@ void InteractionCharacter::UpdateStates4FTo66() {
             mEntered = FALSE;
             ShowBalloon(3);
             ResetHeadTurn();
-            mRoomCenterTarget.x = 0;
-            mRoomCenterTarget.z = 0;
-            SetTargetFloorPos(mRoomCenterTarget);
+            mApproachTarget.x = 0;
+            mApproachTarget.z = 0;
+            SetTargetFloorPos(mApproachTarget);
             if (!WalkToTarget(ScaleBySpeed(0x7A), 0x22, 4)) {
                 ResetSoundPhase(0);
                 BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
@@ -11126,6 +11126,159 @@ void InteractionCharacter::UpdateStates67To85() {
     }
 }
 
+static inline void BeginPresentDialogue(InteractionCharacter *character) {
+    character->mEntered = FALSE;
+    character->mMotion.mHeld = FALSE;
+    character->SetFace(8);
+    void *resources = (void *)character->mAnim.mUnknown04;
+    int kind = gPersonalityKinds[character->mPersonality];
+    const char *animation = sWaitAnimations[kind][character->mMood];
+    int index = ResourceSet_FindIndexByName(resources, RESOURCE_BCA0, animation);
+    character->Character::BlendToAnimation(RESOURCE_BCA0, index);
+    AnimModel_FindAnimation(&character->mAnim, RESOURCE_BCA0, character->mAnimId)->mPlayOnce = FALSE;
+    character->UpdateAnimSpeed();
+    character->mShadowVisible = TRUE;
+    character->TurnHeadToCamera();
+}
+
+static inline void UpdatePresentGesture(InteractionCharacter *character, int nextState) {
+    if (character->mEntered) {
+        character->mEntered = FALSE;
+        character->PlayAnimation("i_give01", TRUE);
+        character->mFrame = 0;
+        character->mStep = 0;
+        return;
+    }
+    switch (character->mStep) {
+    case 0: {
+        ModelAnimation *anim = character->GetAnimation();
+        NNSG3dResAnmCommon *resource = (NNSG3dResAnmCommon *)anim->mAnmObj->resAnm;
+        int frames = (resource->numFrame * FX32_ONE) / (int)anim->mUnknown10;
+        if (character->mFrame == (frames + 1) / 4) {
+            gSoundManager.StartSeqArc(1, 26, 8);
+            return;
+        }
+        if (!character->GetAnimation()->mFinished) {
+            return;
+        }
+        character->PlayAnimation("i_give00", TRUE);
+        character->TurnHeadToCamera();
+        character->mStep++;
+        break;
+    }
+    case 1:
+        if (!character->GetAnimation()->mFinished) {
+            return;
+        }
+        character->SetState(nextState);
+        break;
+    }
+}
+
+#pragma push
+#pragma opt_propagation off
+void InteractionCharacter::UpdateGameAndPresentStates() {
+    switch (mState) {
+    case 0xB3:
+        if (!mEntered) {
+            return;
+        }
+        BeginPresentDialogue(this);
+        Speak(0, 0x1C2, 2);
+        break;
+    case 0xB4:
+        if (mEntered) {
+            BeginPresentDialogue(this);
+            Speak(0, 0x1C4, 0);
+            return;
+        }
+        if (!mTtsPlayer->IsEngineIdle()) {
+            return;
+        }
+        SetState(0xB5);
+        break;
+    case 0xB5:
+        UpdatePresentGesture(this, 0xB6);
+        break;
+    case 0xB6:
+        if (!mEntered) {
+            return;
+        }
+        mEntered = FALSE;
+        PlayAnimation("idle00", FALSE);
+        Speak(0, 0x1B6, 2);
+        break;
+    case 0xB7:
+        if (mEntered) {
+            mEntered = FALSE;
+            mTtsPlayer->StopEngine();
+            return;
+        }
+        if (mFrame == 45) {
+            SetFace(8);
+        }
+        break;
+    case 0xB8:
+        if (mEntered) {
+            BeginPresentDialogue(this);
+            Speak(0, 0x1C6, 0);
+            return;
+        }
+        if (!mTtsPlayer->IsEngineIdle()) {
+            return;
+        }
+        SetState(0x8B);
+        break;
+    case 0xB9:
+        if (mEntered) {
+            mEntered = FALSE;
+            ResetHeadTurn();
+            void *resources = (void *)mAnim.mUnknown04;
+            int kind = gPersonalityKinds[mPersonality];
+            const char *animation = sWalkAnimations[kind][1];
+            int index = ResourceSet_FindIndexByName(resources, RESOURCE_BCA0, animation);
+            Character::BlendToAnimation(RESOURCE_BCA0, index);
+            const Camera *camera = &gCamera;
+            mApproachTarget.x = camera->mTarget.x;
+            mApproachTarget.z = camera->mTarget.z;
+            mCameraWalkTarget.x = camera->mEye.x;
+            mCameraWalkTarget.z = camera->mEye.z;
+            SetTargetFloorPos(mApproachTarget);
+            return;
+        }
+        if (WalkToTarget(ScaleBySpeed(0x7A), 0x22, 4)) {
+            SetState(0xBA);
+            SetTargetFloorPos(mCameraWalkTarget);
+        }
+        MoveAlongAngle();
+        PlaySoundOnce(1, 0, 26);
+        break;
+    case 0xBA:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (TurnToWalkTarget(0x280, 0)) {
+            SetState(0xBB);
+        }
+        MoveAlongAngle();
+        PlaySoundOnce(1, 0, 26);
+        break;
+    case 0xBB:
+        UpdatePresentGesture(this, 0xBC);
+        break;
+    case 0xBC:
+        if (!mEntered) {
+            return;
+        }
+        mEntered = FALSE;
+        PlayAnimation("idle00", FALSE);
+        Speak(0, 0x1B6, 2);
+        break;
+    }
+}
+#pragma pop
+
 static inline void BeginGiftFollowUp(InteractionCharacter *character) {
     character->mEntered = FALSE;
     character->SetFace(8);
@@ -11724,9 +11877,9 @@ void InteractionCharacter::UpdateStates86ToB2() {
             mEntered = FALSE;
             ShowBalloon(3);
             ResetHeadTurn();
-            mRoomCenterTarget.x = 0;
-            mRoomCenterTarget.z = 0;
-            SetTargetFloorPos(mRoomCenterTarget);
+            mApproachTarget.x = 0;
+            mApproachTarget.z = 0;
+            SetTargetFloorPos(mApproachTarget);
             if (!WalkToTarget(ScaleBySpeed(0x7A), 0x22, 4)) {
                 ResetSoundPhase(0);
                 BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
@@ -15427,11 +15580,11 @@ BOOL InteractionCharacter::WalkToMiddleIfAway() {
     fx32 eyeX = gCamera.mEye.x;
     fx32 eyeZ = gCamera.mEye.z;
     if (mPos.x < -FX32_ONE || mPos.x > FX32_ONE || mPos.z < -FX32_ONE || mPos.z > FX32_ONE) {
-        mRoomCenterTarget.x = 0;
-        mRoomCenterTarget.z = 0;
+        mApproachTarget.x = 0;
+        mApproachTarget.z = 0;
         mCameraWalkTarget.x = eyeX;
         mCameraWalkTarget.z = eyeZ;
-        SetTargetFloorPos(mRoomCenterTarget);
+        SetTargetFloorPos(mApproachTarget);
         away = TRUE;
     }
     return away;
