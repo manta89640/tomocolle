@@ -10,9 +10,23 @@
 // one's palette; X makes colour 1 of its own palette cyan; B replaces its model with body001's; Y looks up each
 // palette that its materials use, and does nothing with them. The pad turns the camera.
 
+extern "C" const char gStr_TG3_body_imd_ov003[];
+extern "C" const char gStr_TG4_body_imd[];
+extern "C" const char gStr_TG3_ov003[];
+extern "C" const char gStr_Mdl_Body_body000_3D_LZ_bin_ov003[];
+extern "C" const char gStr_TG4_ov003[];
+extern "C" const char data_ov003_02149f08[];
+extern "C" const char gStr_TG3_body_c1_ntfp_ov003[];
+extern "C" const char gStr_TG3_ov003_2[];
+extern "C" const char gStr_TG3_ov003_3[];
+extern "C" const char gStr_Mdl_Body_body001_3D_LZ_bin_ov003[];
+extern "C" const char gStr_TG3_body_imd_ov003_2[];
+extern "C" const char gStr_TG3_ov003_4[];
+extern "C" const char gStr_TG4_ov003_2[];
+
 void BodyPaletteTestScene::StartLoading() {
-    ArchiveManager_MountCompressed(&gArchiveManager, "TG3", "Mdl/Body/body000_3D_LZ.bin", 0);
-    ArchiveManager_MountCompressed(&gArchiveManager, "TG4", "Mdl/Body/body000_3D_LZ.bin", 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_TG3_ov003, gStr_Mdl_Body_body000_3D_LZ_bin_ov003, 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_TG4_ov003, data_ov003_02149f08, 0);
 }
 
 // Not matched yet (79%): opt_propagation off gives light 0's block the original's registers (the light in ip, the
@@ -37,10 +51,10 @@ void BodyPaletteTestScene::Init() {
     light->mColor = color;
     light->mDirection.z = 0;
     light->mDirection.y = 0;
-    const char *path = "TG3:/body.imd";
+    const char *path = gStr_TG3_body_imd_ov003;
     ModelResources_SetModel(gModelResources, 0, path);
     mBody.Load(0, 0);
-    ModelResources_SetModel(gModelResources, 1, "TG4:/body.imd");
+    ModelResources_SetModel(gModelResources, 1, gStr_TG4_body_imd);
     mSecondBody.Load(1, 0);
     mSecondBody.mPosition.x = -0x2000;
     NNS_GfdDumpLnkTexVramManager();
@@ -50,14 +64,16 @@ void BodyPaletteTestScene::Init() {
 
 void BodyPaletteTestScene::Update() {
     if (gPadInput.mTrigger & PAD_BUTTON_A) {
-        GXRgb *palette = (GXRgb *)ArchiveManager_GetFileByName(&gArchiveManager, "TG3:/body_c1.ntfp");
+        GXRgb *palette = (GXRgb *)ArchiveManager_GetFileByName(&gArchiveManager, gStr_TG3_body_c1_ntfp_ov003);
         palette[1] = GX_RGB(31, 0, 0);
         Model_QueuePalette(&mBody, palette, -1, -1);
     } else if (gPadInput.mTrigger & PAD_BUTTON_B) {
         ResourceSet_ReleaseFile(gModelResources, RESOURCE_BMD0);
-        ArchiveManager_Unmount(&gArchiveManager, "TG3");
-        ArchiveManager_MountCompressed(&gArchiveManager, "TG3", "Mdl/Body/body001_3D_LZ.bin", 1);
-        ModelResources_SetModel(gModelResources, 0, "TG3:/body.imd");
+        ArchiveManager_Unmount(&gArchiveManager, gStr_TG3_ov003_2);
+        ArchiveManager_MountCompressed(
+            &gArchiveManager, gStr_TG3_ov003_3, gStr_Mdl_Body_body001_3D_LZ_bin_ov003, 1
+        );
+        ModelResources_SetModel(gModelResources, 0, gStr_TG3_body_imd_ov003_2);
         Model_BindResource(&mBody, RESOURCE_BMD0, 0, 0);
         NNS_GfdDumpLnkTexVramManager();
         NNS_GfdDumpLnkPlttVramManager();
@@ -97,6 +113,6 @@ void BodyPaletteTestScene::Draw() {
 void BodyPaletteTestScene::Exit() {
     ModelResources_ReleaseModel(gModelResources, 0);
     ModelResources_ReleaseModel(gModelResources, 1);
-    ArchiveManager_Unmount(&gArchiveManager, "TG3");
-    ArchiveManager_Unmount(&gArchiveManager, "TG4");
+    ArchiveManager_Unmount(&gArchiveManager, gStr_TG3_ov003_4);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_TG4_ov003_2);
 }

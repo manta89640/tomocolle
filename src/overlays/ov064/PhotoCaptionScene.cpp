@@ -5,6 +5,24 @@
 
 #include "../../scene/SceneHelpers.h"
 
+extern "C" const char gStr_3BG_bg_nsc_ov064[];
+extern "C" const char gStr_3BG_bg_ncg_ov064[];
+extern "C" const char gStr_3BG_bg_ncl_ov064[];
+extern "C" const char gStr_M00_BG_down_nsc_ov064[];
+extern "C" const char gStr_M00_BG_down_ncg_ov064[];
+extern "C" const char gStr_M00_BG_down_ncl_ov064[];
+extern "C" const char gStr_M00_BG_up_nsc_ov064[];
+extern "C" const char gStr_M00_BG_up_ncg_ov064[];
+extern "C" const char gStr_TBM_tmd_minicontents_msg_JP_bmg_ov064[];
+extern "C" const char gStr_3BG_ov064[];
+extern "C" const char gStr_M00_ov064[];
+extern "C" const char gStr_Scn_Scene_SceneTestNg149_LZ_bin[];
+extern "C" const char gStr_TBM_ov064[];
+extern "C" const char gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov064[];
+extern "C" const char gStr_3BG_ov064_2[];
+extern "C" const char gStr_M00_ov064_2[];
+extern "C" const char gStr_TBM_ov064_2[];
+
 static const char *sPhotoArchivePattern = "Pht/pht00_LZ.bin";
 
 extern "C" u8 gSceneScratch[0x70];
@@ -25,10 +43,12 @@ void PhotoCaptionScene::StartLoading() {
     strcpy(path, sPhotoArchivePattern);
     path[7] = '0' + photo % 100 / 10;
     path[8] = '0' + photo % 10;
-    ArchiveManager_MountCompressed(&gArchiveManager, "3BG", path, 1);
-    ArchiveManager_MountCompressed(&gArchiveManager, "M00", "Scn/Scene/SceneTestNg149_LZ.bin", 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_3BG_ov064, path, 1);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_M00_ov064, gStr_Scn_Scene_SceneTestNg149_LZ_bin, 0);
     GetReturnButton(mButtons)->MountArchive();
-    ArchiveManager_MountCompressed(&gArchiveManager, "TBM", "Msg/TmdMiniContentsMsgJP_LZ.bin", 0);
+    ArchiveManager_MountCompressed(
+        &gArchiveManager, gStr_TBM_ov064, gStr_Msg_TmdMiniContentsMsgJP_LZ_bin_ov064, 0
+    );
 }
 
 #pragma opt_dead_assignments off
@@ -38,14 +58,14 @@ void PhotoCaptionScene::Init() {
     gScreenControl.mUnknown44Changed = TRUE;
     G3X_SetClearColor(GX_RGB(31, 31, 31), 31, 0x7FFF, 63, FALSE);
 
-    ScreenLoader_LoadFile(&gScreenLoader, "3BG:/bg.nsc", 2, 0, 0, 0, 0, -1);
-    VramTransferQueue_LoadFile(&gVramTransferQueue, "3BG:/bg.ncg", 2, 0, 0, 0, -1);
-    PaletteLoader_LoadFile(&gPaletteLoader, "3BG:/bg.ncl", 2, -1, -1, -1);
-    ScreenLoader_LoadFile(&gScreenLoader, "M00:/BG_down.nsc", 0x100, 0, 0, 0, 0, -1);
-    VramTransferQueue_LoadFile(&gVramTransferQueue, "M00:/BG_down.ncg", 0x100, 0, 0, 0, -1);
-    PaletteLoader_LoadFile(&gPaletteLoader, "M00:/BG_down.ncl", 0x100, -1, -1, -1);
-    ScreenLoader_LoadFile(&gScreenLoader, "M00:/BG_up.nsc", 1, 0, 0, 0, 0, -1);
-    VramTransferQueue_LoadFile(&gVramTransferQueue, "M00:/BG_up.ncg", 1, 0, 0, 0, -1);
+    ScreenLoader_LoadFile(&gScreenLoader, gStr_3BG_bg_nsc_ov064, 2, 0, 0, 0, 0, -1);
+    VramTransferQueue_LoadFile(&gVramTransferQueue, gStr_3BG_bg_ncg_ov064, 2, 0, 0, 0, -1);
+    PaletteLoader_LoadFile(&gPaletteLoader, gStr_3BG_bg_ncl_ov064, 2, -1, -1, -1);
+    ScreenLoader_LoadFile(&gScreenLoader, gStr_M00_BG_down_nsc_ov064, 0x100, 0, 0, 0, 0, -1);
+    VramTransferQueue_LoadFile(&gVramTransferQueue, gStr_M00_BG_down_ncg_ov064, 0x100, 0, 0, 0, -1);
+    PaletteLoader_LoadFile(&gPaletteLoader, gStr_M00_BG_down_ncl_ov064, 0x100, -1, -1, -1);
+    ScreenLoader_LoadFile(&gScreenLoader, gStr_M00_BG_up_nsc_ov064, 1, 0, 0, 0, 0, -1);
+    VramTransferQueue_LoadFile(&gVramTransferQueue, gStr_M00_BG_up_ncg_ov064, 1, 0, 0, 0, -1);
     ScreenLoader_SetPriority(&gScreenLoader, 0x1000, 0);
     ScreenLoader_SetPriority(&gScreenLoader, 0x100, 1);
     ScreenLoader_SetPriority(&gScreenLoader, 1, 1);
@@ -53,7 +73,7 @@ void PhotoCaptionScene::Init() {
     gScreenControl.Set(0x1103);
 
     GetReturnButton(mButtons)->Init(0x40, 0x1000, 10);
-    mMessageFiles[0].Open("TBM:/tmd_minicontents_msg_JP.bmg");
+    mMessageFiles[0].Open(gStr_TBM_tmd_minicontents_msg_JP_bmg_ov064);
     int message = 0x79C + MATH_Rand16(&gRandom, 50) * 2;
     PhotoCaptions *captions = reinterpret_cast<PhotoCaptions *>(gSceneScratch);
     MI_CpuClear16(captions->mFirst, sizeof(captions->mFirst));
@@ -74,7 +94,7 @@ void PhotoCaptionScene::Draw() {
 
 void PhotoCaptionScene::Exit() {
     GetReturnButton(mButtons)->UnmountArchive();
-    ArchiveManager_Unmount(&gArchiveManager, "3BG");
-    ArchiveManager_Unmount(&gArchiveManager, "M00");
-    ArchiveManager_Unmount(&gArchiveManager, "TBM");
+    ArchiveManager_Unmount(&gArchiveManager, gStr_3BG_ov064_2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_M00_ov064_2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_TBM_ov064_2);
 }

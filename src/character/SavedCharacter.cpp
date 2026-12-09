@@ -20,6 +20,33 @@ struct CharInfo {
 }; // 0x3C
 
 extern "C" {
+extern const wchar_t data_02114e3c[];
+extern const wchar_t data_02114e40[];
+extern const char gStr_character[];
+extern const char gStr_voice[];
+extern const char gStr_motto1[];
+extern const char gStr_motto[];
+extern const char gStr_RelationMeter[];
+extern const char gStr_RelationRank[];
+extern const char gStr_LongActState[];
+extern const char gStr_TroubleState[];
+extern const char gStr_TroubleID[];
+extern const char gStr_TroubleCategory[];
+extern const char gStr_SatisfyMeter[];
+extern const char gStr_SatisfyLevel[];
+extern const char gStr_EatFullness[];
+extern const char gStr_EatLastFood[];
+extern const char gStr_MeetYear[];
+extern const char gStr_MeetMonth[];
+extern const char gStr_MeetDay[];
+extern const char gStr_PatYear[];
+extern const char gStr_PatMonth[];
+extern const char gStr_PatDay[];
+extern const char gStr_TouchTalkMonth[];
+extern const char gStr_TouchTalkDay[];
+extern const char gStr_TouchTalkHour[];
+extern const char gStr_RelationBlood[];
+
 // The Mii library (lib/NFL)
 int NFL_CopyDefaultMii(CharacterRecord *mii, u32 index);
 int NFL_GetCharInfo(CharInfo *info, const CharacterRecord *mii);
@@ -359,8 +386,8 @@ SavedCharacter::SavedCharacter() {
 
 void SavedCharacter::Reset() {
     NFL_CopyDefaultMii(this, 2);
-    MiiData_SetName(this, L"");
-    MiiData_SetCreatorName(this, L"");
+    MiiData_SetName(this, data_02114e3c);
+    MiiData_SetCreatorName(this, data_02114e40);
     SetSex(0);
     SetRawParameter(PARAM_BIRTH_MONTH, 0);
     SetRawParameter(PARAM_BIRTH_DAY, 0);
@@ -484,7 +511,7 @@ BOOL SavedCharacter::Validate() {
         valid = FALSE;
     }
     for (int i = 0; i < 5; i++) {
-        if (!ClampField(&mAnswers[i], 0, 9, "character")) {
+        if (!ClampField(&mAnswers[i], 0, 9, gStr_character)) {
             valid = FALSE;
         }
     }
@@ -497,15 +524,15 @@ BOOL SavedCharacter::Validate() {
         valid = FALSE;
     }
     for (int i = 0; i < 6; i++) {
-        if (!ClampField(&mVoice[i], gVoiceParams[i].min, gVoiceParams[i].max, "voice")) {
+        if (!ClampField(&mVoice[i], gVoiceParams[i].min, gVoiceParams[i].max, gStr_voice)) {
             valid = FALSE;
         }
     }
-    if (!TerminateString(mMotto, 17, "motto1")) {
+    if (!TerminateString(mMotto, 17, gStr_motto1)) {
         valid = FALSE;
     }
     for (int i = 0; i < 4; i++) {
-        if (!TerminateString(mMottos[i], 9, "motto")) {
+        if (!TerminateString(mMottos[i], 9, gStr_motto)) {
             valid = FALSE;
         }
     }
@@ -522,29 +549,29 @@ BOOL SavedCharacter::Validate() {
         mMood = 0;
     }
     for (int i = 0; i < 100; i++) {
-        if (!ClampField(&mRelationMeter[i], 0, 200, "RelationMeter")) {
+        if (!ClampField(&mRelationMeter[i], 0, 200, gStr_RelationMeter)) {
             valid = FALSE;
         }
     }
     for (int i = 0; i < 100; i++) {
-        if (!ClampField(&mRelationRank[i], 0, 10, "RelationRank")) {
+        if (!ClampField(&mRelationRank[i], 0, 10, gStr_RelationRank)) {
             valid = FALSE;
         }
     }
-    if (!ClampField(&mLongActState, 0, 0x2E, "LongActState")) {
+    if (!ClampField(&mLongActState, 0, 0x2E, gStr_LongActState)) {
         valid = FALSE;
     }
     if (mLongActEnd < 0) {
         mLongActEnd = 0;
         valid = FALSE;
     }
-    if (!ClampField(&mTroubleState, 0, 5, "TroubleState")) {
+    if (!ClampField(&mTroubleState, 0, 5, gStr_TroubleState)) {
         valid = FALSE;
     }
-    if (!ClampField(&mTroubleId, 0, 0x6D, "TroubleID")) {
+    if (!ClampField(&mTroubleId, 0, 0x6D, gStr_TroubleID)) {
         valid = FALSE;
     }
-    if (!ClampField(&mTroubleCategory, 0, 9, "TroubleCategory")) {
+    if (!ClampField(&mTroubleCategory, 0, 9, gStr_TroubleCategory)) {
         valid = FALSE;
     }
     if (mTroubleEnd < 0) {
@@ -555,47 +582,47 @@ BOOL SavedCharacter::Validate() {
         mTroubleStart = 0;
         valid = FALSE;
     }
-    if (!ClampField(&mSatisfyMeter, 0, 99, "SatisfyMeter")) {
+    if (!ClampField(&mSatisfyMeter, 0, 99, gStr_SatisfyMeter)) {
         valid = FALSE;
     }
-    if (!ClampField(&mSatisfyLevel, 1, 99, "SatisfyLevel")) {
+    if (!ClampField(&mSatisfyLevel, 1, 99, gStr_SatisfyLevel)) {
         valid = FALSE;
     }
     if (mUnknown23C < 0) {
         mUnknown23C = 0;
         valid = FALSE;
     }
-    if (!ClampField(&mEatFullness, 0, 100, "EatFullness")) {
+    if (!ClampField(&mEatFullness, 0, 100, gStr_EatFullness)) {
         valid = FALSE;
     }
-    if (!ClampField(&mEatLastFood, 0, 0xFF, "EatLastFood")) {
+    if (!ClampField(&mEatLastFood, 0, 0xFF, gStr_EatLastFood)) {
         valid = FALSE;
     }
-    if (!ClampField(&mMeetYear, 0, 99, "MeetYear")) {
+    if (!ClampField(&mMeetYear, 0, 99, gStr_MeetYear)) {
         valid = FALSE;
     }
-    if (!ClampField(&mMeetMonth, 1, 12, "MeetMonth")) {
+    if (!ClampField(&mMeetMonth, 1, 12, gStr_MeetMonth)) {
         valid = FALSE;
     }
-    if (!ClampField(&mMeetDay, 1, 31, "MeetDay")) {
+    if (!ClampField(&mMeetDay, 1, 31, gStr_MeetDay)) {
         valid = FALSE;
     }
-    if (!ClampField(&mPatYear, 0, 99, "PatYear")) {
+    if (!ClampField(&mPatYear, 0, 99, gStr_PatYear)) {
         valid = FALSE;
     }
-    if (!ClampField(&mPatMonth, 0, 12, "PatMonth")) {
+    if (!ClampField(&mPatMonth, 0, 12, gStr_PatMonth)) {
         valid = FALSE;
     }
-    if (!ClampField(&mPatDay, 0, 31, "PatDay")) {
+    if (!ClampField(&mPatDay, 0, 31, gStr_PatDay)) {
         valid = FALSE;
     }
-    if (!ClampField(&mTouchTalkMonth, 1, 12, "TouchTalkMonth")) {
+    if (!ClampField(&mTouchTalkMonth, 1, 12, gStr_TouchTalkMonth)) {
         valid = FALSE;
     }
-    if (!ClampField(&mTouchTalkDay, 1, 31, "TouchTalkDay")) {
+    if (!ClampField(&mTouchTalkDay, 1, 31, gStr_TouchTalkDay)) {
         valid = FALSE;
     }
-    if (!ClampField(&mTouchTalkHour, 0, 23, "TouchTalkHour")) {
+    if (!ClampField(&mTouchTalkHour, 0, 23, gStr_TouchTalkHour)) {
         valid = FALSE;
     }
     if (mUnknown2A3 > 99 && mUnknown2A3 != 0xFF) {
@@ -618,7 +645,7 @@ BOOL SavedCharacter::Validate() {
         valid = FALSE;
     }
     valid &= CheckUnknown292();
-    if (!ClampField(&mRelationBlood, 0, 5, "RelationBlood")) {
+    if (!ClampField(&mRelationBlood, 0, 5, gStr_RelationBlood)) {
         valid = FALSE;
     }
     if (mUnknown24E >= 6 && mUnknown24E < 0xFF) {
