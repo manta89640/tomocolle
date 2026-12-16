@@ -3371,7 +3371,7 @@ void InteractionListView::DrawRow(int row, int item) {
         visible = FALSE;
         break;
     case MARK_ITEMS:
-        visible = mCharacter->mUnknown1C8.m[mRowItemIds[row] >> 5] & (1 << (mRowItemIds[row] & 31));
+        visible = mCharacter->mReceivedGoods.m[mRowItemIds[row] >> 5] & (1 << (mRowItemIds[row] & 31));
         break;
     case MARK_CLOTHES:
         visible = mCharacter->mOwnedClothes.m[mRowItemIds[row] >> 5] & (1 << (mRowItemIds[row] & 31));
@@ -6230,7 +6230,7 @@ void InteractionOptionPage::UpdateDone() {
     int had = 0;
     for (int i = 0; i < 8; i++) {
         int item = sOptionDoneGoods[i];
-        if ((character->mUnknown1C8.m[item >> 5] >> (item & 31)) & 1) {
+        if ((character->mReceivedGoods.m[item >> 5] >> (item & 31)) & 1) {
             mDoneC[i] = TRUE;
             had++;
         }
@@ -7619,7 +7619,7 @@ void InteractionProfilePage::ShowFavoriteFoods() {
 
 void InteractionProfilePage::ShowFavoriteItem() {
     u8 item = mCharacter->mFavoriteItem;
-    if (mCharacter->mUnknown1C8.m[item >> 5] & (1 << (item & 31))) {
+    if (mCharacter->mReceivedGoods.m[item >> 5] & (1 << (item & 31))) {
         mFavoriteItem.mMessageFile = mContext->mItemMessages;
         mFavoriteItem.mMessage = item;
         ClearMessageText(&mFavoriteItem);
@@ -7634,7 +7634,7 @@ void InteractionProfilePage::ShowFavoriteItem() {
 
 void InteractionProfilePage::ShowDislikedItem() {
     u8 item = mCharacter->mDislikedItem;
-    if (mCharacter->mUnknown1C8.m[item >> 5] & (1 << (item & 31))) {
+    if (mCharacter->mReceivedGoods.m[item >> 5] & (1 << (item & 31))) {
         mDislikedItem.mMessageFile = mContext->mItemMessages;
         mDislikedItem.mMessage = item;
         ClearMessageText(&mDislikedItem);
@@ -7690,7 +7690,7 @@ void InteractionProfilePage::ShowBestFriend() {
 void InteractionProfilePage::ShowHadItemMarks() {
     for (int i = 0; i < 8; i++) {
         int item = sHadItemMarkItems[i];
-        mHadItemMarks[i].mVisible = (mCharacter->mUnknown1C8.m[item >> 5] >> (item & 31)) & 1;
+        mHadItemMarks[i].mVisible = (mCharacter->mReceivedGoods.m[item >> 5] >> (item & 31)) & 1;
     }
 }
 
@@ -8288,7 +8288,7 @@ void InteractionCharacter::UpdateState() {
     } else if (mState <= 0x1C) {
         UpdateStates1ATo1C();
     } else if (mState <= 0x27) {
-        UpdateStates1DTo27();
+        UpdateOfferedItemStates();
     } else if (mState <= 0x2D) {
         UpdateStates28To2D();
     } else if (mState <= 0x43) {
@@ -8418,6 +8418,388 @@ void InteractionCharacter::UpdateStates1ATo1C() {
     }
 }
 
+FloorPos GetLandingPoint(VecFx32 pos, VecFx32 velocity);
+extern "C" void Model_SetAlpha(Model *model, int alpha);
+
+static inline int GetPickupDuration(ModelAnimation *animation) {
+    const NNSG3dResAnmCommon *resource = (const NNSG3dResAnmCommon *)animation->mAnmObj->resAnm;
+    return (resource->numFrame * FX32_ONE) / (int)animation->mUnknown10 + 1;
+}
+
+static inline void AcceptOfferedGoods(InteractionCharacter *character, int state) {
+    character->AddUnknown1C4ByTrouble();
+    int item = character->mGift.mItem.InventoryItem::mId;
+    character->mReceivedGoods.m[item >> 5] |= 1 << (item & 31);
+    character->SetState(state);
+}
+
+enum OfferedItemState {
+    OFFERED_ITEM_WAIT_FOR_OFFER = 0x1D,
+    OFFERED_ITEM_CHECK_DISTANCE = 0x1E,
+    OFFERED_ITEM_FOLLOW_MOVING_ITEM = 0x1F,
+    OFFERED_ITEM_WAIT_BEFORE_PICKUP = 0x20,
+    OFFERED_ITEM_LOOK_TOWARD_ITEM = 0x21,
+    OFFERED_ITEM_PICK_UP_MOVING_ITEM = 0x22,
+    OFFERED_ITEM_FADE_ITEM_TO_CHARACTER = 0x23,
+    OFFERED_ITEM_PLACE_ITEM_AT_HAND_HEIGHT = 0x24,
+    OFFERED_ITEM_WALK_TO_RESTING_ITEM = 0x25,
+    OFFERED_ITEM_PICK_UP_RESTING_ITEM = 0x26,
+    OFFERED_ITEM_REACT_TO_HELD_ITEM = 0x27,
+};
+
+void InteractionCharacter::UpdateOfferedItemStates() {
+    const Camera *camera = &gCamera;
+    switch (mState) {
+    case OFFERED_ITEM_WAIT_FOR_OFFER:
+        if (mEntered) {
+            mEntered = FALSE;
+            if (mHeldItem == NULL) {
+                TakeOfferedItem();
+            }
+            return;
+        }
+        if (mHeldItem != NULL) {
+            if (!mHeldItem->mMotion.mHeld) {
+                SetState(OFFERED_ITEM_CHECK_DISTANCE);
+            }
+        } else {
+            TakeOfferedItem();
+        }
+        break;
+    case OFFERED_ITEM_CHECK_DISTANCE: {
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        ShowBalloon(3);
+        fx32 z = FX_Mul(FX_SinIdx(mAngle), 0xCCC);
+        fx32 x = FX_Mul(FX_CosIdx(mAngle), 0xCCC);
+        fx32 dx = mTarget.x - mPos.x - x;
+        fx32 dz = mTarget.z - mPos.z - z;
+        if (FX_Mul(dx, dx) + FX_Mul(dz, dz) < 0x468D) {
+            SetState(OFFERED_ITEM_FOLLOW_MOVING_ITEM);
+        } else {
+            SetState(OFFERED_ITEM_WAIT_BEFORE_PICKUP);
+        }
+        break;
+    }
+    case OFFERED_ITEM_FOLLOW_MOVING_ITEM: {
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            ShowBalloon(3);
+            ShowBalloon(3);
+            return;
+        }
+        TurnHeadToHeldItem(0x2000, 0x3F00);
+        if (WalkToTarget(ScaleBySpeed(0x23D), 0x22, 4) && mHeldItem->mPosition.y < 3 * FX32_ONE) {
+            SetState(OFFERED_ITEM_PICK_UP_MOVING_ITEM);
+        }
+        MoveAlongAngle();
+        FloorPos landing = GetLandingPoint(mHeldItem->mPosition, mHeldItem->mMotion.mVelocity);
+        SetTargetFloorPos(landing);
+        if (mHeldItem->mMotion.mAtRest) {
+            SetState(OFFERED_ITEM_WALK_TO_RESTING_ITEM);
+        }
+        break;
+    }
+    case OFFERED_ITEM_WAIT_BEFORE_PICKUP: {
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(5);
+            BlendToNamedAnimation("idle00");
+            SetAnimFlags(TRUE, TRUE);
+            return;
+        }
+        if (mFrame < 100) {
+            return;
+        }
+        u16 facing = mAngle;
+        u16 angle = facing - GetAngleTo(&mHeldItem->mPosition);
+        if (angle >= 0x4000 && angle <= 0xC000) {
+            SetFace(8);
+            SetState(OFFERED_ITEM_LOOK_TOWARD_ITEM);
+        } else {
+            SetFace(8);
+            SetState(OFFERED_ITEM_FOLLOW_MOVING_ITEM);
+        }
+        break;
+    }
+    case OFFERED_ITEM_LOOK_TOWARD_ITEM:
+        if (mEntered) {
+            mEntered = FALSE;
+            TurnHeadToHeldItem(0x2000, 0x3F00);
+            BlendToNamedAnimation("idle00");
+            return;
+        }
+        if (mFrame >= 180) {
+            SetState(OFFERED_ITEM_FOLLOW_MOVING_ITEM);
+        }
+        break;
+    case OFFERED_ITEM_PICK_UP_MOVING_ITEM: {
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("i_sit00", TRUE);
+            UpdateAnimSpeed();
+            ResetHeadTurn();
+            ShowBalloon(3);
+            return;
+        }
+        int duration = GetPickupDuration(GetAnimation());
+        if (mFrame == duration / 2) {
+            gSoundManager.StartSeqArc(1, 26, 2);
+        }
+        PlaceHeldItem();
+        if (GetAnimation()->mFinished) {
+            SetState(OFFERED_ITEM_REACT_TO_HELD_ITEM);
+        }
+        break;
+    }
+    case OFFERED_ITEM_FADE_ITEM_TO_CHARACTER:
+        if (mEntered) {
+            mEntered = FALSE;
+            UpdateAnimSpeed();
+            ShowBalloon(3);
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            Model_SetAlpha(mHeldItem, MATH_CLAMP(31 - mFrame * 4, 0, 31));
+            if (mFrame < 8) {
+                return;
+            }
+            mStep++;
+            mFrame = 0;
+            break;
+        case 1: {
+            VecFx32 front;
+            VecFx32 position = GetJointPosition(JOINT_NECK);
+            VEC_Subtract(&camera->mEye, &position, &front);
+            VEC_Normalize(&front, &front);
+            ScaleVec(0xCCC, &front, &front);
+            position.x += front.x;
+            position.z += front.z;
+            SetVecFields(&mHeldItem->mPosition, position);
+            mStep++;
+            mFrame = 0;
+            ResetHeadTurn();
+            break;
+        }
+        case 2:
+            Model_SetAlpha(mHeldItem, MATH_CLAMP(mFrame * 4, 0, 31));
+            if (mFrame < 8) {
+                return;
+            }
+            mStep++;
+            mFrame = 0;
+            break;
+        case 3:
+            mHeldItem->mPosition.y = mHeldItem->mPosition.y * 98 / 100;
+            if (mFrame < 16) {
+                return;
+            }
+            PlayAnimation("i_sit00", TRUE);
+            mStep++;
+            mFrame = 0;
+            break;
+        case 4:
+            if (mBlendFrames > 0) {
+                return;
+            }
+            gSoundManager.StartSeqArc(1, 26, 2);
+            BlendToNamedAnimation("i_wait00");
+            ResetHeadTurn();
+            mStep++;
+            mFrame = 0;
+            break;
+        case 5:
+            PlaceHeldItem();
+            if (mBlendFrames <= 0) {
+                SetState(OFFERED_ITEM_REACT_TO_HELD_ITEM);
+            }
+            break;
+        }
+        break;
+    case OFFERED_ITEM_PLACE_ITEM_AT_HAND_HEIGHT:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("i_sit00", TRUE);
+            UpdateAnimSpeed();
+            ShowBalloon(3);
+            UpdateCameraAngle();
+            if (IsFacingCamera()) {
+                ResetHeadTurn();
+            } else {
+                FaceCamera();
+                ResetHeadTurn();
+                StopHeadTurn();
+            }
+            mStep = 0;
+            mFrame = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0: {
+            VecFx32 front;
+            VecFx32 position = GetJointPosition(JOINT_NECK);
+            VEC_Subtract(&camera->mEye, &position, &front);
+            VEC_Normalize(&front, &front);
+            ScaleVec(0xCCC, &front, &front);
+            position.x += front.x;
+            position.z += front.z;
+            position.y = GetJointPosition(JOINT_L_HAND).y;
+            SetVecFields(&mHeldItem->mPosition, position);
+            mStep++;
+            mFrame = 0;
+            break;
+        }
+        case 1:
+            mHeldItem->mPosition.y = GetJointPosition(JOINT_L_HAND).y;
+            if (mBlendFrames > 0) {
+                return;
+            }
+            gSoundManager.StartSeqArc(1, 26, 2);
+            BlendToNamedAnimation("i_wait00");
+            ResetHeadTurn();
+            mStep++;
+            mFrame = 0;
+            break;
+        case 2:
+            PlaceHeldItem();
+            if (mBlendFrames <= 0) {
+                SetState(OFFERED_ITEM_REACT_TO_HELD_ITEM);
+            }
+            break;
+        }
+        break;
+    case OFFERED_ITEM_WALK_TO_RESTING_ITEM:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            ResetSoundPhase(0);
+            mApproachTarget.x = mHeldItem->mPosition.x;
+            mApproachTarget.z = mHeldItem->mPosition.z;
+            SetTargetFloorPos(mApproachTarget);
+            return;
+        }
+        if (mFrame >= 45) {
+            ShowBalloon(3);
+        }
+        TurnHeadToHeldItem(0xB00, 0x3F00);
+        if (WalkToTarget(ScaleBySpeed(0x23D), 0x22, 4)) {
+            SetState(OFFERED_ITEM_PICK_UP_RESTING_ITEM);
+        }
+        MoveAlongAngle();
+        PlaySoundOnce(1, 0, 26);
+        break;
+    case OFFERED_ITEM_PICK_UP_RESTING_ITEM: {
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("i_sit00", TRUE);
+            ShowBalloon(3);
+            UpdateAnimSpeed();
+            ResetHeadTurn();
+            return;
+        }
+        int pickupFrame = GetPickupDuration(GetAnimation()) / 2;
+        if (mFrame == pickupFrame) {
+            gSoundManager.StartSeqArc(1, 26, 2);
+        }
+        if (mFrame >= pickupFrame) {
+            PlaceHeldItem();
+        }
+        if (GetAnimation()->mFinished) {
+            SetState(OFFERED_ITEM_REACT_TO_HELD_ITEM);
+        }
+        break;
+    }
+    case OFFERED_ITEM_REACT_TO_HELD_ITEM:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation("i_wait00");
+            UpdateAnimSpeed();
+            UpdateCameraAngle();
+            return;
+        }
+        PlaceHeldItem();
+        if (mBlendFrames > 0) {
+            return;
+        }
+        if (mHoldingGift) {
+            switch (mGift.mGiftKind) {
+            case 0:
+                if (IsFacingCamera()) {
+                    s64 now = mContext->mClock->mSeconds;
+                    if (!CanEat(now, mGift.mItem.InventoryItem::mId)) {
+                        SetState(0x44);
+                    } else if (mEatLastFood == mGift.mItem.InventoryItem::mId && GetFullness(now) >= 20) {
+                        SetState(0x46);
+                    } else {
+                        SetState(0x29);
+                    }
+                } else {
+                    SetState(0x28);
+                }
+                break;
+            case 1:
+                SetState(0x51);
+                break;
+            case 2:
+                SetState(0x57);
+                break;
+            case 5:
+                SetState(0x62);
+                break;
+            case 6:
+                AcceptOfferedGoods(this, 0x67);
+                break;
+            case 7:
+                AcceptOfferedGoods(this, 0x6F);
+                break;
+            case 8:
+                AcceptOfferedGoods(this, 0x72);
+                break;
+            case 9:
+                AcceptOfferedGoods(this, 0x72);
+                break;
+            case 10:
+                AcceptOfferedGoods(this, 0x6D);
+                break;
+            case 11:
+                AcceptOfferedGoods(this, 0x7B);
+                break;
+            case 12:
+                AcceptOfferedGoods(this, 0x83);
+                break;
+            case 13:
+                AcceptOfferedGoods(this, 0x7D);
+                break;
+            case 14:
+                AcceptOfferedGoods(this, 0x7F);
+                break;
+            case 15:
+                AcceptOfferedGoods(this, 0x81);
+                break;
+            case 16:
+                AddUnknown1C4ByTrouble();
+                if (IsFacingCamera()) {
+                    int item = mGift.mItem.InventoryItem::mId;
+                    mReceivedGoods.m[item >> 5] |= 1 << (item & 31);
+                    SetState(0x29);
+                } else {
+                    SetState(0x28);
+                }
+                break;
+            }
+        } else {
+            SetState(0x48);
+        }
+        break;
+    }
+}
+
 // 0x28: walks to the camera holding the food it was given; if it cannot eat (CanEat) 0x44, if it ate the same last
 // and is not hungry (fullness 20 or more) 0x46, else 0x29: waits, says 0x100, marks the goods as had, and for food
 // (gift kind 0) 0x2A eats ("i_eat00": bites over the animation's length, at most 80 frames), 0x2B finishes ("i_eat01",
@@ -8468,7 +8850,7 @@ void InteractionCharacter::UpdateStates28To2D() {
             Speak(0, 0x100, 0);
             TurnHeadToCamera();
             AddUnknown1C4ByTrouble();
-            mUnknown1C8.m[mGift.mItem.InventoryItem::mId >> 5] |= 1 << (mGift.mItem.InventoryItem::mId & 31);
+            mReceivedGoods.m[mGift.mItem.InventoryItem::mId >> 5] |= 1 << (mGift.mItem.InventoryItem::mId & 31);
             return;
         }
         PlaceHeldItem();
@@ -8870,7 +9252,7 @@ void InteractionCharacter::UpdateStates48To4E() {
                     message = 0xAC;
                     break;
                 }
-                mUnknown1C8.m[mGift.mItem.InventoryItem::mId >> 5] |= 1 << (mGift.mItem.InventoryItem::mId & 0x1F);
+                mReceivedGoods.m[mGift.mItem.InventoryItem::mId >> 5] |= 1 << (mGift.mItem.InventoryItem::mId & 0x1F);
                 StartLongActWithTool(mGift.mItem.InventoryItem::mId);
                 break;
             case 5:
@@ -13676,7 +14058,7 @@ BOOL InteractionCharacter::MatchesTalk(const InteractionTalkEntry *entry, RTCDat
     }
     if (entry->mItem != 0) {
         int item = sTalkItems[entry->mItem];
-        if (!((mUnknown1C8.m[item >> 5] >> (item & 31)) & 1)) {
+        if (!((mReceivedGoods.m[item >> 5] >> (item & 31)) & 1)) {
             matches = FALSE;
         }
     }

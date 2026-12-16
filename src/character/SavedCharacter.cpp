@@ -1416,27 +1416,27 @@ BOOL SavedCharacter::IsLongActAvailable(int state) {
     switch (state) {
     case 1:
     case 34:
-        return (mUnknown1C8.m[7] >> 16) & 1;
+        return (mReceivedGoods.m[7] >> 16) & 1;
     case 4:
-        return (mUnknown1C8.m[7] >> 19) & 1;
+        return (mReceivedGoods.m[7] >> 19) & 1;
     case 5:
     case 42:
-        return (mUnknown1C8.m[7] >> 12) & 1;
+        return (mReceivedGoods.m[7] >> 12) & 1;
     case 8:
     case 38:
-        return (mUnknown1C8.m[7] >> 14) & 1;
+        return (mReceivedGoods.m[7] >> 14) & 1;
     case 9:
     case 32:
-        return (mUnknown1C8.m[7] >> 18) & 1;
+        return (mReceivedGoods.m[7] >> 18) & 1;
     case 10:
     case 30:
-        return (mUnknown1C8.m[7] >> 17) & 1;
+        return (mReceivedGoods.m[7] >> 17) & 1;
     case 12:
     case 36:
-        return (mUnknown1C8.m[7] >> 15) & 1;
+        return (mReceivedGoods.m[7] >> 15) & 1;
     case 16:
     case 40:
-        return (mUnknown1C8.m[7] >> 13) & 1;
+        return (mReceivedGoods.m[7] >> 13) & 1;
     case 29:
     case 31:
     case 33:
@@ -2720,7 +2720,7 @@ void SavedCharacter::ResetTouchTalk() {
 }
 
 void SavedCharacter::ClearUnknown1C8() {
-    MI_CpuClear32(&mUnknown1C8, sizeof(mUnknown1C8));
+    MI_CpuClear32(&mReceivedGoods, sizeof(mReceivedGoods));
 }
 
 u32 SavedCharacter::CountOwnedClothes() {

@@ -90,7 +90,7 @@ public:
     // The states, a switch over a range of states each
     void UpdateStates00To19();
     void UpdateStates1ATo1C();
-    void UpdateStates1DTo27();
+    void UpdateOfferedItemStates();
     void UpdateStates28To2D();
     void UpdateStates2ETo43();
     BOOL AdvanceFavoriteGiftReaction(int frame, BOOL *finished);

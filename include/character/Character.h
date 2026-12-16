@@ -120,7 +120,7 @@ struct CharacterRecord {
     /* 0x0FC */ u8 mRelationMeter[100];  // "RelationMeter": for each other character by index, 0 to 200
     /* 0x160 */ u8 mRelationRank[100];   // "RelationRank": for each other character by index, 0 to 10
     /* 0x1C4 */ u32 mUnknown1C4;
-    /* 0x1C8 */ struct { u32 m[8]; } mUnknown1C8;
+    /* 0x1C8 */ struct { u32 m[8]; } mReceivedGoods;
     /* 0x1E8 */ struct { u32 m[10]; } mOwnedClothes; // A bit for each row of the clothes table
     /* 0x210 */ u32 mOwnedInteriors[3];  // A bit for each row of the interiors table
     /* 0x21C */ s64 mLongActEnd;         // A time in seconds, as the clock's
