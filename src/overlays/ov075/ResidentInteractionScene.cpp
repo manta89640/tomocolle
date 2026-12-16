@@ -5356,7 +5356,7 @@ void InteractionListPage::Init(InteractionContext *context, int *charOffset) {
     *charOffset += TextButton_SetMessage(&mOkButton, context->mTroubleMessages, 476, &gFonts[2].mFont, 0x1000, *charOffset);
     SpriteButton_Reset(&mOkButton);
     SpriteButton_SetKind(&mOkButton, 4);
-    mOkButton.mUnknownDC = TRUE;
+    mOkButton.mSoundSeqArc = 1;
     mOkButton.mSounds.mSounds[0] = 10;
     mOkButton.mSounds.mSounds[2] = 0;
     TextButton_SetOverwritePalette(&mOkButton, 1);
@@ -5369,7 +5369,7 @@ void InteractionListPage::Init(InteractionContext *context, int *charOffset) {
     *charOffset += TextButton_SetMessage(&mShopButton, context->mTroubleMessages, 478, &gFonts[2].mFont, 0x1000, *charOffset);
     SpriteButton_Reset(&mShopButton);
     SpriteButton_SetKind(&mShopButton, 4);
-    mShopButton.mUnknownDC = TRUE;
+    mShopButton.mSoundSeqArc = 1;
     mShopButton.mSounds.mSounds[0] = 10;
     mShopButton.mSounds.mSounds[2] = 0;
     TextButton_SetOverwritePalette(&mShopButton, 1);
@@ -5381,7 +5381,7 @@ void InteractionListPage::Init(InteractionContext *context, int *charOffset) {
     SpriteButton_SetTouchRect(&mCloseButton, 24, 22);
     SpriteButton_Reset(&mCloseButton);
     SpriteButton_SetKind(&mCloseButton, 4);
-    mCloseButton.mUnknownDC = TRUE;
+    mCloseButton.mSoundSeqArc = 1;
     mCloseButton.mSounds.mSounds[0] = 12;
     mCloseButton.mSounds.mSounds[2] = 0;
     mCloseButton.mOverwritePalette = 1;
@@ -5940,7 +5940,7 @@ void InteractionKeyboardPage::Open() {
     SpriteButton_SetTouchRect(&mSpeechPreviewButton, 16, 16);
     SpriteButton_Reset(&mSpeechPreviewButton);
     SpriteButton_SetKind(&mSpeechPreviewButton, 4);
-    mSpeechPreviewButton.mUnknownDC = TRUE;
+    mSpeechPreviewButton.mSoundSeqArc = 1;
     mSpeechPreviewButton.mSounds.mSounds[2] = 0;
     mSpeechPreviewButton.mOverwritePalette = 0;
 
@@ -5950,7 +5950,7 @@ void InteractionKeyboardPage::Open() {
     SpriteButton_SetTouchRect(&mCancelButton, 24, 22);
     SpriteButton_Reset(&mCancelButton);
     SpriteButton_SetKind(&mCancelButton, 4);
-    mCancelButton.mUnknownDC = TRUE;
+    mCancelButton.mSoundSeqArc = 1;
     mCancelButton.mSounds.mSounds[2] = 0;
     mCancelButton.mSounds.mSounds[0] = 12;
     mCancelButton.mOverwritePalette = 0;
@@ -6606,7 +6606,7 @@ void InteractionListTabs::Init(int resource) {
         SpriteButton_Reset(&mTabs[i]);
         SpriteButton_SetKind(&mTabs[i], 3);
         mTabs[i].mOverwritePalette = 1;
-        mTabs[i].mUnknownDC = TRUE;
+        mTabs[i].mSoundSeqArc = 1;
         mTabs[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -6686,7 +6686,7 @@ void InteractionGoodsTabs::Init(int resource) {
         SpriteButton_Reset(&mTabs[i]);
         SpriteButton_SetKind(&mTabs[i], 3);
         mTabs[i].mOverwritePalette = 1;
-        mTabs[i].mUnknownDC = TRUE;
+        mTabs[i].mSoundSeqArc = 1;
         mTabs[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -6766,7 +6766,7 @@ void InteractionClothesTabs::Init(int resource) {
         SpriteButton_Reset(&mTabs[i]);
         SpriteButton_SetKind(&mTabs[i], 3);
         mTabs[i].mOverwritePalette = 1;
-        mTabs[i].mUnknownDC = TRUE;
+        mTabs[i].mSoundSeqArc = 1;
         mTabs[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -6968,7 +6968,7 @@ void InteractionMenuBar::Init(InteractionContext *context) {
     mCallButton.Reset();
     SpriteButton_SetKind(&mCallButton, 4);
     mCallButton.mOverwritePalette = 1;
-    mCallButton.mUnknownDC = TRUE;
+    mCallButton.mSoundSeqArc = 1;
     mCallButton.mSounds.mSounds[0] = 10;
     mCallButton.mSounds.mSounds[2] = 0;
     mButtonList[0] = &mCallButton;
@@ -6981,7 +6981,7 @@ void InteractionMenuBar::Init(InteractionContext *context) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 4);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = TRUE;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = sMenuSounds[i];
         mButtons[i].mSounds.mSounds[2] = 0;
         mButtonList[i] = &mButtons[i];
@@ -7193,7 +7193,7 @@ void InteractionChoiceList::Init(int *charOffset, MessageFile *file) {
         SpriteButton_SetKind(&mButtons[i], 4);
         TextButton_SetOverwritePalette(&mButtons[i], 1);
         mButtons[i].mVisible = FALSE;
-        mButtons[i].mUnknownDC = TRUE;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 10;
         mButtons[i].mSounds.mSounds[2] = 0;
     }

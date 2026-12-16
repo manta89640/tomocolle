@@ -365,7 +365,7 @@ void TushinScene::SetUpList(int *charOffset) {
         mButtons[i].SetPosition(
             FxVec2(sListButtonPositions[i].x << FX32_SHIFT, sListButtonPositions[i].y << FX32_SHIFT));
         SpriteButton_SetTouchRect(&mButtons[i], sListButtonTextPositions[i].x, sListButtonTextPositions[i].y);
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         SpriteButton_SetSounds(&mButtons[i], &sListButtonStyles[i]);
         SpriteButton_Reset(&mButtons[i]);
         mButtons[i].mUnknown5E = 1;

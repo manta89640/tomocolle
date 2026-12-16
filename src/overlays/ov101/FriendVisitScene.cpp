@@ -141,7 +141,7 @@ void FriendVisitScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton);
     SpriteButton_SetKind(&mButton, 4);
     mButton.mOverwritePalette = 1;
-    mButton.mUnknownDC = 1;
+    mButton.mSoundSeqArc = 1;
     mButton.mSounds.mSounds[0] = 10;
     mButton.mSounds.mSounds[2] = 0;
 
@@ -152,7 +152,7 @@ void FriendVisitScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton15FC0);
     SpriteButton_SetKind(&mButton15FC0, 4);
     mButton15FC0.mOverwritePalette = 1;
-    mButton15FC0.mUnknownDC = 1;
+    mButton15FC0.mSoundSeqArc = 1;
     mButton15FC0.mSounds.mSounds[0] = 10;
     mButton15FC0.mSounds.mSounds[2] = 0;
 
@@ -163,7 +163,7 @@ void FriendVisitScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton160B4);
     SpriteButton_SetKind(&mButton160B4, 4);
     mButton160B4.mOverwritePalette = 1;
-    mButton160B4.mUnknownDC = 1;
+    mButton160B4.mSoundSeqArc = 1;
     mButton160B4.mSounds.mSounds[0] = 10;
     mButton160B4.mSounds.mSounds[2] = 0;
 
@@ -174,7 +174,7 @@ void FriendVisitScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton161A8);
     SpriteButton_SetKind(&mButton161A8, 4);
     mButton161A8.mOverwritePalette = 1;
-    mButton161A8.mUnknownDC = 1;
+    mButton161A8.mSoundSeqArc = 1;
     mButton161A8.mSounds.mSounds[0] = 13;
     mButton161A8.mSounds.mSounds[2] = 0;
 

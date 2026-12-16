@@ -22,7 +22,7 @@ struct ButtonSounds {
 }; // 0x10
 
 // A sprite that is a button on the touch screen. A STAND-IN: the constructor func_0203117c sets no sounds and
-// mUnknownDC; SpriteButton_Update, its update, returns whether it was pressed; SpriteButton_Draw draws it.
+// the sound archive; SpriteButton_Update, its update, returns whether it was pressed; SpriteButton_Draw draws it.
 struct SpriteButton : public Sprite {
     SpriteButton(); // func_0203117c
 
@@ -32,7 +32,7 @@ struct SpriteButton : public Sprite {
     /* 0x0B8 */ int mUnknownB8;
     /* 0x0BC */ ScreenRect mTouchRect; // Where it takes a touch, around its position (SpriteButton_SetTouchRect sets it)
     /* 0x0CC */ ButtonSounds mSounds;  // SpriteButton_SetSounds copies them in
-    /* 0x0DC */ BOOL mUnknownDC;
+    /* 0x0DC */ int mSoundSeqArc;
     /* 0x0E0 */ int mUnknownE0; // SpriteButton_SetKind sets it to 1 and mUnknownE4 to 0
     /* 0x0E4 */ int mUnknownE4;
     /* 0x0E8 */ int mKind;      // What the button does when touched (SpriteButton_SetKind); SpriteButton_Update switches on it

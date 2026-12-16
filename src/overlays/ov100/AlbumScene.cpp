@@ -520,7 +520,7 @@ void AlbumTabs::Init(int plane, MessageFile *file, int *charOffset) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 3);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -645,7 +645,7 @@ void AlbumGoodsFilter::Init(int plane) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 3);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -699,7 +699,7 @@ void AlbumCostumeFilter::Init(int plane) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 3);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -809,7 +809,7 @@ void AlbumList::Init(AlbumContext *context, int *charOffset) {
     SpriteButton_SetTouchRect(&mBackButton, sBackTouchSize.x, sBackTouchSize.y);
     SpriteButton_Reset(&mBackButton);
     SpriteButton_SetKind(&mBackButton, 4);
-    mBackButton.mUnknownDC = 1;
+    mBackButton.mSoundSeqArc = 1;
     mBackButton.mSounds.mSounds[0] = 13;
     mBackButton.mSounds.mSounds[2] = 0;
     mBackButton.mOverwritePalette = 1;

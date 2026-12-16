@@ -844,7 +844,7 @@ void MiiListPanel::InitButtons(int resource, u16 sequence, u16 pressedSequence, 
         SpriteButton_Reset(&mButtons[i]);
         mButtons[i].mOverwritePalette = 3;
         mButtons[i].mVisible = FALSE;
-        mButtons[i].mUnknownDC = TRUE;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 2;
     }
     TouchScrollArea_Init(&mTouchArea, mRect);
@@ -1355,7 +1355,7 @@ void MiiListTab::AddButton(int resource, u8 sequence, u8 pressedSequence, Window
     SpriteButton_Reset(&mButtons[mButtonCount]);
     mButtons[mButtonCount].mUnknown5E = 2;
     mButtons[mButtonCount].mVisible = FALSE;
-    mButtons[mButtonCount].mUnknownDC = TRUE;
+    mButtons[mButtonCount].mSoundSeqArc = 1;
     mButtons[mButtonCount].mSounds.mSounds[0] = 3;
     mButtonCount++;
 }

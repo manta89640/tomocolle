@@ -161,7 +161,7 @@ void ItemTradeTabs::Init(int plane, MessageFile *file, int *charOffset) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 3);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -302,7 +302,7 @@ void ItemTradeItemFilter::Init(int plane) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 3);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -362,7 +362,7 @@ void ItemTradeCostumeFilter::Init(int plane) {
         SpriteButton_Reset(&mButtons[i]);
         SpriteButton_SetKind(&mButtons[i], 3);
         mButtons[i].mOverwritePalette = 1;
-        mButtons[i].mUnknownDC = 1;
+        mButtons[i].mSoundSeqArc = 1;
         mButtons[i].mSounds.mSounds[0] = 3;
     }
     SetVisible(FALSE);
@@ -450,7 +450,7 @@ void ItemTradeList::Init(ItemTradeContext *context, int *charOffset) {
     *charOffset += TextButton_SetMessage(&mOkButton, context->mTroubleMessages, 0x1DC, &gFonts[2].mFont, 0x1000, *charOffset);
     SpriteButton_Reset(&mOkButton);
     SpriteButton_SetKind(&mOkButton, 4);
-    mOkButton.mUnknownDC = 1;
+    mOkButton.mSoundSeqArc = 1;
     mOkButton.mSounds.mSounds[0] = 10;
     mOkButton.mSounds.mSounds[2] = 0;
     TextButton_SetOverwritePalette(&mOkButton, 1);
@@ -462,7 +462,7 @@ void ItemTradeList::Init(ItemTradeContext *context, int *charOffset) {
     SpriteButton_SetTouchRect(&mBackButton, sBackTouchSize.x, sBackTouchSize.y);
     SpriteButton_Reset(&mBackButton);
     SpriteButton_SetKind(&mBackButton, 4);
-    mBackButton.mUnknownDC = 1;
+    mBackButton.mSoundSeqArc = 1;
     mBackButton.mSounds.mSounds[0] = 12;
     mBackButton.mSounds.mSounds[2] = 0;
     mBackButton.mOverwritePalette = 1;

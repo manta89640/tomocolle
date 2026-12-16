@@ -397,7 +397,7 @@ void MiiEditScene::Init() {
         SpriteButton_SetSequences(&mButtons[i], sButtonSequences[i], sButtonSequences[i] + 1);
         SpriteButton_SetKind(&mButtons[i], sButtonKinds[i]);
         SpriteButton_SetSounds(&mButtons[i], &sButtonSounds[i]);
-        mButtons[i].mUnknownDC = data_ov076_0215899c[i];
+        mButtons[i].mSoundSeqArc = data_ov076_0215899c[i];
         mButtons[i].SetPosition(FxVec2(sButtonPositions[i].x << FX32_SHIFT, sButtonPositions[i].y << FX32_SHIFT));
         SpriteButton_Reset(&mButtons[i]);
     }
@@ -1235,7 +1235,7 @@ void MiiEditFacePage::Init(MiiEditScene *scene) {
         SpriteButton_SetSequences(&mButtons[i], sequence, sequence + 1);
         SpriteButton_SetKind(&mButtons[i], data_ov076_02159350[i]);
         SpriteButton_SetSounds(&mButtons[i], &data_ov076_02159de0[i]);
-        mButtons[i].mUnknownDC = 14;
+        mButtons[i].mSoundSeqArc = 14;
         mButtons[i].SetPositionFromVec(data_ov076_02159990[i].x << FX32_SHIFT, data_ov076_02159990[i].y << FX32_SHIFT);
         SpriteButton_Reset(&mButtons[i]);
     }
@@ -1250,7 +1250,7 @@ void MiiEditFacePage::Init(MiiEditScene *scene) {
         SpriteButton_SetSequences(&mButtons227C[i], (u16)(i * 2), (u16)(i * 2 + 1));
         SpriteButton_SetKind(&mButtons227C[i], 3);
         SpriteButton_SetSounds(&mButtons227C[i], &data_ov076_0215891c);
-        mButtons227C[i].mUnknownDC = 14;
+        mButtons227C[i].mSoundSeqArc = 14;
         mButtons227C[i].SetPositionFromVec(sFaceTexturePositions[i].x << FX32_SHIFT, sFaceTexturePositions[i].y << FX32_SHIFT);
     }
     Sprite_Init(&mSprites2FF4[0], 0, 0x60, 0x80, 0x60, TRUE);
@@ -3274,7 +3274,7 @@ void MiiEditProfilePage::SetState(int state) {
             SpriteButton_SetSequences(&mButtons[i], sequence, sequence + 1);
             SpriteButton_SetKind(&mButtons[i], sProfileButtonKinds[i]);
             SpriteButton_SetSounds(&mButtons[i], &sProfileButtonSounds[i]);
-            mButtons[i].mUnknownDC = 14;
+            mButtons[i].mSoundSeqArc = 14;
             mButtons[i].SetPositionFromVec(sProfileButtonPositions[i].x << FX32_SHIFT,
                                            sProfileButtonPositions[i].y << FX32_SHIFT);
             SpriteButton_Reset(&mButtons[i]);
@@ -3558,7 +3558,7 @@ void MiiEditProfilePage::SetState(int state) {
         SpriteButton_SetSequences(&mButton, 10, 11);
         SpriteButton_SetKind(&mButton, 4);
         SpriteButton_SetSoundIds(&mButton, 0x16, -1, 0, -1);
-        mButton.mUnknownDC = 14;
+        mButton.mSoundSeqArc = 14;
         mButton.SetPositionFromVec(0xF2000, 0xD000);
         SpriteButton_Reset(&mButton);
         break;
@@ -3924,7 +3924,7 @@ void MiiEditVoicePage::Init(MiiEditScene *scene) {
         SpriteButton_SetSequences(&mButtons[i], sequence, sequence + 1);
         SpriteButton_SetKind(&mButtons[i], data_ov076_02159084[i]);
         SpriteButton_SetSounds(&mButtons[i], &data_ov076_02159ab0[i]);
-        mButtons[i].mUnknownDC = 14;
+        mButtons[i].mSoundSeqArc = 14;
         mButtons[i].SetPositionFromVec(data_ov076_02159480[i].x << FX32_SHIFT,
                                        data_ov076_02159480[i].y << FX32_SHIFT);
         SpriteButton_Reset(&mButtons[i]);
@@ -3937,7 +3937,7 @@ void MiiEditVoicePage::Init(MiiEditScene *scene) {
         SpriteButton_SetSequences(&mTextButtons[i], sequence, sequence + 1);
         SpriteButton_SetKind(&mTextButtons[i], data_ov076_021588b0[i]);
         SpriteButton_SetSounds(&mTextButtons[i], &data_ov076_02158cd4[i]);
-        mTextButtons[i].mUnknownDC = 14;
+        mTextButtons[i].mSoundSeqArc = 14;
         mTextButtons[i].SetPositionFromVec(data_ov076_021589cc[i].x << FX32_SHIFT,
                                            data_ov076_021589cc[i].y << FX32_SHIFT);
         SpriteButton_Reset(&mTextButtons[i]);

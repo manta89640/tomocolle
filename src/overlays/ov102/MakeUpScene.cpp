@@ -170,7 +170,7 @@ void MakeUpScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton15EC8);
     SpriteButton_SetKind(&mButton15EC8, 4);
     mButton15EC8.mOverwritePalette = 1;
-    mButton15EC8.mUnknownDC = 1;
+    mButton15EC8.mSoundSeqArc = 1;
     mButton15EC8.mSounds.mSounds[0] = 10;
     mButton15EC8.mSounds.mSounds[2] = 0;
 
@@ -181,7 +181,7 @@ void MakeUpScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton15FBC);
     SpriteButton_SetKind(&mButton15FBC, 4);
     mButton15FBC.mOverwritePalette = 1;
-    mButton15FBC.mUnknownDC = 1;
+    mButton15FBC.mSoundSeqArc = 1;
     mButton15FBC.mSounds.mSounds[0] = 10;
     mButton15FBC.mSounds.mSounds[2] = 0;
 
@@ -192,7 +192,7 @@ void MakeUpScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton160B0);
     SpriteButton_SetKind(&mButton160B0, 4);
     mButton160B0.mOverwritePalette = 1;
-    mButton160B0.mUnknownDC = 1;
+    mButton160B0.mSoundSeqArc = 1;
     mButton160B0.mSounds.mSounds[0] = 10;
     mButton160B0.mSounds.mSounds[2] = 0;
 
@@ -203,7 +203,7 @@ void MakeUpScene::InitLowerScreen() {
     SpriteButton_Reset(&mButton161A4);
     SpriteButton_SetKind(&mButton161A4, 4);
     mButton161A4.mOverwritePalette = 1;
-    mButton161A4.mUnknownDC = 1;
+    mButton161A4.mSoundSeqArc = 1;
     mButton161A4.mSounds.mSounds[0] = 13;
     mButton161A4.mSounds.mSounds[2] = 0;
 

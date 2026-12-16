@@ -217,7 +217,7 @@ void ItemListView::InitRows(int resource, u16 sequence, u16 pressedSequence, int
         SpriteButton_Reset(&mRowButtons[i]);
         mRowButtons[i].mOverwritePalette = 3;
         mRowButtons[i].mVisible = FALSE;
-        mRowButtons[i].mUnknownDC = TRUE;
+        mRowButtons[i].mSoundSeqArc = 1;
         mRowButtons[i].mSounds.mSounds[0] = 2;
         mRowTexts[i].InitObj(&gFonts[0].mFont, 0x1000, 16, 2, *charOffset, 0, 1, 0, 0, 15, mRowTextBuffers[i]);
         mRowTexts[i].SetPositionFromVec(0, 0);
@@ -878,7 +878,7 @@ void ShopWindow::InitButtons(int resource, int *charOffset, MessageFile *file) {
     SpriteButton_Reset(&mPlusButton);
     mPlusButton.mOverwritePalette = 0;
     mPlusButton.mVisible = FALSE;
-    mPlusButton.mUnknownDC = TRUE;
+    mPlusButton.mSoundSeqArc = 1;
     Sprite_Init(&mMinusButton, resource, 8, 0x80, 0x60, TRUE);
     SpriteButton_SetKind(&mMinusButton, 1);
     SpriteButton_SetSequences(&mMinusButton, 8, 9);
@@ -888,7 +888,7 @@ void ShopWindow::InitButtons(int resource, int *charOffset, MessageFile *file) {
     SpriteButton_Reset(&mMinusButton);
     mMinusButton.mOverwritePalette = 0;
     mMinusButton.mVisible = FALSE;
-    mMinusButton.mUnknownDC = TRUE;
+    mMinusButton.mSoundSeqArc = 1;
     mTextCanvases[1].mDrawFlags = NNS_G2D_VERTICALORIGIN_TOP | NNS_G2D_HORIZONTALORIGIN_RIGHT | NNS_G2D_HORIZONTALALIGN_LEFT;
     mTextCanvases[2].mDrawFlags = NNS_G2D_VERTICALORIGIN_TOP | NNS_G2D_HORIZONTALORIGIN_RIGHT | NNS_G2D_HORIZONTALALIGN_LEFT;
     mTextCanvases[1].mTextX = 0x40;
