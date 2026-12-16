@@ -35,14 +35,14 @@ public:
     /* 0x600C */ ObjCharBox mCharBox;
     /* 0x61C8 */ int mUnknown61C8;
     /* 0x61CC */ int mLength;
-    /* 0x61D0 */ int mUnknown61D0;
+    /* 0x61D0 */ int mMaxLength;
     /* 0x61D4 */ wchar_t mText[17];
     /* 0x61F6 */ wchar_t mInitialText[17];
     /* 0x6218 */ int mObjCharOffset; // Where the keyboard's sprite characters start (the controller's Init sets it)
     /* 0x621C */ InteractionContext *mContext;
     /* 0x6220 */ MessageText mTitle;
-    /* 0x6810 */ SpriteButton mButton;
-    /* 0x6904 */ SpriteButton mButton2;
+    /* 0x6810 */ SpriteButton mSpeechPreviewButton;
+    /* 0x6904 */ SpriteButton mCancelButton;
 }; // 0x69F8
 
 #endif // OV075_INTERACTIONKEYBOARDPAGE_H

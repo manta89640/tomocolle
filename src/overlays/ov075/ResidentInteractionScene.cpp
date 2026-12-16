@@ -2213,8 +2213,7 @@ void InteractionTouchPage::Init(InteractionContext *context, InteractionCharacte
     mLastState = 0;
     mStep = 0;
     mEntry = 0;
-    mTouching = FALSE;
-    mMenuHidden = FALSE;
+    mMenuHidden = mTouching = FALSE;
     mActive = TRUE;
     mHasSceneGift = 0;
     mRubSoundX = FALSE;
@@ -5821,6 +5820,32 @@ void InteractionListPage::GetGift(InteractionGift *gift) {
     gift->Set(mGift.mKind, mGift.mItem.InventoryItem::mId);
 }
 
+void InteractionKeyboardPage::Init(InteractionContext *context, int *charOffset) {
+    mNextState = STATE_NONE;
+    mState = STATE_NONE;
+    mPurpose = 0;
+    mContext = context;
+    MI_CpuClear16(mText, sizeof(mText));
+    MI_CpuClear16(mInitialText, sizeof(mInitialText));
+    mLength = mMaxLength = 0;
+
+    mCharBox.InitText(&gFonts[0].mFont, 0x1000, 32, 2, *charOffset, -1, 0, 0, 0, 15, NULL, 2, NNS_G2D_CHARA_COLORMODE_16);
+    ObjCharBox *box = &mCharBox;
+    box->mColor = 8;
+    mCharBox.SetPositionFromVec(18 * FX32_ONE, 38 * FX32_ONE);
+    const int vramMode = mCharBox.mVramMode;
+    const int tileCount = box->mCanvas.areaWidth * box->mCanvas.areaHeight;
+    *charOffset += ((tileCount - 1) >> vramMode) + 1;
+
+    mTitle.InitObjForMessage(mContext->mMiiTouchMessages, 183, &gFonts[0].mFont, 0x1000, *charOffset, 0, 1, 0, 0, 15, NULL);
+    mTitle.mMessageFile = mContext->mMiiTouchMessages;
+    mTitle.SetPositionFromVec((128 - mTitle.mCanvas.areaWidth * 8 / 2) << FX32_SHIFT,
+                             (15 - mTitle.mCanvas.areaHeight * 8 / 2) << FX32_SHIFT);
+    mTitle.mSprite.mOverwritePalette = 0;
+    mTitle.mHAlign = mTitle.mMessageFile->GetAlignment(mTitle.mMessage);
+    *charOffset += mTitle.GetCharCount();
+}
+
 void InteractionKeyboardPage::Update() {
     mState = mNextState;
     switch (mState) {
@@ -5867,8 +5892,8 @@ void InteractionKeyboardPage::Draw() {
     mKeyboard.Draw();
     mCharBox.Draw();
     mTitle.Draw();
-    SpriteButton_Draw(&mButton);
-    SpriteButton_Draw(&mButton2);
+    SpriteButton_Draw(&mSpeechPreviewButton);
+    SpriteButton_Draw(&mCancelButton);
 }
 
 // --- Page 9 (pages+0x214B0) ---------------------------------------------------------------------------------------
