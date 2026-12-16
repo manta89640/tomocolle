@@ -10525,7 +10525,7 @@ void InteractionCharacter::UpdateStates67To85() {
             GetAnimation()->mPlayOnce = FALSE;
             ResetHeadTurn();
             StopHeadTurn();
-            mUnknown24A = 0;
+            mTouchNewsKind = 0;
             mFrame = 0;
             mStep = 0;
             return;
@@ -14585,10 +14585,9 @@ void InteractionCharacter::FindRelations() {
     }
 }
 
-// Something to tell the player (the record's byte 0x24A: 1, 2 or 0xFE, the kind of talk; 0 or 0xFF for none)
 BOOL InteractionCharacter::HasSomethingToTell() {
     BOOL has = FALSE;
-    if (mUnknown24A != 0 && mUnknown24A != 0xFF) {
+    if (mTouchNewsKind != 0 && mTouchNewsKind != 0xFF) {
         has = TRUE;
     }
     return has;
@@ -14600,8 +14599,6 @@ BOOL InteractionCharacter::IsDreaming() {
     return mUnknown246 != 0;
 }
 
-// Says what it has to tell (the speech's file 1), and has nothing to tell any more. Kind 1 keeps the year in
-// the record's byte 0x2A3.
 void InteractionCharacter::TellNews() {
     if (!HasSomethingToTell()) {
         return;
@@ -14610,17 +14607,17 @@ void InteractionCharacter::TellNews() {
     int count;
     int types[2];
     int values[2];
-    ChooseNewsTalk(mUnknown24A, &message, &count, types, values);
+    ChooseNewsTalk(mTouchNewsKind, &message, &count, types, values);
     Speak(1, message, count, types, values, 0);
-    switch (mUnknown24A) {
+    switch (mTouchNewsKind) {
     case 1:
-        mUnknown2A3 = mContext->mClock->mDate.year;
+        mBirthdayNewsYear = mContext->mClock->mDate.year;
         break;
     case 2:
     case 0xFE:
         break;
     }
-    mUnknown24A = 0xFF;
+    mTouchNewsKind = 0xFF;
 }
 
 // The date it was last patted ("PatYear", "PatMonth", "PatDay") becomes today: TRUE if it was another day

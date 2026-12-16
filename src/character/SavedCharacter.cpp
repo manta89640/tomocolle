@@ -625,8 +625,8 @@ BOOL SavedCharacter::Validate() {
     if (!ClampField(&mTouchTalkHour, 0, 23, gStr_TouchTalkHour)) {
         valid = FALSE;
     }
-    if (mUnknown2A3 > 99 && mUnknown2A3 != 0xFF) {
-        mUnknown2A3 = 0xFF;
+    if (mBirthdayNewsYear > 99 && mBirthdayNewsYear != 0xFF) {
+        mBirthdayNewsYear = 0xFF;
         valid = FALSE;
     }
     if (mUnknown054Bit20 > 1) {
@@ -2713,7 +2713,7 @@ void SavedCharacter::ResetMeetDate() {
 }
 
 void SavedCharacter::ResetTouchTalk() {
-    mUnknown24A = 0;
+    mTouchNewsKind = 0;
     mTouchTalkMonth = 1;
     mTouchTalkDay = 1;
     mTouchTalkHour = 0;
@@ -2991,7 +2991,7 @@ void SavedCharacter::ResetPatDate() {
 }
 
 void SavedCharacter::ResetUnknown2A3() {
-    mUnknown2A3 = 0xFF;
+    mBirthdayNewsYear = 0xFF;
 }
 
 void SavedCharacter::RandomizeUnknown24E() {

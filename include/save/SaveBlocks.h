@@ -103,7 +103,7 @@ public:
     u32 GetBirthYear();
     int GetBirthMonth();
     int GetBirthDay();
-    u8 GetUnknown24A();
+    u8 GetTouchNewsKind();
     u8 GetUnknown24E();
     void CopyRecordTo(CharacterRecord *record);
     void CopyRecordFrom(const CharacterRecord *record);

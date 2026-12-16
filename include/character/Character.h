@@ -140,7 +140,7 @@ struct CharacterRecord {
     /* 0x247 */ u8 mMeetYear;            // "MeetYear", 0 to 99
     /* 0x248 */ u8 mMeetMonth;           // "MeetMonth", 1 to 12
     /* 0x249 */ u8 mMeetDay;             // "MeetDay", 1 to 31
-    /* 0x24A */ u8 mUnknown24A;
+    /* 0x24A */ u8 mTouchNewsKind;
     /* 0x24B */ u8 mTouchTalkMonth;      // "TouchTalkMonth", 1 to 12
     /* 0x24C */ u8 mTouchTalkDay;        // "TouchTalkDay", 1 to 31
     /* 0x24D */ u8 mTouchTalkHour;       // "TouchTalkHour", 0 to 23
@@ -159,7 +159,7 @@ struct CharacterRecord {
     /* 0x2A0 */ u8 mPatYear;             // "PatYear", 0 to 99
     /* 0x2A1 */ u8 mPatMonth;            // "PatMonth", 0 to 12
     /* 0x2A2 */ u8 mPatDay;              // "PatDay", 0 to 31
-    /* 0x2A3 */ u8 mUnknown2A3;          // At most 99, or 0xFF
+    /* 0x2A3 */ u8 mBirthdayNewsYear;    // Year of the last birthday news, or 0xFF
 }; // 0x2A4
 
 // A saved character and what the game keeps beside it.

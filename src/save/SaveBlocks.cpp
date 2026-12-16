@@ -301,8 +301,8 @@ int CharacterSave::GetBirthDay() {
     return MiiData_GetBirthDay((MiiData *)mBody.mRecord.mMii);
 }
 
-u8 CharacterSave::GetUnknown24A() {
-    return mBody.mRecord.mUnknown24A;
+u8 CharacterSave::GetTouchNewsKind() {
+    return mBody.mRecord.mTouchNewsKind;
 }
 
 u8 CharacterSave::GetUnknown24E() {

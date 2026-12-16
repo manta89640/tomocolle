@@ -31,7 +31,7 @@ void ScreenLoader_SetScrollY(struct ScreenLoader *loader, int plane, int y);
 
 BOOL GameData_CharacterExists(GameData *game, int index);
 BOOL GameData_IsCharacterSlotUsed(GameData *game, int index); // Whether there is a saved character with that index
-BOOL func_0202c720(GameData *game, int index);
+u8 GameData_GetCharacterTouchNewsKind(GameData *game, int index);
 void GameData_ReadCharacter(GameData *game, int index, SavedCharacter *character);
 BOOL MiiData_GetSex(CharacterRecord *character);
 void MiiData_GetName(CharacterRecord *character, wchar_t *name); // Its name, as a string
