@@ -140,7 +140,7 @@ void NNS_GfdDumpLnkPlttVramManager();
 
 // The particle system
 void ParticleSystem_Load(ParticleSystem *particles, void *file, int a, int b, int c, int d, int e);
-void func_02080ee4(ParticleSystem *particles);
+void ParticleSystem_UploadTexturesAndPalettes(ParticleSystem *particles);
 void ParticleSystem_Draw(ParticleSystem *particles, int unknown); // Draws
 void func_0207b138(void *manager);                          // Updates
 
@@ -388,7 +388,7 @@ void RoomScene::Init() {
 
     file = ArchiveManager_GetFileByName(&gArchiveManager, "EFT:/SplRoomEffect.spa");
     ParticleSystem_Load(&mParticles, file, 3, 0x50, 0x15, 0x16, 0x1E);
-    func_02080ee4(&mParticles);
+    ParticleSystem_UploadTexturesAndPalettes(&mParticles);
     mIcon[0].Load(&mParticles, 0);
     mRoom.Refresh();
     mRoom.Load(7);

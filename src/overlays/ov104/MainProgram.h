@@ -98,7 +98,7 @@ void ModelResources_SetModel(void *resources, int resourceId, const char *modelP
 
 // The particle system and the head icon (0x02080e80 to 0x020810e4)
 void ParticleSystem_Load(ParticleSystem *particles, void *file, int a, int b, int c, int d, int e);
-void func_02080ee4(ParticleSystem *particles);
+void ParticleSystem_UploadTexturesAndPalettes(ParticleSystem *particles);
 void ParticleSystem_Draw(ParticleSystem *particles, int unknown);
 void func_0207b138(void *manager); // Updates a particle system's manager
 }

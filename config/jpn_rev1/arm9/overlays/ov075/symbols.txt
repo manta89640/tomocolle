@@ -500,8 +500,8 @@ data_ov075_0217b660 kind:data(any) addr:0x0217b660
 sReturnScenesA kind:data(any) addr:0x0217b66c
 data_ov075_0217b678 kind:data(any) addr:0x0217b678
 data_ov075_0217b684 kind:data(any) addr:0x0217b684
-data_ov075_0217b690 kind:data(any) addr:0x0217b690
-data_ov075_0217b69c kind:data(any) addr:0x0217b69c
+sHiddenItemPosition kind:data(any) addr:0x0217b690
+sHiddenMannequinPosition kind:data(any) addr:0x0217b69c
 sMenuSequences kind:data(any) addr:0x0217b6a8
 sMenuPressedSequences kind:data(any) addr:0x0217b6b6
 gStr__ov075_2 kind:data(any) addr:0x0217b6c4

@@ -107,7 +107,7 @@ void ScreenControl_SetBlendBrightness(ScreenControl *screens, int planes, int le
 s64 Clock_GetSeconds(void *clock);
 s64 Clock_GetDateTime(void *clock, RTCDate *date, RTCTime *time);
 void ParticleSystem_Load(ParticleSystem *particles, void *file, int a, int b, int c, int d, int e);
-void func_02080ee4(ParticleSystem *particles);
+void ParticleSystem_UploadTexturesAndPalettes(ParticleSystem *particles);
 void ParticleSystem_Draw(ParticleSystem *particles, int unknown); // Draws
 void func_0207b138(void *manager);                                // Updates
 }

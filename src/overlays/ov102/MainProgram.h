@@ -109,7 +109,7 @@ void ScreenLoader_SetScrollY(ScreenLoader *loader, int plane, int y);
 void VramTransferQueue_LoadFile(CharLoader *loader, const char *name, int plane, int a, int b, int c, int d);
 void ScreenControl_SetBlendAlpha(ScreenControl *screens, int a, int b, int c, int d);
 void ParticleSystem_Load(ParticleSystem *particles, void *file, int a, int b, int c, int d, int e);
-void func_02080ee4(ParticleSystem *particles);
+void ParticleSystem_UploadTexturesAndPalettes(ParticleSystem *particles);
 void func_0207b138(void *manager);                          // Updates
 void ParticleSystem_Draw(ParticleSystem *particles, int unknown); // Draws
 void SpriteButton_SetDisabled(SpriteButton *button, BOOL disabled);

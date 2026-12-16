@@ -202,7 +202,7 @@ void FriendVisitScene::Init3d() {
     mRoom.SetState(2);
     ParticleSystem_Load(&mParticles, ArchiveManager_GetFileByName(&gArchiveManager, "EFT:/SplRoomEffect.spa"), 3, 0x50, 0x15,
                         0x16, 0x1E);
-    func_02080ee4(&mParticles);
+    ParticleSystem_UploadTexturesAndPalettes(&mParticles);
     mHeadIcons[0].Load(&mParticles, 0);
     animations = ModelResources_BindArchive(gModelResources, 2, "3HA", 0);
     ModelResources_SetModel(gModelResources, 0, mCharacters[0].mModelPath);

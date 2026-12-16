@@ -84,7 +84,7 @@ void SpriteButton_SetDisabled(SpriteButton *button, BOOL disabled); // Sets mUnk
 
 extern "C" {
 void ParticleSystem_Load(ParticleSystem *particles, void *file, int a, int b, int c, int d, int e);
-void func_02080ee4(ParticleSystem *particles);
+void ParticleSystem_UploadTexturesAndPalettes(ParticleSystem *particles);
 void ParticleSystem_Draw(ParticleSystem *particles, int unknown); // Draws
 void func_0207b138(void *manager);                          // Updates
 }

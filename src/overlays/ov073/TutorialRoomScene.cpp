@@ -214,7 +214,7 @@ void TutorialRoomScene::Init() {
 
     file = ArchiveManager_GetFileByName(&gArchiveManager, "EFT:/SplRoomEffect.spa");
     ParticleSystem_Load(&mParticles, file, 3, 0x50, 0x15, 0x16, 0x1E);
-    func_02080ee4(&mParticles);
+    ParticleSystem_UploadTexturesAndPalettes(&mParticles);
     mIcon[0].Load(&mParticles, 0);
 
     ModelResources_BindArchive(gModelResources, 0, mCharacters[0].mArchiveName, 0);
