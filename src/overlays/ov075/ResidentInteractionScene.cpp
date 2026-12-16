@@ -16231,11 +16231,16 @@ void InteractionCharacter::SetTaughtText(const wchar_t *text) {
 }
 
 // Outside the middle of the room (+-1 each way) it walks back to the middle, turned to the camera
+#pragma push
+#pragma opt_propagation off
 BOOL InteractionCharacter::WalkToMiddleIfAway() {
     BOOL away = FALSE;
-    fx32 eyeX = gCamera.mEye.x;
-    fx32 eyeZ = gCamera.mEye.z;
-    if (mPos.x < -FX32_ONE || mPos.x > FX32_ONE || mPos.z < -FX32_ONE || mPos.z > FX32_ONE) {
+    const Camera *camera = &gCamera;
+    fx32 eyeX = camera->mEye.x;
+    fx32 eyeZ = camera->mEye.z;
+    fx32 x = mPos.x;
+    fx32 z = mPos.z;
+    if (x < -FX32_ONE || x > FX32_ONE || z < -FX32_ONE || z > FX32_ONE) {
         mApproachTarget.x = 0;
         mApproachTarget.z = 0;
         mCameraWalkTarget.x = eyeX;
@@ -16245,6 +16250,7 @@ BOOL InteractionCharacter::WalkToMiddleIfAway() {
     }
     return away;
 }
+#pragma pop
 
 // Not turned to the camera: it walks towards it
 BOOL InteractionCharacter::WalkToCameraIfNotFacing() {
