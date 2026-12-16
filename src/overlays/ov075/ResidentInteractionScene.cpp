@@ -1051,8 +1051,7 @@ void InteractionPages::Init(int *mainCharOffset, int *subCharOffset, Interaction
     mCounter.Init(context, mainCharOffset);
     mKeyboardPage.mObjCharOffset = end;
     *subCharOffset = end;
-    mNextPage = PAGE_TOUCH;
-    mPage = PAGE_TOUCH;
+    mPage = mNextPage = PAGE_TOUCH;
 }
 
 // The page asked for last, unless the scene is changing the upper screen; the menu every frame
