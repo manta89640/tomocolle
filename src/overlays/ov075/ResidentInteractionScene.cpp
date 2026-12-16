@@ -5956,6 +5956,194 @@ void InteractionKeyboardPage::Open() {
     mCancelButton.mOverwritePalette = 0;
 }
 
+static inline KeyboardButton *GetKeyboardButton(SoftKeyboard &keyboard, int index) {
+    return &keyboard.mButtons[index];
+}
+
+extern "C" u16 KeyboardCore_GetChar();
+
+void InteractionKeyboardPage::Type() {
+    enum Key {
+        KEY_DAKUTEN = 7,
+        KEY_BACKSPACE = 8,
+        KEY_HANDAKUTEN = 9,
+        KEY_NEWLINE = 10,
+        KEY_SMALL_KANA = 11,
+    };
+    BOOL textChanged = FALSE;
+    mKeyboard.Update(0, gTouchInput.mTp);
+    if (gTouchInput.mTp.touch || gTouchInput.mUnknown4C || !gPadInput.mUnknown20) {
+        mKeyboard.TransferCharData();
+    }
+    if (gTouchInput.mTouched) {
+        ScreenPoint point = gTouchInput.mPoint;
+        if (!mKeyboard.mButtons[0].Contains(point) && !GetKeyboardButton(mKeyboard, 1)->Contains(point)) {
+            u16 key = KeyboardCore_GetChar();
+            if (key >= L' ') {
+                if (mLength < mMaxLength) {
+                    mText[mLength] = key;
+                    int x = mLength * 13 + 5;
+                    const NNSG2dFont *font = mCharBox.mFont;
+                    const NNSG2dCharWidths *widths = NNS_G2dFontGetCharWidths(font, key);
+                    mCharBox.mCharX = x - (widths->charWidth >> 1);
+                    mCharBox.SetChar(key);
+                    mCharBox.Redraw();
+                    mLength++;
+                    textChanged = TRUE;
+                    if (mLength < mMaxLength) {
+                        mKeyboard.mLayoutSprite.mPosition.x += 13 * FX32_ONE;
+                    }
+                }
+            } else if (key == KEY_BACKSPACE) {
+                if (mLength > 0) {
+                    if (mLength < mMaxLength) {
+                        mKeyboard.mLayoutSprite.mPosition.x -= 13 * FX32_ONE;
+                    }
+                    mLength--;
+                    mText[mLength] = 0;
+                    wchar_t text[17];
+                    wcscpy(text, mText);
+                    ShowText(text);
+                    textChanged = TRUE;
+                }
+            } else if (key == KEY_NEWLINE) {
+            } else if (key == KEY_DAKUTEN) {
+                int last = mLength - 1;
+                if (last < 0) {
+                    return;
+                }
+                u16 kana = mText[last];
+                BOOL changed = FALSE;
+                if (kana == 0x304B || kana == 0x304D || kana == 0x304F || kana == 0x3051 || kana == 0x3053 || kana == 0x30AB ||
+                    kana == 0x30AD || kana == 0x30AF || kana == 0x30B1 || kana == 0x30B3 || kana == 0x3055 || kana == 0x3057 ||
+                    kana == 0x3059 || kana == 0x305B || kana == 0x305D || kana == 0x30B5 || kana == 0x30B7 || kana == 0x30B9 ||
+                    kana == 0x30BB || kana == 0x30BD || kana == 0x305F || kana == 0x3061 || kana == 0x3064 || kana == 0x3066 ||
+                    kana == 0x3068 || kana == 0x30BF || kana == 0x30C1 || kana == 0x30C4 || kana == 0x30C6 || kana == 0x30C8 ||
+                    kana == 0x306F || kana == 0x3072 || kana == 0x3075 || kana == 0x3078 || kana == 0x307B || kana == 0x30CF ||
+                    kana == 0x30D2 || kana == 0x30D5 || kana == 0x30D8 || kana == 0x30DB) {
+                    mText[last] = kana + 1;
+                    changed = TRUE;
+                } else if (kana == 0x304C || kana == 0x304E || kana == 0x3050 || kana == 0x3052 || kana == 0x3054 ||
+                           kana == 0x30AC || kana == 0x30AE || kana == 0x30B0 || kana == 0x30B2 || kana == 0x30B4 ||
+                           kana == 0x3056 || kana == 0x3058 || kana == 0x305A || kana == 0x305C || kana == 0x305E ||
+                           kana == 0x30B6 || kana == 0x30B8 || kana == 0x30BA || kana == 0x30BC || kana == 0x30BE ||
+                           kana == 0x3060 || kana == 0x3062 || kana == 0x3065 || kana == 0x3067 || kana == 0x3069 ||
+                           kana == 0x30C0 || kana == 0x30C2 || kana == 0x30C5 || kana == 0x30C7 || kana == 0x30C9 ||
+                           kana == 0x3070 || kana == 0x3073 || kana == 0x3076 || kana == 0x3079 || kana == 0x307C ||
+                           kana == 0x30D0 || kana == 0x30D3 || kana == 0x30D6 || kana == 0x30D9 || kana == 0x30DC) {
+                    mText[last] = kana - 1;
+                    changed = TRUE;
+                } else if (kana == 0x30A6) {
+                    mText[last] = 0x30F4;
+                    changed = TRUE;
+                } else if (kana == 0x30F4) {
+                    mText[last] = 0x30A6;
+                    changed = TRUE;
+                }
+                if (changed) {
+                    wchar_t text[17];
+                    wcscpy(text, mText);
+                    ShowText(text);
+                    textChanged = TRUE;
+                }
+            } else if (key == KEY_HANDAKUTEN) {
+                int last = mLength - 1;
+                if (last < 0) {
+                    return;
+                }
+                u16 kana = mText[last];
+                BOOL changed = FALSE;
+                if (kana == 0x306F || kana == 0x3072 || kana == 0x3075 || kana == 0x3078 || kana == 0x307B || kana == 0x30CF ||
+                    kana == 0x30D2 || kana == 0x30D5 || kana == 0x30D8 || kana == 0x30DB) {
+                    mText[last] = kana + 2;
+                    changed = TRUE;
+                } else if (kana == 0x3071 || kana == 0x3074 || kana == 0x3077 || kana == 0x307A || kana == 0x307D ||
+                           kana == 0x30D1 || kana == 0x30D4 || kana == 0x30D7 || kana == 0x30DA || kana == 0x30DD) {
+                    mText[last] = kana - 2;
+                    changed = TRUE;
+                }
+                if (changed) {
+                    wchar_t text[17];
+                    wcscpy(text, mText);
+                    ShowText(text);
+                    textChanged = TRUE;
+                }
+            } else if (key == KEY_SMALL_KANA) {
+                int last = mLength - 1;
+                if (last < 0) {
+                    return;
+                }
+                u16 kana = mText[last];
+                BOOL changed = FALSE;
+                if (kana == 0x3042 || kana == 0x3044 || kana == 0x3046 || kana == 0x3048 || kana == 0x304A || kana == 0x30A2 ||
+                    kana == 0x30A4 || kana == 0x30A6 || kana == 0x30A8 || kana == 0x30AA || kana == 0x3064 || kana == 0x30C4 ||
+                    kana == 0x3084 || kana == 0x30E4 || kana == 0x3086 || kana == 0x30E6 || kana == 0x3088 || kana == 0x30E8 ||
+                    kana == 0x308F || kana == 0x30EF) {
+                    mText[last] = kana - 1;
+                    changed = TRUE;
+                } else if (kana == 0x3041 || kana == 0x3043 || kana == 0x3045 || kana == 0x3047 || kana == 0x3049 ||
+                           kana == 0x30A1 || kana == 0x30A3 || kana == 0x30A5 || kana == 0x30A7 || kana == 0x30A9 ||
+                           kana == 0x3063 || kana == 0x30C3 || kana == 0x3083 || kana == 0x30E3 || kana == 0x3085 ||
+                           kana == 0x30E5 || kana == 0x3087 || kana == 0x30E7 || kana == 0x308E || kana == 0x30EE) {
+                    mText[last] = kana + 1;
+                    changed = TRUE;
+                } else if (kana == 0x30F5) {
+                    mText[last] = 0x30AB;
+                    changed = TRUE;
+                } else if (kana == 0x30AB) {
+                    mText[last] = 0x30F5;
+                    changed = TRUE;
+                } else if (kana == 0x30F6) {
+                    mText[last] = 0x30B1;
+                    changed = TRUE;
+                } else if (kana == 0x30B1) {
+                    mText[last] = 0x30F6;
+                    changed = TRUE;
+                }
+                if (changed) {
+                    wchar_t text[17];
+                    wcscpy(text, mText);
+                    ShowText(text);
+                    textChanged = TRUE;
+                }
+            }
+        }
+    }
+    if (mKeyboard.mButtons[0].Update()) {
+        mResult = 0;
+        mNextState = STATE_CLOSING;
+    } else if (GetKeyboardButton(mKeyboard, 1)->Update()) {
+        mResult = 1;
+        mNextState = STATE_CLOSING;
+    }
+    if (textChanged) {
+        wchar_t speech[65];
+        MI_CpuClear16(speech, sizeof(speech));
+        wcscpy(speech, mText);
+        MakeSpeechText(speech, speech, sizeof(speech));
+        RemoveSpeechSymbols(speech);
+        if (CountSyllables(speech) < 1) {
+            mKeyboard.mButtons[0].SetVisible(FALSE);
+        } else {
+            mKeyboard.mButtons[0].SetVisible(TRUE);
+        }
+    }
+    if (SpriteButton_Update(&mSpeechPreviewButton)) {
+        wchar_t speech[65];
+        wcscpy(speech, mText);
+        MakeSpeechText(speech, speech, sizeof(speech));
+        mContext->mTtsPlayer->Speak(reinterpret_cast<const u16 *>(speech), 0);
+        mContext->mCharacter->SetFace(8);
+    }
+    if (!mActive) {
+        return;
+    }
+    if (SpriteButton_Update(&mCancelButton)) {
+        mResult = 1;
+        mNextState = STATE_CLOSING;
+    }
+}
+
 void InteractionKeyboardPage::ShowText(const wchar_t *text) {
     MI_CpuClear16(mText, sizeof(mText));
     mLength = 0;
