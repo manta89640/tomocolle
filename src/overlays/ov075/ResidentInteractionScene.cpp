@@ -14832,7 +14832,8 @@ void InteractionBalloon::UpdatePosition() {
     VecFx32 eye = camera->mEye;
     fx32 y = mModel.mPosition.y;
     u16 pitch = FX_Atan2Idx(eye.y - y, SqrtXZ(eye.x - mFace->mFaceOffset.x, eye.z - mFace->mFaceOffset.z));
-    u16 yaw = -FX_Atan2Idx(eye.z - mFace->mFaceOffset.z, eye.x - mFace->mFaceOffset.x);
+    u16 eyeYaw = FX_Atan2Idx(eye.z - mFace->mFaceOffset.z, eye.x - mFace->mFaceOffset.x);
+    const u16 yaw = -eyeYaw;
     mFace->mHeadPitchNow = -pitch;
     mFace->mHeadYawNow = yaw + 0x4000;
     MtxFx43 *matrix = &mFace->mHeadMatrix;
