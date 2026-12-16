@@ -87,7 +87,7 @@ void FaceMusicScene::Update() {
     mTtsPlayer.Update();
     GetReturnButton(mButtons)->Update();
     if (!GetReturnButton(mButtons)->mHeld && gTouchInput.mTp.touch) {
-        ScreenPoint point = *(gTouchInput.mUnknown4C ? &gTouchInput.mLastPoint : &gTouchInput.mPoint);
+        ScreenPoint point = *(gTouchInput.mReleased ? &gTouchInput.mLastPoint : &gTouchInput.mPoint);
         mMarker.SetPosition(point);
         ScreenPoint offset = sTouchOffset.point;
         point.x += offset.x;

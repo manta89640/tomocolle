@@ -82,7 +82,7 @@ public:
     /* 0x0018 */ SavedCharacter *mCharacter; // The visited character
     /* 0x001C */ int mMeterKind;
     /* 0x0020 */ Sprite mSprite0020;
-    /* 0x00CC */ Sprite mSprite00CC;
+    /* 0x00CC */ Sprite mScreenSwitchIcon;
     /* 0x0178 */ MessageText mTitle;         // Message 17 or 18 with the character's name
     /* 0x0768 */ Sprite mCompleteMark;     // Shown when the profile is complete: names, creator, birthday, blood type
     /* 0x0814 */ MessageText mFavoriteItem; // The item it likes most, once it has had it

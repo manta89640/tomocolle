@@ -2,6 +2,7 @@
 #define SCENE_MAINPROGRAM3D_H
 
 #include "MainProgram.h"
+#include "TouchInput.h"
 
 // STAND-INS for what the main program's test scenes (DrawManTestScene.cpp to WirelessTestScene.cpp) and
 // SceneHelpers.cpp use of the rest of the main program: the models, the characters, the camera, the lights and the
@@ -67,23 +68,11 @@ struct PadInput {
     /* 0x00 */ u32 mTrigger;
     /* 0x04 */ u32 mHeld;
     /* 0x08 */ u8 mUnknown08[0x18];
-    /* 0x20 */ BOOL mUnknown20;
-};
-
-// The touch screen
-struct TouchInput {
-    /* 0x00 */ u8 mUnknown00[0x28];
-    /* 0x28 */ TPData mTp;             // As the SDK reads it; mTp.touch is set while the screen is touched
-    /* 0x30 */ ScreenPoint mLastPoint; // Where it was touched last
-    /* 0x38 */ ScreenPoint mPoint;     // Where it is touched
-    /* 0x40 */ u8 mUnknown40[8];
-    /* 0x48 */ BOOL mTouched;          // The stylus went down this frame
-    /* 0x4C */ BOOL mUnknown4C;
+    /* 0x20 */ BOOL mActive;
 };
 
 extern "C" {
 extern PadInput gPadInput;
-extern TouchInput gTouchInput;
 }
 
 #endif // SCENE_MAINPROGRAM3D_H

@@ -5972,7 +5972,7 @@ void InteractionKeyboardPage::Type() {
     };
     BOOL textChanged = FALSE;
     mKeyboard.Update(0, gTouchInput.mTp);
-    if (gTouchInput.mTp.touch || gTouchInput.mUnknown4C || !gPadInput.mUnknown20) {
+    if (gTouchInput.mTp.touch || gTouchInput.mReleased || !gPadInput.mActive) {
         mKeyboard.TransferCharData();
     }
     if (gTouchInput.mTouched) {
@@ -7815,7 +7815,7 @@ void InteractionProfilePage::Draw() {
         Sprite_Draw(&mHadItemMarks[i]);
     }
     Sprite_Draw(&mSprite0020);
-    Sprite_Draw(&mSprite00CC);
+    Sprite_Draw(&mScreenSwitchIcon);
     Sprite_Draw(&mCompleteMark);
     for (int i = 0; i < 11; i++) {
         mRelationNames[i].Draw();
@@ -8044,9 +8044,9 @@ void InteractionProfilePage::ShowProfile() {
 void InteractionProfilePage::SetSwitchable(BOOL switchable) {
     mSwitchable = switchable;
     if (switchable) {
-        Sprite_SetSequence(&mSprite00CC, 27, TRUE);
+        Sprite_SetSequence(&mScreenSwitchIcon, 27, TRUE);
     } else {
-        Sprite_SetSequence(&mSprite00CC, 28, TRUE);
+        Sprite_SetSequence(&mScreenSwitchIcon, 28, TRUE);
     }
 }
 
@@ -15404,7 +15404,7 @@ void InteractionTouch::Init() {
 
 // Where the stylus is, or was last while mUnknown4C is set
 static inline const ScreenPoint &GetTouchPoint() {
-    return gTouchInput.mUnknown4C ? gTouchInput.mLastPoint : gTouchInput.mPoint;
+    return gTouchInput.mReleased ? gTouchInput.mLastPoint : gTouchInput.mPoint;
 }
 
 static inline ScreenPoint AddPoints(ScreenPoint a, ScreenPoint b) {
@@ -15510,7 +15510,7 @@ void InteractionTouch::Update() {
         mPoint.y = (sum.y / mPointCount) >> FX32_SHIFT;
         return;
     }
-    if (!gTouchInput.mUnknown4C && gPadInput.mUnknown20) { // PadInput::mActive: the buttons were read this frame
+    if (!gTouchInput.mReleased && gPadInput.mActive) {
         return;
     }
     mReleased = TRUE;

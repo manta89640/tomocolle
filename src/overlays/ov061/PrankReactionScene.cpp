@@ -122,7 +122,7 @@ void PrankReactionScene::Update() {
     switch (mStep) {
     case 0:
         if (gTouchInput.mTouched) {
-            ScreenPoint point = *(gTouchInput.mUnknown4C ? &gTouchInput.mLastPoint : &gTouchInput.mPoint);
+            ScreenPoint point = *(gTouchInput.mReleased ? &gTouchInput.mLastPoint : &gTouchInput.mPoint);
             if (ScreenCircle_Contains(&sTouchTarget, &point)) {
                 SetStep(mStep + 1);
             }

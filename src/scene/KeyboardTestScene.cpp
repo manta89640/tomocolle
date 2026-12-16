@@ -82,7 +82,7 @@ void KeyboardTestScene::Update() {
             }
         }
     }
-    if (gTouchInput.mTp.touch != 0 || gTouchInput.mUnknown4C != 0) {
+    if (gTouchInput.mTp.touch != 0 || gTouchInput.mReleased != 0) {
         mKeyboard.TransferCharData();
     }
     if (gPadInput.mTrigger & PAD_BUTTON_A) {

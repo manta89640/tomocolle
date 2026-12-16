@@ -480,7 +480,7 @@ sOptionOverviewPressedSequences kind:data(any) addr:0x0217b474
 sLevelMeterPosition kind:data(any) addr:0x0217b47c
 sMannequinScreenPoint kind:data(any) addr:0x0217b484
 sPresentCenterPoint kind:data(any) addr:0x0217b4ac
-gText_Nu kind:data(any) addr:0x0217b4dc
+sFullnessMeterPosition kind:data(any) addr:0x0217b4dc
 sOptionOverviewDoneSequences kind:data(any) addr:0x0217b4e4
 sListTabPressedSequences kind:data(any) addr:0x0217b514
 sListTabSequences kind:data(any) addr:0x0217b524
@@ -512,7 +512,7 @@ sNewsTalk1Counts kind:data(any) addr:0x0217b704
 sNewsTalk2Counts kind:data(any) addr:0x0217b714
 sNewsTalkFECounts kind:data(any) addr:0x0217b734
 sOptionOverviewMessages kind:data(any) addr:0x0217b744
-data_ov075_0217b754 kind:data(any) addr:0x0217b754
+sHadItemMarkSequences kind:data(any) addr:0x0217b754
 sGoodsTabFilters kind:data(any) addr:0x0217b764
 sWindowRect0 kind:data(any) addr:0x0217b774
 sWindowArea0 kind:data(any) addr:0x0217b784
@@ -526,7 +526,7 @@ sTroubleTargetQuestionMessages kind:data(any) addr:0x0217b800
 sSongGiftMessages kind:data(any) addr:0x0217b82c
 sPresentBoxPoints kind:data(any) addr:0x0217b844
 sOptionActivityMessages kind:data(any) addr:0x0217b85c
-data_ov075_0217b874 kind:data(any) addr:0x0217b874
+sFavoriteFoodPositions kind:data(any) addr:0x0217b874
 data_ov075_0217b88c kind:data(any) addr:0x0217b88c
 data_ov075_0217b8a4 kind:data(any) addr:0x0217b8a4
 sWeekdayBits kind:data(any) addr:0x0217b8bc
@@ -557,7 +557,7 @@ sMenuTouchSizes kind:data(any) addr:0x0217bc30
 sClothesReactions kind:data(any) addr:0x0217bc68
 sInteriorReactions kind:data(any) addr:0x0217bca8
 sPersonalityBits kind:data(any) addr:0x0217bce8
-gText_Ma_ov075 kind:data(any) addr:0x0217bd28
+sHadItemMarkPositions kind:data(any) addr:0x0217bd28
 sOptionGoodsPositions kind:data(any) addr:0x0217bd68
 sOptionGoodsMarkPositions kind:data(any) addr:0x0217bda8
 sFadePlanes kind:data(any) addr:0x0217bde8
