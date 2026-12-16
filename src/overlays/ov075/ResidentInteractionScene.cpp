@@ -1182,7 +1182,7 @@ void InteractionPages::UpdateTouchPage() {
         break;
     case 7:
         wcscpy(mKeyboardPage.mInitialText, mCharacter->mMotto);
-        mKeyboardPage.mPurpose = 0;
+        mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_EDIT_MOTTO;
         mKeyboardPage.mNextState = InteractionKeyboardPage::STATE_OPEN;
         mTouchPage.SetMenuDisabled(TRUE);
         mWaitingForLayout = TRUE;
@@ -1296,23 +1296,23 @@ void InteractionPages::UpdateTalkPage() {
         // A word to teach: the keyboard by the trouble
         switch (mCharacter->mTroubleId) {
         case 0:
-            mKeyboardPage.mPurpose = 1;
+            mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_TEACH_MOTTO;
             mKeyboardLayout = 1;
             break;
         case 1:
-            mKeyboardPage.mPurpose = 4;
+            mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_TEACH_HAPPY_MOTTO;
             mKeyboardLayout = 3;
             break;
         case 2:
-            mKeyboardPage.mPurpose = 5;
+            mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_TEACH_ANGRY_MOTTO;
             mKeyboardLayout = 3;
             break;
         case 3:
-            mKeyboardPage.mPurpose = 6;
+            mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_TEACH_SAD_MOTTO;
             mKeyboardLayout = 3;
             break;
         case 4:
-            mKeyboardPage.mPurpose = 7;
+            mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_TEACH_WORRIED_MOTTO;
             mKeyboardLayout = 3;
             break;
         }
@@ -1531,17 +1531,17 @@ void InteractionPages::UpdateKeyboardPage() {
     mKeyboardPage.Update();
     if (mKeyboardPage.mState == InteractionKeyboardPage::STATE_CLOSING) {
         switch (mKeyboardPage.mPurpose) {
-        case 0:
-        case 1:
+        case InteractionKeyboardPage::PURPOSE_EDIT_MOTTO:
+        case InteractionKeyboardPage::PURPOSE_TEACH_MOTTO:
         case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
+        case InteractionKeyboardPage::PURPOSE_TEACH_HAPPY_MOTTO:
+        case InteractionKeyboardPage::PURPOSE_TEACH_ANGRY_MOTTO:
+        case InteractionKeyboardPage::PURPOSE_TEACH_SAD_MOTTO:
+        case InteractionKeyboardPage::PURPOSE_TEACH_WORRIED_MOTTO:
             mRequestedLayout = 1;
             mWaitingForLayout = TRUE;
             break;
-        case 2:
+        case InteractionKeyboardPage::PURPOSE_EDIT_MOTTO_FROM_OPTIONS:
             switch (mKeyboardPage.mResult) {
             case 0:
                 mRequestedLayout = 1;
@@ -1556,7 +1556,7 @@ void InteractionPages::UpdateKeyboardPage() {
         }
     } else if (mKeyboardPage.mState == InteractionKeyboardPage::STATE_DONE) {
     switch (mKeyboardPage.mPurpose) {
-    case 0:
+    case InteractionKeyboardPage::PURPOSE_EDIT_MOTTO:
         switch (mKeyboardPage.mResult) {
         case 0: {
             wcscpy(mCharacter->mMotto, mKeyboardPage.mText);
@@ -1583,11 +1583,11 @@ void InteractionPages::UpdateKeyboardPage() {
             break;
         }
         break;
-    case 1:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    case InteractionKeyboardPage::PURPOSE_TEACH_MOTTO:
+    case InteractionKeyboardPage::PURPOSE_TEACH_HAPPY_MOTTO:
+    case InteractionKeyboardPage::PURPOSE_TEACH_ANGRY_MOTTO:
+    case InteractionKeyboardPage::PURPOSE_TEACH_SAD_MOTTO:
+    case InteractionKeyboardPage::PURPOSE_TEACH_WORRIED_MOTTO:
         switch (mKeyboardPage.mResult) {
         case 0:
             mCharacter->SetTaughtWord(mKeyboardPage.mText);
@@ -1608,7 +1608,7 @@ void InteractionPages::UpdateKeyboardPage() {
             break;
         }
         break;
-    case 2:
+    case InteractionKeyboardPage::PURPOSE_EDIT_MOTTO_FROM_OPTIONS:
         switch (mKeyboardPage.mResult) {
         case 0: {
             wcscpy(mCharacter->mMotto, mKeyboardPage.mText);
@@ -1683,7 +1683,7 @@ void InteractionPages::UpdateOptionPage() {
     case 2:
         break;
     case 3:
-        mKeyboardPage.mPurpose = 2;
+        mKeyboardPage.mPurpose = InteractionKeyboardPage::PURPOSE_EDIT_MOTTO_FROM_OPTIONS;
         mKeyboardPage.mNextState = InteractionKeyboardPage::STATE_OPEN;
         mNextPage = PAGE_KEYBOARD;
         break;
@@ -5864,6 +5864,98 @@ void InteractionKeyboardPage::Update() {
     }
 }
 
+static const ScreenPoint sKeyboardEntryPositions[4] = {{65, 38}, {18, 38}, {91, 38}, {78, 38}};
+static const u32 sKeyboardEntryTitles[8] = {183, 183, 183, 183, 184, 185, 186, 187};
+static char sKeyboardArchiveName[] = "KBD";
+
+void InteractionKeyboardPage::Open() {
+    s16 layout;
+    switch (mPurpose) {
+    case PURPOSE_EDIT_MOTTO:
+    case PURPOSE_TEACH_MOTTO:
+    case PURPOSE_EDIT_MOTTO_FROM_OPTIONS:
+    case 3:
+        wcscpy(mInitialText, mContext->mCharacter->mMotto);
+        mMaxLength = 16;
+        layout = 1;
+        break;
+    case PURPOSE_TEACH_HAPPY_MOTTO:
+        wcscpy(mInitialText, mContext->mCharacter->mMottos[0]);
+        mMaxLength = 8;
+        layout = 3;
+        break;
+    case PURPOSE_TEACH_ANGRY_MOTTO:
+        wcscpy(mInitialText, mContext->mCharacter->mMottos[1]);
+        mMaxLength = 8;
+        layout = 3;
+        break;
+    case PURPOSE_TEACH_SAD_MOTTO:
+        wcscpy(mInitialText, mContext->mCharacter->mMottos[2]);
+        mMaxLength = 8;
+        layout = 3;
+        break;
+    case PURPOSE_TEACH_WORRIED_MOTTO:
+        wcscpy(mInitialText, mContext->mCharacter->mMottos[3]);
+        mMaxLength = 8;
+        layout = 3;
+        break;
+    }
+
+    MI_CpuClear16(mText, sizeof(mText));
+    mLength = 0;
+    ShowText(mInitialText);
+    mKeyboard.SetArchiveName(sKeyboardArchiveName);
+    mKeyboard.InitBg(0x100, 0);
+    mKeyboard.SetMode(0, FALSE);
+    mKeyboard.InitObj(3, mContext->mCommonMessages, mObjCharOffset, 0x14000, layout, 13);
+    mKeyboard.SetButtonSounds(0, 1, 1, 0, 10);
+    mKeyboard.SetButtonSounds(1, 1, 1, 0, 12);
+    KeyboardButton *keyboardButtons = mKeyboard.mButtons;
+    keyboardButtons[1].SetVisible(FALSE);
+    mKeyboard.EnableTabs();
+
+    int cursor = wcslen(mInitialText) * 13;
+    mKeyboard.mLayoutSprite.mPosition.x += MATH_CLAMP(cursor, 0, (mMaxLength - 1) * 13) << FX32_SHIFT;
+    wchar_t speech[65];
+    wcscpy(speech, mText);
+    RemoveSpeechSymbols(speech);
+    if (CountSyllables(speech) < 1) {
+        mKeyboard.mButtons[0].SetVisible(FALSE);
+    } else {
+        mKeyboard.mButtons[0].SetVisible(TRUE);
+    }
+
+    ScreenPoint textPosition = sKeyboardEntryPositions[layout];
+    mCharBox.SetPositionFromVec(textPosition.x << FX32_SHIFT, textPosition.y << FX32_SHIFT);
+    mContext->mSpeechWindow->Hide();
+    mNextState = STATE_TYPING;
+    mTitle.mSprite.mVisible = TRUE;
+    mTitle.mMessage = sKeyboardEntryTitles[mPurpose];
+    NNS_G2dCharCanvasClear(&mTitle.mCanvas, 0);
+    mTitle.DrawAll();
+
+    Sprite_Init(&mSpeechPreviewButton, 3, 12, 0x80, 0x60, TRUE);
+    SpriteButton_SetSequences(&mSpeechPreviewButton, 12, 13);
+    mSpeechPreviewButton.SetPosition(Sprite::MakeVec(236 << FX32_SHIFT, 44 << FX32_SHIFT));
+    SpriteButton_SetTouchRect(&mSpeechPreviewButton, 16, 16);
+    SpriteButton_Reset(&mSpeechPreviewButton);
+    SpriteButton_SetKind(&mSpeechPreviewButton, 4);
+    mSpeechPreviewButton.mUnknownDC = TRUE;
+    mSpeechPreviewButton.mSounds.mSounds[2] = 0;
+    mSpeechPreviewButton.mOverwritePalette = 0;
+
+    Sprite_Init(&mCancelButton, 3, 10, 0x80, 0x60, TRUE);
+    SpriteButton_SetSequences(&mCancelButton, 10, 11);
+    mCancelButton.SetPosition(Sprite::MakeVec(242 << FX32_SHIFT, 13 << FX32_SHIFT));
+    SpriteButton_SetTouchRect(&mCancelButton, 24, 22);
+    SpriteButton_Reset(&mCancelButton);
+    SpriteButton_SetKind(&mCancelButton, 4);
+    mCancelButton.mUnknownDC = TRUE;
+    mCancelButton.mSounds.mSounds[2] = 0;
+    mCancelButton.mSounds.mSounds[0] = 12;
+    mCancelButton.mOverwritePalette = 0;
+}
+
 void InteractionKeyboardPage::ShowText(const wchar_t *text) {
     MI_CpuClear16(mText, sizeof(mText));
     mLength = 0;
@@ -7244,7 +7336,7 @@ void InteractionSegmentMeter::SetVisible(BOOL visible) {
 
 // The profile page's trouble meter stands where the level meter's segments do. A copy made at run time by the file's
 // static initialiser (0x02182aa4), so it is in .data and zero in the ROM; InteractionProfilePage::Init passes it.
-static ScreenPoint sTroubleMeterPosition = sLevelMeterPosition;
+static ScreenPoint sTroubleMeterPosition = INTERACTION_POOL(ScreenPoint, 0x5C);
 
 // Level 1 with no points; the level's text box and the segments (resource 1, sequence 1)
 void InteractionLevelMeter::Init(int *charOffset) {
@@ -15240,17 +15332,22 @@ void InteractionTouch::Update() {
     mVelocity = GetVelocity();
 }
 
+static inline void ClearScreenPoint(ScreenPoint &point) {
+    ScreenPoint zero = {0, 0};
+    point = zero;
+}
+
 void InteractionTouch::Reset() {
-    mPressPoint = ZeroPoint();
-    mPoint = ZeroPoint();
-    mReleasePoint = ZeroPoint();
-    mDirection = ZeroPoint();
+    ClearScreenPoint(mPressPoint);
+    ClearScreenPoint(mPoint);
+    ClearScreenPoint(mReleasePoint);
+    ClearScreenPoint(mDirection);
     mDistance = 0;
     mHeldFrames = 0;
-    mVelocity = ZeroPoint();
+    ClearScreenPoint(mVelocity);
     mMoveIndex = 0;
     for (int i = 0; i < 5; i++) {
-        mMoves[i] = ZeroPoint();
+        ClearScreenPoint(mMoves[i]);
     }
     if (!mSmooth) {
         return;

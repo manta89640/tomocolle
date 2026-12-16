@@ -19,6 +19,16 @@ public:
         STATE_DONE,
     };
 
+    enum Purpose {
+        PURPOSE_EDIT_MOTTO = 0,
+        PURPOSE_TEACH_MOTTO = 1,
+        PURPOSE_EDIT_MOTTO_FROM_OPTIONS = 2,
+        PURPOSE_TEACH_HAPPY_MOTTO = 4,
+        PURPOSE_TEACH_ANGRY_MOTTO = 5,
+        PURPOSE_TEACH_SAD_MOTTO = 6,
+        PURPOSE_TEACH_WORRIED_MOTTO = 7,
+    };
+
     void Init(InteractionContext *context, int *charOffset); // 0x02159C1C
     void Update(); // 0x02159E58
     void Open();   // 0x02159EC4

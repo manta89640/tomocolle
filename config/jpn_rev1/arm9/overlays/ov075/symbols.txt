@@ -817,7 +817,7 @@ gStr_open_ov075_8 kind:data(any) addr:0x0218373c
 gStr_3MM_ov075_4 kind:data(any) addr:0x02183744
 gStr_3MM_ov075_5 kind:data(any) addr:0x02183748
 gStr_3MM_ov075_6 kind:data(any) addr:0x0218374c
-gStr_KBD_ov075_3 kind:data(any) addr:0x02183750
+sKeyboardArchiveName kind:data(any) addr:0x02183750
 gStr_SMT_BG_up_nsc_ov075_2 kind:data(any) addr:0x02183754
 gStr_SMT_BG_relation_nsc kind:data(any) addr:0x02183764
 gStr_hold00 kind:data(any) addr:0x0218377c
