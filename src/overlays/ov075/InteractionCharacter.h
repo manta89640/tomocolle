@@ -56,6 +56,31 @@ public:
         ICON_AT_HAND,  // At the right hand
     };
 
+    enum GiftReactionState {
+        GIFT_WAIT_BEFORE_REACTION = 0x2E,
+        GIFT_WAIT_WITH_SURPRISED_FACE = 0x2F,
+        GIFT_WAIT_IN_NEUTRAL_POSE = 0x30,
+        GIFT_PLAY_REACTION_SCRIPT = 0x31,
+        GIFT_SHOW_SCRIPT_MESSAGE = 0x32,
+        INTERACTION_RETURN_TO_WAIT = 0x33,
+        GIFT_SATISFIED_REACTION = 0x34,
+        GIFT_SATISFIED_WITHOUT_MESSAGE = 0x35,
+        GIFT_FAVORITE_FOOD_REACTION = 0x36,
+        GIFT_LEAST_FAVORITE_FOOD_REACTION = 0x37,
+        GIFT_LOVE_FOOD_REACTION = 0x38,
+        GIFT_LIKE_FOOD_REACTION = 0x39,
+        GIFT_NEUTRAL_FOOD_REACTION = 0x3A,
+        GIFT_DISLIKE_FOOD_REACTION = 0x3B,
+        GIFT_HATE_FOOD_REACTION = 0x3C,
+        GIFT_LOVE_CLOTHES_REACTION = 0x3D,
+        GIFT_LIKE_CLOTHES_REACTION = 0x3E,
+        GIFT_NEUTRAL_CLOTHES_REACTION = 0x3F,
+        GIFT_DISLIKE_CLOTHES_REACTION = 0x40,
+        GIFT_HATE_CLOTHES_REACTION = 0x41,
+        GIFT_SUCCESSFUL_REACTION = 0x42,
+        GIFT_UNSUCCESSFUL_REACTION = 0x43,
+    };
+
     enum OpeningTutorialState {
         STATE_TUTORIAL_INTRODUCTION = 0xC6,
         STATE_TUTORIAL_LONELY = 0xC7,
@@ -267,7 +292,7 @@ public:
     /* 0x30C8 */ BOOL mCameraMoving;      // MoveCamera adds the two offsets to the camera every frame
     /* 0x30CC */ VecFx32 mCameraPositionStep;
     /* 0x30D8 */ VecFx32 mCameraTargetStep;
-    /* 0x30E4 */ int mUnknown30E4;
+    /* 0x30E4 */ u16 mFavoriteGiftStartAngle;
     /* 0x30E8 */ int mRestSoundFrames;
     /* 0x30EC */ BOOL mUnknown1C4Added[3]; // Each of AddUnknown1C4(2), (5), (2) (0x0217507c, 0x021750ac, 0x021750dc) is made once a visit
 }; // 0x30F8

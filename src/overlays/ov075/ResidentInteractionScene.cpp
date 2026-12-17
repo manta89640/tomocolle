@@ -4802,55 +4802,55 @@ void InteractionGiftPage::StartCharacterReaction() {
     mCharacter->mGiftReaction = mItemReaction;
     switch (mItemReaction) {
     case 18:
-        mCharacter->SetState(0x36);
+        mCharacter->SetState(InteractionCharacter::GIFT_FAVORITE_FOOD_REACTION);
         break;
     case 19:
-        mCharacter->SetState(0x37);
+        mCharacter->SetState(InteractionCharacter::GIFT_LEAST_FAVORITE_FOOD_REACTION);
         break;
     case 0:
-        mCharacter->SetState(0x38);
+        mCharacter->SetState(InteractionCharacter::GIFT_LOVE_FOOD_REACTION);
         break;
     case 1:
-        mCharacter->SetState(0x39);
+        mCharacter->SetState(InteractionCharacter::GIFT_LIKE_FOOD_REACTION);
         break;
     case 2:
-        mCharacter->SetState(0x3A);
+        mCharacter->SetState(InteractionCharacter::GIFT_NEUTRAL_FOOD_REACTION);
         break;
     case 3:
-        mCharacter->SetState(0x3B);
+        mCharacter->SetState(InteractionCharacter::GIFT_DISLIKE_FOOD_REACTION);
         break;
     case 4:
-        mCharacter->SetState(0x3C);
+        mCharacter->SetState(InteractionCharacter::GIFT_HATE_FOOD_REACTION);
         break;
     case 5:
-        mCharacter->SetState(0x3D);
+        mCharacter->SetState(InteractionCharacter::GIFT_LOVE_CLOTHES_REACTION);
         break;
     case 6:
-        mCharacter->SetState(0x3E);
+        mCharacter->SetState(InteractionCharacter::GIFT_LIKE_CLOTHES_REACTION);
         break;
     case 7:
-        mCharacter->SetState(0x3F);
+        mCharacter->SetState(InteractionCharacter::GIFT_NEUTRAL_CLOTHES_REACTION);
         break;
     case 8:
-        mCharacter->SetState(0x40);
+        mCharacter->SetState(InteractionCharacter::GIFT_DISLIKE_CLOTHES_REACTION);
         break;
     case 9:
-        mCharacter->SetState(0x41);
+        mCharacter->SetState(InteractionCharacter::GIFT_HATE_CLOTHES_REACTION);
         break;
     case 10:
-        mCharacter->SetState(0x42);
+        mCharacter->SetState(InteractionCharacter::GIFT_SUCCESSFUL_REACTION);
         break;
     case 11:
-        mCharacter->SetState(0x43);
+        mCharacter->SetState(InteractionCharacter::GIFT_UNSUCCESSFUL_REACTION);
         break;
     case 12:
-        mCharacter->SetState(0x34);
+        mCharacter->SetState(InteractionCharacter::GIFT_SATISFIED_REACTION);
         break;
     case 17:
         mCharacter->SetState(InteractionCharacter::STATE_TUTORIAL_NEW_NEIGHBOR);
         break;
     default:
-        mCharacter->SetState(0x31);
+        mCharacter->SetState(InteractionCharacter::GIFT_PLAY_REACTION_SCRIPT);
         break;
     }
 }
@@ -8595,7 +8595,7 @@ void InteractionCharacter::UpdateState() {
         UpdateOfferedItemStates();
     } else if (mState <= 0x2D) {
         UpdateStates28To2D();
-    } else if (mState <= 0x43) {
+    } else if (mState <= GIFT_UNSUCCESSFUL_REACTION) {
         UpdateGiftReactionStates();
     } else if (mState <= 0x47) {
         UpdateStates44To47();
@@ -9893,7 +9893,821 @@ void InteractionCharacter::UpdateStates28To2D() {
             return;
         }
         if (mTtsPlayer->IsEngineIdle()) {
-            SetState(0x30);
+            SetState(GIFT_WAIT_IN_NEUTRAL_POSE);
+        }
+        break;
+    }
+}
+
+enum GiftReactionScriptKind {
+    LOOP_WHILE_SPEAKING,
+    PLAY_ONCE,
+    SPEAK_DURING_ANIMATION,
+    SPEAK_BEFORE_ANIMATION,
+    SPEAK_AFTER_ANIMATION,
+};
+
+struct GiftReactionScript {
+    GiftReactionScriptKind kind;
+    char firstAnimation[16];
+    char secondAnimation[16];
+    int firstFace;
+    int secondFace;
+    int speechFile;
+    u32 speechMessage;
+    int argumentType;
+    int minimumSpeechFrames;
+    BOOL hasClosingMessage;
+    u32 closingMessage;
+};
+
+static const GiftReactionScript sGiftReactionScripts[] = {
+    {PLAY_ONCE, "happy00", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 406},
+    {PLAY_ONCE, "call00", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 407},
+    {PLAY_ONCE, "c_react02", "idle00", 1, 1, 0, 0, 0, 30, TRUE, 408},
+    {PLAY_ONCE, "wait02", "idle00", 4, 1, 0, 0, 0, 30, TRUE, 409},
+    {PLAY_ONCE, "i_eat02", "idle00", 4, 1, 0, 0, 0, 30, TRUE, 410},
+    {PLAY_ONCE, "c_react00", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 413},
+    {PLAY_ONCE, "c_react01", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 414},
+    {PLAY_ONCE, "c_react02", "idle00", 1, 1, 0, 0, 0, 30, TRUE, 415},
+    {PLAY_ONCE, "wait02", "idle00", 4, 1, 0, 0, 0, 30, TRUE, 416},
+    {PLAY_ONCE, "c_react03", "idle00", 4, 1, 0, 0, 0, 30, TRUE, 417},
+    {PLAY_ONCE, "c_react00", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 421},
+    {PLAY_ONCE, "c_react03", "idle00", 4, 1, 0, 0, 0, 30, TRUE, 422},
+    {PLAY_ONCE, "call00", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 419},
+    {PLAY_ONCE, "wait02", "idle00", 1, 1, 0, 0, 0, 30, TRUE, 420},
+    {PLAY_ONCE, "call00", "idle00", 2, 1, 0, 0, 0, 30, TRUE, 419},
+    {PLAY_ONCE, "wait02", "idle00", 1, 1, 0, 0, 0, 30, TRUE, 420},
+    {SPEAK_BEFORE_ANIMATION, "idle00", "happy00", 2, 2, 2, 107, 1, 30, FALSE, 0},
+    {LOOP_WHILE_SPEAKING, "idle00", "idle00", 1, 1, 0, 258, 0, 30, FALSE, 0},
+    {LOOP_WHILE_SPEAKING, "idle00", "idle00", 1, 1, 0, 258, 0, 30, FALSE, 0},
+    {LOOP_WHILE_SPEAKING, "idle00", "idle00", 1, 1, 0, 258, 0, 30, FALSE, 0},
+    {PLAY_ONCE, "greet01", "idle00", 2, 1, 0, 258, 0, 30, FALSE, 0},
+    {SPEAK_DURING_ANIMATION, "greet01", "idle00", 2, 1, 0, 258, 0, 30, FALSE, 0},
+    {SPEAK_BEFORE_ANIMATION, "idle00", "greet01", 2, 2, 0, 258, 0, 30, FALSE, 0},
+    {SPEAK_AFTER_ANIMATION, "greet01", "idle00", 2, 2, 0, 258, 0, 30, FALSE, 0},
+};
+
+void InteractionCharacter::UpdateGiftReactionStates() {
+    switch (mState) {
+    case GIFT_WAIT_BEFORE_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        mWait = 30;
+        if (mFrame >= mWait) {
+            SetState(GIFT_WAIT_IN_NEUTRAL_POSE);
+        }
+        return;
+    case GIFT_WAIT_WITH_SURPRISED_FACE:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(8);
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            GetAnimation()->mPlayOnce = FALSE;
+            mFrame = 0;
+            mStep = 0;
+            return;
+        }
+        mWait = 20;
+        if (mFrame >= mWait) {
+            SetState(GIFT_WAIT_IN_NEUTRAL_POSE);
+        }
+        return;
+    case GIFT_WAIT_IN_NEUTRAL_POSE:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(1);
+            PlayAnimation("idle00", FALSE);
+            SetAnimSpeed(FX32_ONE);
+        }
+        return;
+    case GIFT_PLAY_REACTION_SCRIPT:
+        switch (sGiftReactionScripts[mGiftReaction].kind) {
+        case LOOP_WHILE_SPEAKING:
+            if (mEntered) {
+                SetFace(sGiftReactionScripts[mGiftReaction].firstFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].firstAnimation, FALSE);
+                SetAnimSpeed(FX32_ONE);
+                Speak(sGiftReactionScripts[mGiftReaction].speechFile,
+                      sGiftReactionScripts[mGiftReaction].speechMessage, 1,
+                      const_cast<int *>(&sGiftReactionScripts[mGiftReaction].argumentType), mGiftSpeechArguments, 0);
+                mGiftSpeechFrames = 0;
+                mEntered = FALSE;
+                return;
+            }
+            mGiftSpeechFrames++;
+            if (mTtsPlayer->IsEngineIdle() && mGiftSpeechFrames >= sGiftReactionScripts[mGiftReaction].minimumSpeechFrames) {
+                SetState(GIFT_SHOW_SCRIPT_MESSAGE);
+            }
+            return;
+        case PLAY_ONCE:
+            if (mEntered) {
+                SetFace(sGiftReactionScripts[mGiftReaction].firstFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].firstAnimation, TRUE);
+                SetAnimSpeed(FX32_ONE);
+                mEntered = FALSE;
+                return;
+            }
+            if (GetAnimation()->mFinished) {
+                SetState(GIFT_SHOW_SCRIPT_MESSAGE);
+            }
+            return;
+        case SPEAK_DURING_ANIMATION:
+            if (mEntered) {
+                SetFace(sGiftReactionScripts[mGiftReaction].firstFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].firstAnimation, TRUE);
+                SetAnimSpeed(FX32_ONE);
+                Speak(sGiftReactionScripts[mGiftReaction].speechFile,
+                      sGiftReactionScripts[mGiftReaction].speechMessage, 1,
+                      const_cast<int *>(&sGiftReactionScripts[mGiftReaction].argumentType), mGiftSpeechArguments, 0);
+                mGiftSpeechFrames = 0;
+                mGiftFirstAnimationFinished = FALSE;
+                mGiftSpeechFinished = FALSE;
+                mEntered = FALSE;
+                return;
+            }
+            if (!mGiftFirstAnimationFinished && GetAnimation()->mFinished) {
+                SetFace(sGiftReactionScripts[mGiftReaction].secondFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].secondAnimation, FALSE);
+                mGiftFirstAnimationFinished = TRUE;
+            }
+            if (!mGiftSpeechFinished) {
+                mGiftSpeechFrames++;
+                if (mTtsPlayer->IsEngineIdle() && mGiftSpeechFrames >= sGiftReactionScripts[mGiftReaction].minimumSpeechFrames) {
+                    mGiftSpeechFinished = TRUE;
+                }
+            }
+            if (mGiftFirstAnimationFinished && mGiftSpeechFinished) {
+                SetState(GIFT_SHOW_SCRIPT_MESSAGE);
+            }
+            return;
+        case SPEAK_BEFORE_ANIMATION:
+            if (mEntered) {
+                SetFace(sGiftReactionScripts[mGiftReaction].firstFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].firstAnimation, FALSE);
+                SetAnimSpeed(FX32_ONE);
+                Speak(sGiftReactionScripts[mGiftReaction].speechFile,
+                      sGiftReactionScripts[mGiftReaction].speechMessage, 1,
+                      const_cast<int *>(&sGiftReactionScripts[mGiftReaction].argumentType), mGiftSpeechArguments, 0);
+                mGiftSpeechFrames = 0;
+                mGiftFirstAnimationFinished = FALSE;
+                mGiftSpeechFinished = FALSE;
+                mEntered = FALSE;
+                return;
+            }
+            if (!mGiftSpeechFinished) {
+                mGiftSpeechFrames++;
+                if (!mTtsPlayer->IsEngineIdle() || mGiftSpeechFrames < sGiftReactionScripts[mGiftReaction].minimumSpeechFrames) {
+                    return;
+                }
+                SetFace(sGiftReactionScripts[mGiftReaction].secondFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].secondAnimation, TRUE);
+                mGiftSpeechFinished = TRUE;
+                return;
+            }
+            if (!mGiftFirstAnimationFinished && GetAnimation()->mFinished) {
+                SetState(GIFT_SHOW_SCRIPT_MESSAGE);
+            }
+            return;
+        case SPEAK_AFTER_ANIMATION:
+            if (mEntered) {
+                SetFace(sGiftReactionScripts[mGiftReaction].firstFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].firstAnimation, TRUE);
+                SetAnimSpeed(FX32_ONE);
+                mGiftSpeechFrames = 0;
+                mGiftFirstAnimationFinished = FALSE;
+                mGiftSpeechFinished = FALSE;
+                mEntered = FALSE;
+                return;
+            }
+            if (!mGiftFirstAnimationFinished) {
+                if (!GetAnimation()->mFinished) {
+                    return;
+                }
+                SetFace(sGiftReactionScripts[mGiftReaction].secondFace);
+                PlayAnimation(sGiftReactionScripts[mGiftReaction].secondAnimation, FALSE);
+                Speak(sGiftReactionScripts[mGiftReaction].speechFile,
+                      sGiftReactionScripts[mGiftReaction].speechMessage, 1,
+                      const_cast<int *>(&sGiftReactionScripts[mGiftReaction].argumentType), mGiftSpeechArguments, 0);
+                mGiftFirstAnimationFinished = TRUE;
+                return;
+            }
+            if (!mGiftSpeechFinished) {
+                mGiftSpeechFrames++;
+                if (mTtsPlayer->IsEngineIdle() && mGiftSpeechFrames >= sGiftReactionScripts[mGiftReaction].minimumSpeechFrames) {
+                    SetState(GIFT_SHOW_SCRIPT_MESSAGE);
+                }
+            }
+            return;
+        }
+        break;
+    case GIFT_SHOW_SCRIPT_MESSAGE:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(1);
+            PlayAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood], FALSE);
+            UpdateAnimSpeed();
+            if (sGiftReactionScripts[mGiftReaction].hasClosingMessage) {
+                mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+                mContext->mSpeechWindow->mText[0].mHAlign = 1;
+                mContext->mSpeechWindow->Show(sGiftReactionScripts[mGiftReaction].closingMessage, SpeechWindow::MODE_FRAMES, 120);
+            }
+            return;
+        }
+        if (!mContext->mSpeechWindow->mShown) {
+            SetState(INTERACTION_RETURN_TO_WAIT);
+        }
+        return;
+    case INTERACTION_RETURN_TO_WAIT:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(8);
+            PlayAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood], FALSE);
+            UpdateAnimSpeed();
+        }
+        return;
+    case GIFT_SATISFIED_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react01", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            ResetHeadTurn();
+            StopHeadTurn();
+            ShowBalloon(3);
+            mStep = 0;
+            gSoundManager.StartSeqArc(1, 31, 0);
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(418, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_SATISFIED_WITHOUT_MESSAGE:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react01", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            ResetHeadTurn();
+            StopHeadTurn();
+            ShowBalloon(3);
+            mStep = 0;
+            gSoundManager.StartSeqArc(1, 31, 0);
+            return;
+        }
+        if (mStep == 0 && GetAnimation()->mFinished) {
+            SetState(0);
+        }
+        return;
+    case GIFT_FAVORITE_FOOD_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            mStep = 0;
+            mFavoriteGiftCueIndex = 0;
+            mSliding = FALSE;
+            mSpinning = FALSE;
+            mCameraMoving = FALSE;
+            mHeadIcons[0].SetMode(1);
+            mHeadIcons[1].SetMode(1);
+            gSceneManager.SetSoundGroup(0x3C);
+            gSoundManager.StartSeq(0, 0x6D);
+            gSoundManager.LoadGroup(0x4D);
+            mFavoriteGiftStartAngle = mAngle;
+            mContext->mCamera->SetState(0);
+            SetAngle(0xC000);
+            mPos.x = 0;
+            mPos.z = 0;
+            Character::Update();
+            BOOL finished;
+            while (AdvanceFavoriteGiftReaction(mFrame, &finished)) {
+            }
+            return;
+        }
+        switch (mStep) {
+        case 0: {
+            BOOL finished;
+            while (AdvanceFavoriteGiftReaction(mFrame, &finished)) {
+            }
+            StopAnimationAtFrame();
+            UpdateSpinAndSlide();
+            MoveCamera();
+            if (gPadInput.mTrigger & PAD_BUTTON_A) {
+                finished = TRUE;
+                gSoundManager.MoveSeqVolume(0, 0, 30);
+                SetFace(2);
+                ResetHeadTurn();
+                StopHeadTurn();
+            }
+            if (!finished) {
+                return;
+            }
+            SetAngle(mFavoriteGiftStartAngle);
+            mPos.x = 0;
+            mPos.z = 0;
+            SetNamedAnimation("idle00");
+            Character::Update();
+            mContext->mCamera->SetState(1);
+            mContext->mCamera->ViewFromFront();
+            mContext->mLights->Update();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(411, SpeechWindow::MODE_FRAMES, 75);
+            mStep++;
+            mFrame = 0;
+            return;
+        }
+        case 1:
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mStep++;
+            mFrame = 0;
+            return;
+        case 2:
+            if (mFrame >= 75) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_LEAST_FAVORITE_FOOD_REACTION: {
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("i_eat04", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(5);
+            mHeadIcons[0].Show();
+            mHeadIcons[0].mIconId = 10;
+            mHeadIcons[0].Reload();
+            mHeadIcons[0].SetMode(3);
+            mHeadIconPlaces[0] = ICON_AT_HEAD;
+            mHeadIcons[1].Show();
+            mHeadIcons[1].mIconId = 11;
+            mHeadIcons[1].Reload();
+            mHeadIcons[1].SetMode(3);
+            mHeadIconPlaces[0] = ICON_AT_HEAD;
+            mStep = 0;
+            return;
+        }
+        ModelAnimation *animation = GetAnimation();
+        switch (mStep) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            animation->mAnmObj->frame = 100 * FX32_ONE;
+            animation->mFinished = FALSE;
+            mStep++;
+            return;
+        case 4:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            SetFace(8);
+            BlendToNamedAnimation("sit00");
+            mStep++;
+            return;
+        case 5:
+            if (mBlendFrames > 0) {
+                return;
+            }
+            mHeadIcons[0].SetMode(1);
+            mHeadIcons[1].SetMode(1);
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(412, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 6:
+            if (mFrame < 120) {
+                return;
+            }
+            SetState(INTERACTION_RETURN_TO_WAIT);
+            return;
+        }
+        break;
+    }
+    case GIFT_LOVE_FOOD_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("happy00", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(406, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_LIKE_FOOD_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("call00", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(407, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_NEUTRAL_FOOD_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react02", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(1);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(408, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_DISLIKE_FOOD_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("wait02", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(4);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            if (mAnimId != ResourceSet_FindIndexByName((void *)mAnim.mUnknown04, RESOURCE_BCA0,
+                                                        sWaitAnimations[gPersonalityKinds[mPersonality]][mMood])) {
+                BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            } else {
+                SetNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            }
+            UpdateAnimSpeed();
+            GetAnimation()->mPlayOnce = FALSE;
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(409, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_HATE_FOOD_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("i_eat02", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(4);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(410, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_LOVE_CLOTHES_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react00", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(413, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_LIKE_CLOTHES_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react01", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(414, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_NEUTRAL_CLOTHES_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react02", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(1);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(415, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_DISLIKE_CLOTHES_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("wait02", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(4);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            if (mAnimId != ResourceSet_FindIndexByName((void *)mAnim.mUnknown04, RESOURCE_BCA0,
+                                                        sWaitAnimations[gPersonalityKinds[mPersonality]][mMood])) {
+                BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            } else {
+                SetNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            }
+            UpdateAnimSpeed();
+            GetAnimation()->mPlayOnce = FALSE;
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(416, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_HATE_CLOTHES_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            PlayAnimation("c_react03", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(4);
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(417, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 1:
+            if (mFrame >= 120) {
+                SetState(INTERACTION_RETURN_TO_WAIT);
+            }
+            return;
+        }
+        return;
+    case GIFT_SUCCESSFUL_REACTION: {
+        if (mEntered) {
+            mEntered = FALSE;
+            mStep = 0;
+            return;
+        }
+        ModelAnimation *animation = GetAnimation();
+        switch (mStep) {
+        case 0:
+            if (mBlendFrames > 0) {
+                return;
+            }
+            PlayAnimation("c_react00", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(2);
+            mHeadIcons[0].Show();
+            mHeadIcons[0].mIconId = 9;
+            mHeadIcons[0].Reload();
+            mHeadIcons[0].SetMode(3);
+            mHeadIconPlaces[0] = ICON_AT_BODY;
+            mStep++;
+            return;
+        case 1:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            PlayAnimation("i_eat05", TRUE);
+            mStep++;
+            return;
+        case 2:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            animation->mAnmObj->frame = 0;
+            animation->mFinished = FALSE;
+            mStep++;
+            return;
+        case 3:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            mHeadIcons[0].SetMode(1);
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(421, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 4:
+            if (mFrame < 120) {
+                return;
+            }
+            SetState(INTERACTION_RETURN_TO_WAIT);
+            return;
+        }
+        break;
+    }
+    case GIFT_UNSUCCESSFUL_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mBlendFrames > 0) {
+                return;
+            }
+            PlayAnimation("sign00", TRUE);
+            SetAnimSpeed(FX32_ONE);
+            SetFace(4);
+            mStep++;
+            return;
+        case 1:
+            if (!GetAnimation()->mFinished) {
+                return;
+            }
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            mContext->mSpeechWindow->mMessageFile = mContext->mTroubleMessages;
+            mContext->mSpeechWindow->mText[0].mHAlign = 1;
+            mContext->mSpeechWindow->Show(422, SpeechWindow::MODE_FRAMES, 120);
+            mStep++;
+            mFrame = 0;
+            return;
+        case 2:
+            if (mFrame < 120) {
+                return;
+            }
+            mContext->mSpeechWindow->Hide();
+            SetState(INTERACTION_RETURN_TO_WAIT);
+            break;
         }
         break;
     }
