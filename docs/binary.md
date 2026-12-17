@@ -955,7 +955,7 @@ Measured:
   from the end pointer of the previous loop is a part of its own (`PersonalityPanels`, `RankingPart`): written as plain
   members, the compiler addresses them from `this`.
 - **Model classes of the overlays.** Several scenes hold arrays of a class of their overlay that holds an
-  AnimModel (`TestNg69Model`, `Scene3CModel`, `Scene3EModel`: constructor in the overlay, destructor the main
+  AnimModel (`TestNg69Model`, `InsultExchangeProp`, `Scene3EModel`: constructor in the overlay, destructor the main
   program's copy) or derives from it (`Scene75Model`, `Scene91Model`: implicit constructor and D1 here, the table
   and D0 in the overlay, which refers to this file's D1; the class needs its overlay key function declared, or
   this file emits the table too). A model class with nothing virtual of its own (`TestNg134Model`) has its table

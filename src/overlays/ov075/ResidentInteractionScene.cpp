@@ -8475,9 +8475,9 @@ void InteractionCharacter::Init(int resourceId, int unk, u32 defaultMii) {
     mLipSync = TRUE;
     mPendingGiftTroubleCheck = FALSE;
     mSkipTroubleChoices = FALSE;
-    mUnknown2ED4 = FALSE;
-    mUnknown2ED8 = FALSE;
-    mUnknown2EDC = FALSE;
+    mStartBeachChase = FALSE;
+    mStartTroubleOuting = FALSE;
+    mStartInsultExchange = FALSE;
     mUnknown1C4Added[0] = FALSE;
     mUnknown1C4Added[1] = FALSE;
     mUnknown1C4Added[2] = FALSE;
@@ -13561,14 +13561,14 @@ void InteractionCharacter::UpdateStates86ToB2() {
             } else {
                 SetState(0x88);
             }
-            if (mUnknown2ED4) {
+            if (mStartBeachChase) {
                 gSceneManager.SetSoundGroup(0x37);
                 gSoundManager.StartSeqIfNotPlaying(0, 0x62);
             }
         } else if (mFrame == 30) {
             SpeakAboutTrouble();
             StartTroubleProgress();
-            if (mUnknown2ED4) {
+            if (mStartBeachChase) {
                 SetState(0x87);
             }
         }
@@ -13584,12 +13584,12 @@ void InteractionCharacter::UpdateStates86ToB2() {
         } else if (IsInTrouble() && gTroubleInfoTables[mTroubleCategory][mTroubleId].kind == 18) {
             SetState(0xAC);
         }
-        if (mUnknown2ED8) {
+        if (mStartTroubleOuting) {
             GoToTogetherScene();
             return;
         }
-        if (mUnknown2EDC) {
-            GoToScene3C();
+        if (mStartInsultExchange) {
+            GoToInsultExchange();
             return;
         }
         if (!IsInTrouble()) {
@@ -15624,21 +15624,18 @@ void InteractionCharacter::ReplyAboutTroubleTarget() {
     Speak(0, sTroubleTargetReplyMessages[mTroubleTargetRelationType][mTroubleTargetMeterBand][mTroubleTargetAnswer], 1, mTroubleTarget, 0);
 }
 
-// What happens after the character was touched (state 0x86), by its trouble: mUnknown2ED8 for trouble 1 and
-// mUnknown2EDC for trouble 4 while they progress, mUnknown2ED4 for trouble 1 before; mSkipTroubleChoices when the
-// trouble's kind has no answers to choose from (sChoiceSets by sTroubleChoiceSets)
 void InteractionCharacter::ChooseAfterTouch() {
     if (IsProgressingTroubleInState2()) {
         switch (mTroubleId) {
         case 1:
             if (Random(100) < 100) {
-                mUnknown2ED8 = TRUE;
+                mStartTroubleOuting = TRUE;
                 mSkipTroubleChoices = FALSE;
             }
             return;
         case 4:
             if (Random(100) < 100) {
-                mUnknown2EDC = TRUE;
+                mStartInsultExchange = TRUE;
                 mSkipTroubleChoices = FALSE;
             }
             return;
@@ -15648,7 +15645,7 @@ void InteractionCharacter::ChooseAfterTouch() {
         }
     }
     if (IsProgressingTrouble() && mTroubleId == 1) {
-        mUnknown2ED4 = TRUE;
+        mStartBeachChase = TRUE;
         mSkipTroubleChoices = FALSE;
         return;
     }
@@ -16413,7 +16410,7 @@ void InteractionCharacter::GoToTogetherScene() {
     }
 }
 
-void InteractionCharacter::GoToScene3C() {
+void InteractionCharacter::GoToInsultExchange() {
     gSceneMemory.mCharacters[0] = mIndex;
     gSceneMemory.mCharacters[1] = mTroubleTarget;
     gSceneManager.RequestScene(0x3C);

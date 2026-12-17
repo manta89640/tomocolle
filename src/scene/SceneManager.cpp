@@ -80,7 +80,7 @@ struct PaletteLoader {
 #include "../overlays/ov106/PreStartScene.h"
 #include "../overlays/ov015/TestNg55Scene.h"
 #include "../overlays/ov016/StomachViewScene.h"
-#include "../overlays/ov017/Scene3C.h"
+#include "../overlays/ov017/InsultExchangeScene.h"
 #include "../overlays/ov018/TestNg62Scene.h"
 #include "../overlays/ov019/TestNg63Scene.h"
 #include "../overlays/ov020/Scene3F.h"
@@ -494,7 +494,7 @@ Scene *SceneManager::CreateScene(int sceneId) {
     case 0x3C:
         SetSoundGroup(-2);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(17));
-        return new Scene3C(sceneId);
+        return new InsultExchangeScene(sceneId);
     case 0x3D:
         SetSoundGroup(-1);
         FS_LoadOverlay(MI_PROCESSOR_ARM9, OVERLAY_ID(18));
@@ -1014,7 +1014,7 @@ TestNg55Scene::TestNg55Scene(int sceneId) : Scene(sceneId) {}
 StomachViewScene::StomachViewScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x3C, overlay 17
-Scene3C::Scene3C(int sceneId) : Scene(sceneId) {}
+InsultExchangeScene::InsultExchangeScene(int sceneId) : Scene(sceneId) {}
 
 // Scene 0x3D, overlay 18
 TestNg62Scene::TestNg62Scene(int sceneId) : Scene(sceneId) {}

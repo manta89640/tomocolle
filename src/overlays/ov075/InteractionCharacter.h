@@ -194,7 +194,7 @@ public:
     void StartTroubleProgress();
     void GoToBeachChase();
     void GoToTogetherScene();
-    void GoToScene3C();
+    void GoToInsultExchange();
     void GoToWedding();
     void ChooseAfterTouch();
     void SpeakAboutTrouble(); // The function reads no argument besides this
@@ -263,9 +263,9 @@ public:
     /* 0x2EC4 */ BOOL mLipSync;    // Update moves the lips with the speech only while it is set
     /* 0x2EC8 */ int mGiftSpeechArguments[2];
     /* 0x2ED0 */ BOOL mSkipTroubleChoices;
-    /* 0x2ED4 */ BOOL mUnknown2ED4;   // sound group 0x37 and sequence 0x62 then state 0x87 at frame 30,
-    /* 0x2ED8 */ BOOL mUnknown2ED8;   // 0x0217680c,
-    /* 0x2EDC */ BOOL mUnknown2EDC;   // 0x021768f0
+    /* 0x2ED4 */ BOOL mStartBeachChase;
+    /* 0x2ED8 */ BOOL mStartTroubleOuting;
+    /* 0x2EDC */ BOOL mStartInsultExchange;
     /* 0x2EE0 */ int mTroubleTargetRelationType;
     /* 0x2EE4 */ int mTroubleTargetMeterBand;
     /* 0x2EE8 */ int mTroubleTargetAnswer;
