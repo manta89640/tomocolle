@@ -232,11 +232,11 @@ public:
     /* 0x2EB0 */ u16 mFlickTurnStep;
     /* 0x2EB2 */ u16 mCameraAngle; // mAngle less the angle to the camera's eye (0x02173f18)
     /* 0x2EB4 */ int mGiftReaction;
-    /* 0x2EB8 */ int mUnknown2EB8;
-    /* 0x2EBC */ int mUnknown2EBC;
-    /* 0x2EC0 */ int mUnknown2EC0;
+    /* 0x2EB8 */ BOOL mGiftFirstAnimationFinished;
+    /* 0x2EBC */ BOOL mGiftSpeechFinished;
+    /* 0x2EC0 */ int mGiftSpeechFrames;
     /* 0x2EC4 */ BOOL mLipSync;    // Update moves the lips with the speech only while it is set
-    /* 0x2EC8 */ u8 mUnknown2EC8[0x8];
+    /* 0x2EC8 */ int mGiftSpeechArguments[2];
     /* 0x2ED0 */ BOOL mSkipTroubleChoices;
     /* 0x2ED4 */ BOOL mUnknown2ED4;   // sound group 0x37 and sequence 0x62 then state 0x87 at frame 30,
     /* 0x2ED8 */ BOOL mUnknown2ED8;   // 0x0217680c,

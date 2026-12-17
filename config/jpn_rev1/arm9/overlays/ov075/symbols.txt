@@ -600,14 +600,7 @@ data_ov075_0217d628 kind:data(any) addr:0x0217d628
 data_ov075_0217d8b0 kind:data(any) addr:0x0217d8b0
 gStr_F_ov075 kind:data(any) addr:0x0217db44
 gStr_X_ov075 kind:data(any) addr:0x0217ddfc
-data_ov075_0217e108 kind:data(any) addr:0x0217e108
-data_ov075_0217e12c kind:data(any) addr:0x0217e12c
-data_ov075_0217e130 kind:data(any) addr:0x0217e130
-data_ov075_0217e134 kind:data(any) addr:0x0217e134
-data_ov075_0217e138 kind:data(any) addr:0x0217e138
-data_ov075_0217e140 kind:data(any) addr:0x0217e140
-data_ov075_0217e144 kind:data(any) addr:0x0217e144
-data_ov075_0217e148 kind:data(any) addr:0x0217e148
+sGiftReactionScripts kind:data(any) addr:0x0217e108
 sFavoriteGiftReactionCues kind:data(any) addr:0x0217e768
 data_ov075_0217ef28 kind:data(any) addr:0x0217ef28
 data_ov075_0217fb88 kind:data(any) addr:0x0217fb88
