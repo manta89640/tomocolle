@@ -318,11 +318,11 @@ _ZN20InteractionCharacter10SetContextEP18InteractionContext kind:function(arm,si
 _ZN20InteractionCharacter6UpdateEi kind:function(arm,size=0x8c) addr:0x02161ce0
 _ZN20InteractionCharacter4DrawEv kind:function(arm,size=0x28) addr:0x02161d6c
 _ZN20InteractionCharacter11UpdateStateEv kind:function(arm,size=0xf4) addr:0x02161d94
-_ZN20InteractionCharacter18UpdateStates00To19Ev kind:function(arm,size=0x18d0) addr:0x02161e88
-_ZN20InteractionCharacter18UpdateStates1ATo1CEv kind:function(arm,size=0x6e4) addr:0x02163758
+_ZN20InteractionCharacter29UpdateIdleSleepAndTouchStatesEv kind:function(arm,size=0x18d0) addr:0x02161e88
+_ZN20InteractionCharacter25UpdateTouchDialogueStatesEv kind:function(arm,size=0x6e4) addr:0x02163758
 _ZN20InteractionCharacter23UpdateOfferedItemStatesEv kind:function(arm,size=0x1214) addr:0x02163e3c
 _ZN20InteractionCharacter18UpdateStates28To2DEv kind:function(arm,size=0x8f0) addr:0x02165050
-_ZN20InteractionCharacter18UpdateStates2ETo43Ev kind:function(arm,size=0x2a14) addr:0x02165940
+_ZN20InteractionCharacter24UpdateGiftReactionStatesEv kind:function(arm,size=0x2a14) addr:0x02165940
 _ZN20InteractionCharacter18UpdateStates44To47Ev kind:function(arm,size=0x628) addr:0x02168354
 _ZN20InteractionCharacter18UpdateStates48To4EEv kind:function(arm,size=0x778) addr:0x0216897c
 _ZN20InteractionCharacter18UpdateStates4FTo66Ev kind:function(arm,size=0x2008) addr:0x021690f4
@@ -504,7 +504,7 @@ sHiddenItemPosition kind:data(any) addr:0x0217b690
 sHiddenMannequinPosition kind:data(any) addr:0x0217b69c
 sMenuSequences kind:data(any) addr:0x0217b6a8
 sMenuPressedSequences kind:data(any) addr:0x0217b6b6
-gStr__ov075_2 kind:data(any) addr:0x0217b6c4
+sLoungingSounds kind:data(any) addr:0x0217b6c4
 sTouchTalkCounts kind:data(any) addr:0x0217b6d4
 sFirstTalkCounts kind:data(any) addr:0x0217b6e4
 sRecentTalkCounts kind:data(any) addr:0x0217b6f4
@@ -518,7 +518,7 @@ sWindowRect0 kind:data(any) addr:0x0217b774
 sWindowArea0 kind:data(any) addr:0x0217b784
 sWindowRect1 kind:data(any) addr:0x0217b794
 sWindowArea1 kind:data(any) addr:0x0217b7a4
-gStr__ov075_3 kind:data(any) addr:0x0217b7b4
+sSleepingSounds kind:data(any) addr:0x0217b7b4
 sElapsedDays kind:data(any) addr:0x0217b7c4
 data_ov075_0217b7d6 kind:data(any) addr:0x0217b7d6
 sClothesTabKinds kind:data(any) addr:0x0217b7ec
@@ -527,7 +527,7 @@ sSongGiftMessages kind:data(any) addr:0x0217b82c
 sPresentBoxPoints kind:data(any) addr:0x0217b844
 sOptionActivityMessages kind:data(any) addr:0x0217b85c
 sFavoriteFoodPositions kind:data(any) addr:0x0217b874
-data_ov075_0217b88c kind:data(any) addr:0x0217b88c
+sWakeUpMessages kind:data(any) addr:0x0217b88c
 data_ov075_0217b8a4 kind:data(any) addr:0x0217b8a4
 sWeekdayBits kind:data(any) addr:0x0217b8bc
 sTroubleProgressMessages kind:data(any) addr:0x0217b8d8

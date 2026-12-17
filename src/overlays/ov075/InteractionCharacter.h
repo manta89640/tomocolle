@@ -88,11 +88,11 @@ public:
     void UpdateState();
 
     // The states, a switch over a range of states each
-    void UpdateStates00To19();
-    void UpdateStates1ATo1C();
+    void UpdateIdleSleepAndTouchStates();
+    void UpdateTouchDialogueStates();
     void UpdateOfferedItemStates();
     void UpdateStates28To2D();
-    void UpdateStates2ETo43();
+    void UpdateGiftReactionStates();
     BOOL AdvanceFavoriteGiftReaction(int frame, BOOL *finished);
     void UpdateStates44To47();
     void UpdateStates48To4E();
@@ -229,7 +229,7 @@ public:
     /* 0x2E9C */ int mWait;      // Frames a step waits
     /* 0x2EA0 */ FloorPos mApproachTarget;
     /* 0x2EA8 */ FloorPos mCameraWalkTarget;
-    /* 0x2EB0 */ u16 mUnknown2EB0;
+    /* 0x2EB0 */ u16 mFlickTurnStep;
     /* 0x2EB2 */ u16 mCameraAngle; // mAngle less the angle to the camera's eye (0x02173f18)
     /* 0x2EB4 */ int mGiftReaction;
     /* 0x2EB8 */ int mUnknown2EB8;
@@ -268,7 +268,7 @@ public:
     /* 0x30CC */ VecFx32 mCameraPositionStep;
     /* 0x30D8 */ VecFx32 mCameraTargetStep;
     /* 0x30E4 */ int mUnknown30E4;
-    /* 0x30E8 */ int mUnknown30E8;
+    /* 0x30E8 */ int mRestSoundFrames;
     /* 0x30EC */ BOOL mUnknown1C4Added[3]; // Each of AddUnknown1C4(2), (5), (2) (0x0217507c, 0x021750ac, 0x021750dc) is made once a visit
 }; // 0x30F8
 

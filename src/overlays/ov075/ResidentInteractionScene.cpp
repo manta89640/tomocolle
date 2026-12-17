@@ -8588,15 +8588,15 @@ void InteractionCharacter::SetContext(InteractionContext *context) {
 void InteractionCharacter::UpdateState() {
     mState = mNextState;
     if (mState <= 0x19) {
-        UpdateStates00To19();
+        UpdateIdleSleepAndTouchStates();
     } else if (mState <= 0x1C) {
-        UpdateStates1ATo1C();
+        UpdateTouchDialogueStates();
     } else if (mState <= 0x27) {
         UpdateOfferedItemStates();
     } else if (mState <= 0x2D) {
         UpdateStates28To2D();
     } else if (mState <= 0x43) {
-        UpdateStates2ETo43();
+        UpdateGiftReactionStates();
     } else if (mState <= 0x47) {
         UpdateStates44To47();
     } else if (mState <= 0x4E) {
@@ -8617,6 +8617,624 @@ void InteractionCharacter::UpdateState() {
     mFrame++;
 }
 
+enum OfferedItemState {
+    OFFERED_ITEM_WAIT_FOR_OFFER = 0x1D,
+    OFFERED_ITEM_CHECK_DISTANCE = 0x1E,
+    OFFERED_ITEM_FOLLOW_MOVING_ITEM = 0x1F,
+    OFFERED_ITEM_WAIT_BEFORE_PICKUP = 0x20,
+    OFFERED_ITEM_LOOK_TOWARD_ITEM = 0x21,
+    OFFERED_ITEM_PICK_UP_MOVING_ITEM = 0x22,
+    OFFERED_ITEM_FADE_ITEM_TO_CHARACTER = 0x23,
+    OFFERED_ITEM_PLACE_ITEM_AT_HAND_HEIGHT = 0x24,
+    OFFERED_ITEM_WALK_TO_RESTING_ITEM = 0x25,
+    OFFERED_ITEM_PICK_UP_RESTING_ITEM = 0x26,
+    OFFERED_ITEM_REACT_TO_HELD_ITEM = 0x27,
+};
+
+static const int sSleepingSounds[4] = {10, 11, 12, 13};
+static const int sLoungingSounds[4] = {10, 11, 12, 13};
+struct WakeUpMessages {
+    u32 ids[6];
+};
+static const WakeUpMessages sWakeUpMessages = {{440, 440, 442, 442, 444, 446}};
+
+void InteractionCharacter::UpdateIdleSleepAndTouchStates() {
+    enum State {
+        IDLE = 0,
+        DRAGGED = 1,
+        FALLING = 2,
+        PRESSED_DOWN = 3,
+        FLICKED_UP = 4,
+        FLICKED_DOWN = 5,
+        SITTING = 6,
+        RUBBED_STANDING = 7,
+        RUBBED_SITTING = 8,
+        RUBBED_REACTION = 9,
+        GLANCE_STANDING = 10,
+        TRACK_BRIEF_TOUCH_STANDING = 11,
+        TRACK_HELD_TOUCH_STANDING = 12,
+        GLANCE_SITTING = 13,
+        TRACK_BRIEF_TOUCH_SITTING = 14,
+        TRACK_HELD_TOUCH_SITTING = 15,
+        START_SLEEPING = 16,
+        SLEEPING = 17,
+        WAKE_UP = 18,
+        LOUNGING = 19,
+        GET_UP_FROM_LOUNGING = 20,
+        FINISH_LOUNGE_TURN = 21,
+        TURN_AFTER_LEFT_FLICK = 22,
+        TURN_AFTER_RIGHT_FLICK = 23,
+        WALK_TO_ROOM_CENTER = 24,
+        WALK_TO_FACE_CAMERA = 25,
+    };
+
+    switch (mState) {
+    case IDLE:
+        if (mEntered) {
+            mEntered = FALSE;
+            mMotion.mHeld = FALSE;
+            SetFace(8);
+            BlendToNamedAnimation(sWaitAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            GetAnimation()->mPlayOnce = FALSE;
+            UpdateAnimSpeed();
+            mShadowVisible = TRUE;
+            ShowMoodHeadIcon();
+            mHeadIcons[1].SetMode(1);
+            UpdateCameraAngle();
+            if (IsFacingCamera()) {
+                TurnHeadToCamera();
+            }
+            return;
+        }
+        if (mHeldItem == NULL) {
+            TakeOfferedItem();
+        }
+        if (mFrame >= 10 && mBalloon.mState == 0 && mHeldItem == NULL) {
+            ShowBalloon(2);
+        }
+        if (mFrame >= 20) {
+            if (mHeldItem != NULL) {
+                TurnHeadToHeldItem(0x2000, 0x3F00);
+                if (!mHeldItem->mMotion.mHeld && mHeldItem->mMotion.mAtRest) {
+                    SetState(OFFERED_ITEM_WALK_TO_RESTING_ITEM);
+                }
+            } else if (WalkToMiddleIfAway()) {
+                SetState(WALK_TO_ROOM_CENTER);
+            }
+        }
+        if (mFrame == 60) {
+            TurnHeadToCamera();
+        }
+        if (mFrame == 150 && WalkToCameraIfNotFacing()) {
+            SetState(WALK_TO_FACE_CAMERA);
+        }
+        return;
+    case DRAGGED:
+        if (!mEntered) {
+            return;
+        }
+        mEntered = FALSE;
+        mMotion.mHeld = TRUE;
+        BlendToNamedAnimation("hold00");
+        UpdateAnimSpeed();
+        ResetHeadTurn();
+        StopHeadTurn();
+        mTtsPlayer->StopEngine();
+        mContext->mSpeechWindow->Hide();
+        SetFace(1);
+        if (mHeldItem != NULL) {
+            mHeldItem->mMotion.mHeld = FALSE;
+            mHeldItem = NULL;
+        }
+        mShadowAtHeight = TRUE;
+        ShowBalloon(3);
+        mHeadIcons[1].SetMode(1);
+        return;
+    case FALLING:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation("idle00");
+            SetAnimSpeed(FX32_ONE);
+            mMotion.mHeld = FALSE;
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mMotion.mAtRest) {
+                gSoundManager.StartSeqArc(1, 35, 4);
+                mShadowAtHeight = FALSE;
+                SetNamedAnimation("land00");
+                GetAnimation()->mPlayOnce = TRUE;
+                mHeadIcons[1].Show();
+                mHeadIcons[1].mIconId = 5;
+                mHeadIcons[1].Reload();
+                mHeadIcons[1].SetMode(3);
+                mHeadIconPlaces[1] = ICON_AT_FEET;
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 1:
+            if (GetAnimation()->mFinished) {
+                BlendToNamedAnimation("idle00");
+                mStep++;
+            }
+            return;
+        case 2:
+            if (CharacterModel::mBlendFrames <= 0) {
+                SetState(IDLE);
+            }
+            return;
+        }
+        return;
+    case PRESSED_DOWN:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation("press00");
+            UpdateAnimSpeed();
+            ResetHeadTurn();
+            mShadowAtHeight = FALSE;
+            ShowBalloon(3);
+        }
+        return;
+    case FLICKED_UP:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation("happy00");
+            GetAnimation()->mPlayOnce = TRUE;
+            UpdateAnimSpeed();
+            ResetHeadTurn();
+            ShowBalloon(3);
+            gSoundManager.StartSeqArc(1, 31, 0);
+        } else if (GetAnimation()->mFinished) {
+            SetState(IDLE);
+        }
+        return;
+    case FLICKED_DOWN:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation("sit00");
+            UpdateAnimSpeed();
+            mStep = 0;
+            gSoundManager.StartSeqArc(1, 30, 0);
+            ResetHeadTurn();
+        } else {
+            SetState(SITTING);
+        }
+        return;
+    case SITTING:
+        if (mEntered) {
+            mEntered = FALSE;
+            mStep = 0;
+            ResetHeadTurn();
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame >= 10 && mBalloon.mState == 0) {
+                ShowBalloon(2);
+            }
+            if (mFrame >= 45) {
+                TurnHeadToCamera();
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 1:
+            mWait = 300;
+            if (mFrame >= mWait) {
+                gSoundManager.StartSeqArc(1, 30, 3);
+                TakeOfferedItem();
+                SetState(IDLE);
+            }
+            return;
+        }
+        return;
+    case RUBBED_STANDING:
+        if (mEntered) {
+            mEntered = FALSE;
+            BlendToNamedAnimation("idle00");
+            SetFace(6);
+            mHeadTurn = 1;
+            mHeadPitch = 0x800;
+            mHeadYaw = 0;
+            mHeadRoll = 0;
+        } else if (mFrame >= 80) {
+            SetState(RUBBED_REACTION);
+        }
+        return;
+    case RUBBED_SITTING:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(6);
+            mHeadTurn = 1;
+            mHeadPitch = 0x800;
+            mHeadYaw = 0;
+            mHeadRoll = 0;
+        } else if (mFrame >= 80) {
+            SetState(RUBBED_REACTION);
+        }
+        return;
+    case RUBBED_REACTION:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetFace(2);
+        }
+        return;
+    case GLANCE_STANDING:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (mFrame >= 0 && mBalloon.mState == 0) {
+            ShowBalloon(2);
+        }
+        if (mFrame > 100) {
+            SetState(IDLE);
+        }
+        return;
+    case TRACK_BRIEF_TOUCH_STANDING:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (mFrame >= 0 && mBalloon.mState == 0) {
+            ShowBalloon(2);
+        }
+        if (mFrame > 100) {
+            SetState(IDLE);
+        }
+        return;
+    case TRACK_HELD_TOUCH_STANDING:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (mFrame >= 0 && mBalloon.mState == 0) {
+            ShowBalloon(2);
+        }
+        if (mFrame > 100) {
+            SetState(IDLE);
+        }
+        return;
+    case GLANCE_SITTING:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (mFrame >= 0 && mBalloon.mState == 0) {
+            ShowBalloon(2);
+        }
+        if (mFrame > 100) {
+            SetState(SITTING);
+        }
+        return;
+    case TRACK_BRIEF_TOUCH_SITTING:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (mFrame >= 0 && mBalloon.mState == 0) {
+            ShowBalloon(2);
+        }
+        if (mFrame > 100) {
+            SetState(SITTING);
+        }
+        return;
+    case TRACK_HELD_TOUCH_SITTING:
+        if (mEntered) {
+            mEntered = FALSE;
+            return;
+        }
+        if (mFrame >= 0 && mBalloon.mState == 0) {
+            ShowBalloon(2);
+        }
+        if (mFrame > 100) {
+            SetState(SITTING);
+        }
+        return;
+    case START_SLEEPING:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetNamedAnimation("sleep01");
+            SetFace(6);
+            UpdateAnimSpeed();
+            mCover.SetKind(InteractionCover::KIND_BED);
+            GXRgb color = NFL_GetFavoriteColor(MiiData_GetFavoriteColor(this));
+            ShowBed(CharacterModel::mPos, mAnim.mRotY, color);
+            mCover.mModel.mVisible = TRUE;
+            const u16 yaw = MATH_Rand16(&gRandom, 0x4000) - 0x2000;
+            mHeadTurn = 1;
+            mHeadPitchNow = 0;
+            mHeadPitch = 0;
+            mHeadYawNow = yaw;
+            mHeadYaw = yaw;
+            mHeadRollNow = 0;
+            mHeadRoll = 0;
+            SetState(SLEEPING);
+        }
+        return;
+    case SLEEPING:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetNamedAnimation("sleep01");
+            UpdateAnimSpeed();
+            mWait = MATH_Rand16(&gRandom, 300) + 200;
+            ResetSoundPhase(0);
+            mRestSoundFrames = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame == 10) {
+                ShowBalloon(2);
+                mStep++;
+            }
+            break;
+        case 1:
+            if (mFrame >= mWait) {
+                const u16 yaw = MATH_Rand16(&gRandom, 0x4000);
+                const u16 roll = MATH_Rand16(&gRandom, 0x1200);
+                mHeadTurn = 1;
+                mHeadYaw = yaw - 0x2000;
+                mHeadRoll = roll - 0x900;
+                mFrame = 0;
+                mWait = MATH_Rand16(&gRandom, 300) + 1100;
+            }
+            break;
+        }
+        if (mRestSoundFrames % 80 == 5) {
+            gSoundManager.StartSeqArc(1, 34, sSleepingSounds[RandomFromCreateId(4)]);
+        }
+        mRestSoundFrames++;
+        return;
+    case WAKE_UP:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetNamedAnimation("sleep02");
+            SetFace(6);
+            SetAnimSpeed(FX32_ONE);
+            GetAnimation()->mPlayOnce = TRUE;
+            ResetHeadTurn();
+            StopHeadTurn();
+            mCover.SetKind(InteractionCover::KIND_BED);
+            GXRgb color = NFL_GetFavoriteColor(MiiData_GetFavoriteColor(this));
+            ShowBed(CharacterModel::mPos, mAnim.mRotY, color);
+            mCover.mModel.mVisible = TRUE;
+            gSoundManager.StartSeqArc(1, 30, 4);
+            return;
+        }
+        PlaceCoverAtHands();
+        switch (mStep) {
+        case 0:
+            if (mFrame == 15) {
+                SetFace(5);
+                mStep++;
+            }
+            return;
+        case 1:
+            if (GetAnimation()->mFinished) {
+                SetFace(13);
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 2:
+            if (mFrame >= 120) {
+                SetFace(8);
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 3:
+            if (mFrame >= 90) {
+                SetFace(8);
+                WakeUpMessages messages = sWakeUpMessages;
+                int choice = MATH_Rand16(&gRandom, 7);
+                if (choice < 6) {
+                    Speak(0, messages.ids[choice], 2);
+                }
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 4:
+            if (mTtsPlayer->IsEngineIdle()) {
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 5:
+            if (mFrame >= 30) {
+                mSpeechWindow->Hide();
+                mFrame = 0;
+                mStep++;
+            }
+            // Fall through.
+        case 6:
+            if (mFrame >= 30) {
+                SetAnimSpeed(-1365);
+                mAnim.RestartAnims();
+                mFrame = 0;
+                mStep++;
+            }
+            return;
+        case 7:
+            if (mFrame >= 10) {
+                SetFace(6);
+                mStep++;
+            }
+            return;
+        case 8:
+            if (GetAnimation()->mFinished) {
+                BlendToNamedAnimation("sleep01");
+                SetAnimSpeed(FX32_ONE);
+                mStep++;
+            }
+            return;
+        case 9:
+            if (CharacterModel::mBlendFrames <= 0) {
+                SetState(SLEEPING);
+            }
+            return;
+        }
+        break;
+    case LOUNGING:
+        if (mEntered) {
+            mEntered = FALSE;
+            mMotion.mHeld = FALSE;
+            SetNamedAnimation("spraw00");
+            GetAnimation()->mPlayOnce = FALSE;
+            SetFace(6);
+            UpdateAnimSpeed();
+            mShadowVisible = TRUE;
+            ResetHeadTurn();
+            StopHeadTurn();
+            mRestSoundFrames = 0;
+            return;
+        }
+        if (mFrame == 10) {
+            ShowBalloon(2);
+        }
+        if (mRestSoundFrames % 80 == 5) {
+            gSoundManager.StartSeqArc(1, 34, sLoungingSounds[RandomFromCreateId(4)]);
+        }
+        mRestSoundFrames++;
+        return;
+    case GET_UP_FROM_LOUNGING:
+        if (mEntered) {
+            mEntered = FALSE;
+            SetNamedAnimation("spraw00");
+            GetAnimation()->mPlayOnce = FALSE;
+            SetFace(6);
+            UpdateAnimSpeed();
+            mShadowVisible = TRUE;
+            ResetHeadTurn();
+            StopHeadTurn();
+            mStep = 0;
+            return;
+        }
+        switch (mStep) {
+        case 0:
+            if (mFrame == 30) {
+                gSoundManager.StartSeqArc(1, 34, 14);
+                SetFace(5);
+                mStep++;
+                mFrame = 0;
+            }
+            return;
+        case 1:
+            if (mFrame == 90) {
+                SetFace(8);
+                mStep++;
+                mFrame = 0;
+            }
+            return;
+        case 2:
+            if (mFrame == 27) {
+                gSoundManager.StartSeqArc(1, 30, 3);
+                BlendToNamedAnimation("sit00");
+                mStep++;
+                mFrame = 0;
+            }
+            return;
+        case 3:
+            if (CharacterModel::mBlendFrames <= 0) {
+                BlendToNamedAnimation("idle00");
+                mStep++;
+            }
+            return;
+        case 4:
+            if (CharacterModel::mBlendFrames <= 0) {
+                mCameraWalkTarget = mContext->mCamera->GetEyeFloorPos();
+                SetTargetFloorPos(mCameraWalkTarget);
+                mStep++;
+            }
+            return;
+        case 5:
+            if (TurnToWalkTarget(0x280, 0)) {
+                SetState(FINISH_LOUNGE_TURN);
+            }
+            MoveAlongAngle();
+            PlaySoundOnce(1, 0, 26);
+            return;
+        }
+        break;
+    case FINISH_LOUNGE_TURN:
+        if (mEntered) {
+            mEntered = FALSE;
+        }
+        return;
+    case TURN_AFTER_LEFT_FLICK:
+        if (mEntered) {
+            mEntered = FALSE;
+            ResetHeadTurn();
+            mFlickTurnStep = 0x1000;
+            mWait = 8;
+            gSoundManager.StartSeqArc(1, 35, 1);
+        } else {
+            Turn(mFlickTurnStep);
+            if (mFrame >= mWait) {
+                SetState(IDLE);
+            }
+        }
+        return;
+    case TURN_AFTER_RIGHT_FLICK:
+        if (mEntered) {
+            mEntered = FALSE;
+            ResetHeadTurn();
+            mFlickTurnStep = 0xF000;
+            mWait = 8;
+            gSoundManager.StartSeqArc(1, 35, 0);
+        } else {
+            Turn(mFlickTurnStep);
+            if (mFrame >= mWait) {
+                SetState(IDLE);
+            }
+        }
+        return;
+    case WALK_TO_ROOM_CENTER:
+        if (mEntered) {
+            mEntered = FALSE;
+            ResetHeadTurn();
+            BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            ResetSoundPhase(0);
+            return;
+        }
+        WalkToMiddleIfAway();
+        if (mHeldItem == NULL) {
+            TakeOfferedItem();
+        }
+        if (mHeldItem != NULL && !mHeldItem->mMotion.mHeld) {
+            SetState(OFFERED_ITEM_FOLLOW_MOVING_ITEM);
+        }
+        if (WalkToTarget(ScaleBySpeed(122), 34, 4)) {
+            SetState(WALK_TO_FACE_CAMERA);
+            SetTargetFloorPos(mCameraWalkTarget);
+        }
+        MoveAlongAngle();
+        PlaySoundOnce(1, 0, 26);
+        return;
+    case WALK_TO_FACE_CAMERA:
+        if (mEntered) {
+            mEntered = FALSE;
+            ResetHeadTurn();
+            BlendToNamedAnimation(sWalkAnimations[gPersonalityKinds[mPersonality]][mMood]);
+            UpdateAnimSpeed();
+            ResetSoundPhase(0);
+            return;
+        }
+        if (TurnToWalkTarget(0x280, 0)) {
+            SetState(IDLE);
+        }
+        MoveAlongAngle();
+        PlaySoundOnce(1, 0, 26);
+        return;
+    }
+}
+
 // Whether a character in a mood has a motto for it, and says it by a chance
 static inline BOOL HasText(const wchar_t *text) { return wcslen(text) != 0; }
 
@@ -8632,7 +9250,7 @@ static inline BOOL WillSayMotto(InteractionCharacter *character, int mood, const
 // of the mood (the first mood rarely), else something chosen for a touch (ChooseTouchTalk); back to state 0 when
 // the speech is over. 0x1B: walks round to face the camera, then 0x1C: faces it and waits for the speech (TellNews
 // at frame 30, TellNews), then state 0.
-void InteractionCharacter::UpdateStates1ATo1C() {
+void InteractionCharacter::UpdateTouchDialogueStates() {
     Camera *camera = &gCamera;
     FloorPos pos;
     switch (mState) {
@@ -8736,20 +9354,6 @@ static inline void AcceptOfferedGoods(InteractionCharacter *character, int state
     character->mReceivedGoods.m[item >> 5] |= 1 << (item & 31);
     character->SetState(state);
 }
-
-enum OfferedItemState {
-    OFFERED_ITEM_WAIT_FOR_OFFER = 0x1D,
-    OFFERED_ITEM_CHECK_DISTANCE = 0x1E,
-    OFFERED_ITEM_FOLLOW_MOVING_ITEM = 0x1F,
-    OFFERED_ITEM_WAIT_BEFORE_PICKUP = 0x20,
-    OFFERED_ITEM_LOOK_TOWARD_ITEM = 0x21,
-    OFFERED_ITEM_PICK_UP_MOVING_ITEM = 0x22,
-    OFFERED_ITEM_FADE_ITEM_TO_CHARACTER = 0x23,
-    OFFERED_ITEM_PLACE_ITEM_AT_HAND_HEIGHT = 0x24,
-    OFFERED_ITEM_WALK_TO_RESTING_ITEM = 0x25,
-    OFFERED_ITEM_PICK_UP_RESTING_ITEM = 0x26,
-    OFFERED_ITEM_REACT_TO_HELD_ITEM = 0x27,
-};
 
 void InteractionCharacter::UpdateOfferedItemStates() {
     const Camera *camera = &gCamera;
