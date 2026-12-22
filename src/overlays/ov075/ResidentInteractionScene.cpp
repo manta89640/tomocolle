@@ -7376,6 +7376,43 @@ void InteractionListView::InitMarks(int resource, int sequence) {
     }
 }
 
+#define sListTextOffset INTERACTION_POOL(ScreenPoint, 0x1AC)
+#define sListPriceOffset INTERACTION_POOL(ScreenPoint, 0x1C4)
+#define sListPriceIconOffset INTERACTION_POOL(ScreenPoint, 0x1CC)
+#define sListCountOffset INTERACTION_POOL(ScreenPoint, 0x7C)
+#define sListMarkOffset INTERACTION_POOL(ScreenPoint, 0x24)
+
+static inline ScreenPoint AddPoints(ScreenPoint a, ScreenPoint b) {
+    ScreenPoint sum;
+    sum.x = a.x + b.x;
+    sum.y = a.y + b.y;
+    return sum;
+}
+
+static inline ScreenPoint MakePoint(int x, int y) {
+    ScreenPoint point;
+    point.x = x;
+    point.y = y;
+    return point;
+}
+
+static inline void SetSpritePosition(Sprite *sprite, const ScreenPoint &position) {
+    sprite->SetPosition(position.x << FX32_SHIFT, position.y << FX32_SHIFT);
+}
+
+void InteractionListView::Refresh() {
+    for (int i = 0; i < mRowCount; i++) {
+        ScreenPoint row = AddPoints(mPosition, MakePoint(0, GetRowItem(i) * 20 - mScroll));
+        SetSpritePosition(&mRowButtons[i], row);
+        SetCanvasPosition(&mRowTexts[i], AddPoints(row, sListTextOffset));
+        SetCanvasPosition(&mRowPrices[i], AddPoints(row, sListPriceOffset));
+        SetSpritePosition(&mRowPriceIcons[i], AddPoints(row, sListPriceIconOffset));
+        SetCanvasPosition(&mRowCounts2[i], AddPoints(row, sListCountOffset));
+        SetSpritePosition(&mMarks[i], AddPoints(row, sListMarkOffset));
+    }
+    ScreenLoader_SetScrollY(&gScreenLoader, mBgPlane, mScroll % 20 - mBgOffset);
+}
+
 // --- The clothes the character owns, for the list page -------------------------------------------------------------
 
 void InteractionClothesList::LoadOwnedBy(SavedCharacter *character) {
@@ -16876,13 +16913,6 @@ void InteractionTouch::Init() {
 // Where the stylus is, or was last while mUnknown4C is set
 static inline const ScreenPoint &GetTouchPoint() {
     return gTouchInput.mReleased ? gTouchInput.mLastPoint : gTouchInput.mPoint;
-}
-
-static inline ScreenPoint AddPoints(ScreenPoint a, ScreenPoint b) {
-    ScreenPoint sum;
-    sum.x = a.x + b.x;
-    sum.y = a.y + b.y;
-    return sum;
 }
 
 static inline ScreenPoint SubtractPoints(ScreenPoint a, ScreenPoint b) {

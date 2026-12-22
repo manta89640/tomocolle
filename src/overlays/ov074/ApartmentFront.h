@@ -89,11 +89,6 @@ public:
     int GetRoomAt(ScreenPoint point);
     void GetRoomCell(int room, int *column, int *floor);
     void ClampScrollTarget();
-    // Where on the screen a room's window is, in pixels, from its column and floor
-    void CellToPosition(int *x, int *y, int scroll) {
-        *x = *x * 32 + 16;
-        *y = 176 - ((72 - scroll) + *y * 32);
-    }
     void UpdateCursorTarget();
     void UpdateButtonPosition();
     int GetWindowKind(int room);

@@ -54,6 +54,7 @@ public:
 }; // 0x2800
 
 struct SongPreview {
+    void RandomizeLayout();
     void ResetLayout();
     void ResetCamera();
     void SetModel(WriteSongModel *model);
@@ -83,6 +84,11 @@ struct WriteSongPart {
     void SetHasSong(BOOL hasSong);
     u16 WordValue(u16 word, int group);
     u16 WordId(u16 word, int group);
+    void UpdatePlayback();
+    void SetPlaybackMode(int mode);
+    void StartSequence();
+    void SpeakSongPart(int part);
+    void UpdatePreview(int step, int character, int item);
     void PlayAnimation(int step);
     void SetLightColor(int frame);
     void SetVoiceParams();
@@ -91,21 +97,29 @@ struct WriteSongPart {
     /* 0x0000 */ int mVoicePreset;
     /* 0x0004 */ SongPreview *mPreview;
     /* 0x0008 */ WriteSongModel *mSongModel;
-    /* 0x000C */ u8 mUnknown0C[8];
+    /* 0x000C */ int mPreviewCharacter;
+    /* 0x0010 */ int mPreviewItem;
     /* 0x0014 */ int mSlot;
     /* 0x0018 */ int mAnimation;
-    /* 0x001C */ u8 mUnknown1C[0x20];
+    /* 0x001C */ int mPlaybackMode;
+    /* 0x0020 */ int mUnknown20;
+    /* 0x0024 */ int mNextPart;
+    /* 0x0028 */ int mAnimationStep;
+    /* 0x002C */ int mPreviewStep;
+    /* 0x0030 */ int mLightStep;
+    /* 0x0034 */ int mUnknown34;
+    /* 0x0038 */ u32 mPlaybackTick;
     /* 0x003C */ MessageFile *mFile;
     /* 0x0040 */ MessageText mText0040;
     /* 0x0630 */ MessageText mText0630;
     /* 0x0C20 */ u8 mUnknown0C20[0x204];
     /* 0x0E24 */ TtsPlayer mTtsPlayer;
     /* 0x15768 */ u32 mVoiceParam3;
-    /* 0x1576C */ int mPartCount;
+    /* 0x1576C */ int mSpeechLeadTicks;
     /* 0x15770 */ int mUnknown15770;
     /* 0x15774 */ int mUnknown15774;
-    /* 0x15778 */ BOOL mUnknown15778;
-    /* 0x1577C */ u8 mUnknown1577C[4];
+    /* 0x15778 */ BOOL mPartStarted;
+    /* 0x1577C */ int mUnknown1577C;
     /* 0x15780 */ wchar_t mSyllables[10][4];
     /* 0x157D0 */ Character *mCharacter;
     /* 0x157D4 */ SongEntry mSong;
@@ -121,6 +135,7 @@ struct LyricPicker {
     LyricWord *mSelected;
 
     void MountArchives();
+    void Init(WriteSongModel *model, BOOL loadWords);
     void Filter(int syllables);
     void Update();
     void Draw();
@@ -133,6 +148,7 @@ public:
     enum { TITLE_LENGTH = 10 };
     void SetState(int state);
     void UpdateTitleInput();
+    void DrawNameMessages(BOOL show);
     void SetTitle(const wchar_t *title);
     void NearestVoicePreset(int voice, int *value, int *index);
 
@@ -156,13 +172,13 @@ public:
     /* 0x07B08 */ u8 mUnknown07B08[0x10];
     /* 0x07B18 */ SpriteButton mButtons[1];
     /* 0x07C0C */ TextButton mTextButtons[8];
-    /* 0x0B38C */ TextButton mTextButtons2[32];
+    /* 0x0B38C */ TextButton mLyricButtons[32];
     /* 0x1918C */ u8 mUnknown1918C[0x8];
     /* 0x19194 */ MessageWindow mWindow;
     /* 0x24138 */ u8 mUnknown24138[0xC];
     /* 0x24144 */ MessageText mTexts[9];
     /* 0x276B4 */ u8 mUnknown276B4[0x5C];
-    /* 0x27710 */ MessageText mTexts2[32];
+    /* 0x27710 */ MessageText mLyricTexts[32];
     /* 0x33510 */ MessageFile mMessageFiles[3];
     /* 0x33558 */ LyricPicker mPicker;
     /* 0x65030 */ u8 mUnknown65030[8];
@@ -176,7 +192,7 @@ public:
     /* 0x80A2C */ SpriteButton mButton80A2C;
     /* 0x80B20 */ MessageText mText;
     /* 0x81110 */ u8 mUnknown81110[0x14];
-    /* 0x81124 */ SpriteButton mButtons4[1];
+    /* 0x81124 */ SpriteButton mReturnButton[1];
     /* 0x81218 */ u8 mUnknown81218[0xC];
 }; // 0x81224
 

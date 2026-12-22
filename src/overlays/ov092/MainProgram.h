@@ -16,6 +16,8 @@ BOOL GameData_CharacterExists(GameData *game, int index);
 void GameData_ReadCharacter(GameData *game, int index, SavedCharacter *character);
 void GameData_WriteCharacter(GameData *game, int index, SavedCharacter *character);
 void MiiData_GetName(SavedCharacter *character, wchar_t *name);
+void Light_Reset(Light *light);
+void Light_SetDirectionByCamera(Light *light, Camera *camera, VecFx32 direction);
 void ScreenLoader_SetScrollY(ScreenLoader *loader, int plane, int y);
 
 }

@@ -999,11 +999,11 @@ from:0x02151d4c kind:load to:0x02121eac module:main
 from:0x02151d50 kind:load to:0x02154c8c module:overlay(92)
 from:0x02151d54 kind:load to:0x02122764 module:main
 from:0x02151d58 kind:load to:0x021542bc module:overlay(92)
-from:0x02151d5c kind:load to:0x021542c0 module:overlay(92)
-from:0x02151d60 kind:load to:0x021542c4 module:overlay(92)
-from:0x02151d64 kind:load to:0x021542c8 module:overlay(92)
-from:0x02151d68 kind:load to:0x021542cc module:overlay(92)
-from:0x02151d6c kind:load to:0x021542d0 module:overlay(92)
+from:0x02151d5c kind:load to:0x021542bc add:0x4 module:overlay(92)
+from:0x02151d60 kind:load to:0x021542bc add:0x8 module:overlay(92)
+from:0x02151d64 kind:load to:0x021542bc add:0xc module:overlay(92)
+from:0x02151d68 kind:load to:0x021542bc add:0x10 module:overlay(92)
+from:0x02151d6c kind:load to:0x021542bc add:0x14 module:overlay(92)
 from:0x02151d9c kind:load to:0x02153a5c module:overlay(92)
 from:0x02151da0 kind:load to:0x021227e4 module:main
 from:0x02151dbc kind:arm_call to:0x02083fac module:main

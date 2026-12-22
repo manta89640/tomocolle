@@ -1,6 +1,7 @@
 #include "WriteSongScene.h"
 #include "../../scene/SceneHelpers.h"
 #include "MainHeap.h"
+#include "SceneManager.h"
 #include "MainProgram.h"
 
 #include <wchar.h>
@@ -706,6 +707,76 @@ void LyricPicker::MountArchives() {
     mList.MountArchives();
 }
 
+struct SongHeadAngles {
+    int pitch;
+    int yaw;
+};
+
+// Small constants in the overlay's shared read-only pool.
+struct WriteSongConstants {
+    /* 0x00 */ u8 mUnknown00[0x28];
+    /* 0x28 */ SongHeadAngles mLayout0Angles;
+    /* 0x30 */ u8 mUnknown30[0x48];
+    /* 0x78 */ SongHeadAngles mLayout3Angles;
+    /* 0x80 */ u8 mUnknown80[0x20];
+    /* 0xA0 */ SongHeadAngles mLayout1Angles;
+    /* 0xA8 */ u8 mUnknownA8[0x10];
+    /* 0xB8 */ SongHeadAngles mDefaultAngles;
+    /* 0xC0 */ u8 mUnknownC0[8];
+    /* 0xC8 */ WindowPoint mTabSize;
+    /* 0xD0 */ SongHeadAngles mLayout2Angles;
+};
+
+extern "C" {
+extern const WriteSongConstants sWriteSongConstants;
+extern const char gStr_MLT_BG_list_ncg_ov092[];
+extern const char gStr_MLT_BG_list_ncl_ov092[];
+extern const char gStr_MLT_BG_list_nsc_ov092[];
+extern const char gStr_MLT_BG_WriteSong_frame_nsc[];
+extern const char gStr_MLT_Obj_Mii_list_nce_ov092[];
+extern const char gStr_MLT_Obj_list_ncg_ov092[];
+extern const char gStr_MLT_Obj_list_ncl_ov092[];
+extern const u8 sLyricTabSequences[];
+extern const u8 sLyricTabPressedSequences[];
+extern const WindowPoint sLyricTabPositions[];
+}
+
+void LyricPicker::Init(WriteSongModel *model, BOOL loadWords) {
+    mModel = model;
+    mCharOffset = 0x384;
+    VramTransferQueue_LoadFile(&gVramTransferQueue, gStr_MLT_BG_list_ncg_ov092, 0x2F00, 0, 0, 0, -1);
+    PaletteLoader_LoadFile(&gPaletteLoader, gStr_MLT_BG_list_ncl_ov092, 0x2F00, -1, -1, -1);
+    ScreenLoader_LoadFile(&gScreenLoader, gStr_MLT_BG_list_nsc_ov092, 0x100, 0, 0, 0, 0, -1);
+    ScreenLoader_LoadFile(&gScreenLoader, gStr_MLT_BG_WriteSong_frame_nsc, 0x200, 0, 0, 0, 0, -1);
+    ObjResourceManager_LoadCell(&gObjResourceManager, gStr_MLT_Obj_Mii_list_nce_ov092, 0x1000, 0);
+    VramTransferQueue_LoadFile(&gVramTransferQueue, gStr_MLT_Obj_list_ncg_ov092, 0x1000, 0, 0, 0, -1);
+    PaletteLoader_LoadFile(&gPaletteLoader, gStr_MLT_Obj_list_ncl_ov092, 0x1000, -1, -1, -1);
+
+    mPanel.Init();
+    mPanel.SetBackground(0x100, 38);
+    PaletteLoader_SetBackdrop(&gPaletteLoader, 0x5B9F, 0x100);
+    mPanel.InitButtons(0, 104, 105, &mCharOffset);
+    mPanel.InitUpButton(0, 2, 3);
+    mPanel.InitDownButton(0, 4, 5);
+    mPanel.InitScrollBar(0, 6, 7);
+    mPanel.SetUpScrollBar(3, 6, 7);
+    mPanel.mTouchable = TRUE;
+
+    mTabs.Init(0);
+    for (int i = 0; i < 11; i++) {
+        mTabs.AddButton(0, sLyricTabSequences[i], sLyricTabPressedSequences[i], sLyricTabPositions[i],
+                        sWriteSongConstants.mTabSize);
+    }
+    mTabs.Reset();
+    if (loadWords) {
+        mList.Init(&mPanel, &mTabs);
+        mList.Load();
+    }
+    mList.Filter(2);
+    mList.ShowFirstGroup();
+    mSelected = NULL;
+}
+
 void LyricPicker::Filter(int syllables) {
     mList.Filter(syllables);
     mList.ShowFirstGroup();
@@ -721,9 +792,7 @@ void LyricPicker::UnmountArchives() {
     mList.UnmountArchives();
 }
 
-void WriteSongModel::Update() {}
 void WriteSongPart::StartLoading() {}
-void WriteSongPart::Exit() {}
 
 // --- Song editing ---
 
@@ -741,10 +810,10 @@ void WriteSongPart::Init(Character *character, SongPreview *preview, WriteSongMo
 void WriteSongPart::SelectSlot(int slot) {
     mSlot = slot;
     mVoiceParam3 = sSongVoiceParam3[mSlot];
-    mPartCount = 8;
+    mSpeechLeadTicks = 8;
     mUnknown15770 = 0;
     mUnknown15774 = 0;
-    mUnknown15778 = TRUE;
+    mPartStarted = TRUE;
 }
 
 void WriteSongPart::SetDefaultWords(int slot) {
@@ -860,6 +929,165 @@ void WriteSongPart::ClearSlot() {
     if (mCharacter->GetSongSlot(mSlot) != 0xFF) {
         mCharacter->SetSongSlot(mSlot, 0xFF);
     }
+}
+
+struct SongStageLightColors {
+    u16 mFirst;
+    u16 mSecond;
+};
+
+struct SongAnimationStep {
+    u16 mAnimation;
+    s16 mEndTick;
+};
+
+struct SongPreviewStep {
+    VecFx32 mPosition;
+    VecFx32 mTarget;
+    s16 mEndTick;
+    u8 mUnknown1A[2];
+};
+
+extern "C" {
+extern const int sSongSequences[];
+extern const int sSongSoundGroups[];
+extern const fx32 sSongAnimationSpeeds[];
+extern const VecFx32 sSongLightDirection0;
+extern const VecFx32 sSongLightDirection1;
+extern const VecFx32 sSongLightDirection2;
+extern const SongStageLightColors sSongStageLightColors[];
+extern const u16 sSongInitialLightColors[];
+extern Light gLight1;
+extern const int sSongPartTicks[][8];
+extern const int sSongAnimationLeadTicks[];
+extern const SongPreviewStep *sSongPreviewSteps[];
+extern const SongPreviewStep sSongCameraPresets[7];
+extern const SongAnimationStep *sSongAnimationSteps[];
+void AnimModel_SetAnimationFrame(AnimModel *model, fx32 frame, u32 resType, int id);
+}
+
+// Advance speech in both modes. Only the full performance changes the animation, camera and lights.
+void WriteSongPart::UpdatePlayback() {
+    mPartStarted = FALSE;
+    switch (mPlaybackMode) {
+    case 0:
+        break;
+    case 1: {
+        u32 tick = gSoundManager.GetSeqTick(1);
+        if (mNextPart != 8 && tick >= sSongPartTicks[mSlot][mNextPart] - mSpeechLeadTicks) {
+            SpeakSongPart(mNextPart);
+            mNextPart++;
+            mPartStarted = TRUE;
+        }
+
+        if (sSongAnimationSteps[mSlot][mAnimationStep].mEndTick != -1) {
+            s16 animationTick = sSongAnimationSteps[mSlot][mAnimationStep].mEndTick - sSongAnimationLeadTicks[mSlot];
+            if (animationTick < 0) {
+                animationTick = 0;
+            }
+            if (tick >= animationTick) {
+                PlayAnimation(++mAnimationStep);
+            }
+        }
+
+        if (mPreviewStep != -1) {
+            int previewTick = sSongPreviewSteps[mSlot][mPreviewStep].mEndTick;
+            if (previewTick < 0) {
+                previewTick = 0;
+            }
+            if (tick >= previewTick) {
+                mPreviewStep++;
+                if (sSongPreviewSteps[mSlot][mPreviewStep].mEndTick == -1) {
+                    mPreviewStep = -1;
+                } else {
+                    UpdatePreview(mPreviewStep, mPreviewCharacter, mPreviewItem);
+                }
+            }
+        }
+        if (tick >= (s16)(mLightStep * 96)) {
+            SetLightColor(++mLightStep);
+        }
+        if (gSoundManager.CountPlayingSeq(sSongSequences[mSlot]) == 0) {
+            PlayAnimation(++mAnimationStep);
+            SetPlaybackMode(0);
+        }
+        mPlaybackTick = tick;
+        break;
+    }
+    case 2: {
+        u32 tick = gSoundManager.GetSeqTick(1);
+        tick += sSongPartTicks[mSlot][0] - 192;
+        if (mNextPart != 8 && tick >= sSongPartTicks[mSlot][mNextPart] - mSpeechLeadTicks) {
+            SpeakSongPart(mNextPart);
+            mNextPart++;
+            mPartStarted = TRUE;
+        }
+        if (gSoundManager.CountPlayingSeq(sSongSequences[mSlot]) == 0) {
+            SetPlaybackMode(0);
+        }
+        mPlaybackTick = tick;
+        break;
+    }
+    }
+    mTtsPlayer.Update();
+}
+
+void WriteSongPart::Exit() {}
+
+inline void WriteSongPart::StartSequence() {
+    gSceneManager.SetSoundGroup(sSongSoundGroups[mSlot]);
+    gSoundManager.StartSeq(1, sSongSequences[mSlot]);
+    gSoundManager.SetSeqTrackMuteOnly(1, 2, TRUE);
+    if (mVoicePreset == 3) {
+        gSoundManager.SetSeqTrackPitch(1, 0xFFFE, 0x100);
+    } else {
+        gSoundManager.SetSeqTrackPitch(1, 0xFFFE, 0);
+    }
+    mPlaybackTick = 0;
+    mTtsPlayer.SetEngineParam(3, mVoiceParam3);
+    mNextPart = 0;
+}
+
+void WriteSongPart::SetPlaybackMode(int mode) {
+    switch (mode) {
+    case 0:
+        mUnknown1577C = -1;
+        gSoundManager.StopSeq(1, 0);
+        break;
+    case 1: {
+        StartSequence();
+        mAnimationStep = 0;
+        mCharacter->SetAnimSpeed(sSongAnimationSpeeds[mSlot]);
+        PlayAnimation(mAnimationStep);
+        mPreviewStep = 0;
+        mPreviewCharacter = -1;
+        mPreviewItem = -1;
+        UpdatePreview(mPreviewStep, mPreviewCharacter, mPreviewItem);
+
+        Camera *const camera = &gCamera;
+        Light *const first = &gLights[0];
+        Light_Reset(first);
+        Light_SetDirectionByCamera(first, camera, sSongLightDirection0);
+        first->mColor = sSongStageLightColors[mSlot].mFirst;
+        Light *const second = &gLight1;
+        Light_Reset(second);
+        Light_SetDirectionByCamera(second, camera, sSongLightDirection1);
+        const SongStageLightColors *colors = &sSongStageLightColors[mSlot];
+        second->mColor = colors->mSecond;
+        Light *const third = &gLight2;
+        Light_Reset(third);
+        Light_SetDirectionByCamera(third, camera, sSongLightDirection2);
+        third->mColor = sSongInitialLightColors[4];
+        mLightStep = 0;
+        SetLightColor(mLightStep);
+        break;
+    }
+    case 2:
+        StartSequence();
+        break;
+    }
+    mPlaybackMode = mode;
+    mUnknown20 = 0;
 }
 
 int WriteSongPart::NoteIndex(int slot, int part, int offset) {
@@ -1009,6 +1237,8 @@ void WriteSongModel::InitPreview() {
     SetPreview(0);
 }
 
+void WriteSongModel::Update() {}
+
 void WriteSongModel::SetPreview(int preview) {
     switch (preview) {
     case 0:
@@ -1134,16 +1364,6 @@ void SongPreview::SetModel(WriteSongModel *model) {
     mModel = model;
 }
 
-struct SongAnimationStep {
-    u16 mAnimation;
-    u16 mUnknown02;
-};
-
-extern "C" {
-extern const SongAnimationStep *sSongAnimationSteps[];
-void AnimModel_SetAnimationFrame(AnimModel *model, fx32 frame, u32 resType, int id);
-}
-
 static inline void ResetSongAnimation(CharacterModel &body) {
     AnimModel_SetAnimationFrame(&body.mAnim, 0, RESOURCE_BCA0, body.mAnimId);
 }
@@ -1163,6 +1383,48 @@ void WriteSongPart::PlayAnimation(int step) {
         SongAnimation(*mCharacter)->mPlayOnce = TRUE;
     }
     mAnimation = id;
+}
+
+void WriteSongPart::UpdatePreview(int step, int character, int item) {
+    if (character != -1 || item != -1) {
+        if (mPreviewCharacter != -1 && mPreviewItem != -1) {
+            if (MATH_Rand16(&gRandom, 2) == 0) {
+                mSongModel->mSource = mPreviewCharacter;
+                mSongModel->SetPreview(1);
+            } else {
+                mSongModel->mSource = mPreviewItem;
+                mSongModel->SetPreview(2);
+            }
+        } else if (mPreviewCharacter != -1) {
+            mSongModel->mSource = mPreviewCharacter;
+            mSongModel->SetPreview(1);
+        } else if (mPreviewItem != -1) {
+            mSongModel->mSource = mPreviewItem;
+            mSongModel->SetPreview(2);
+        }
+        mPreview->RandomizeLayout();
+    } else {
+        mSongModel->SetPreview(0);
+        if (sSongPreviewSteps[mSlot][step].mPosition.x == 0 && sSongPreviewSteps[mSlot][step].mPosition.y == 0 &&
+            sSongPreviewSteps[mSlot][step].mPosition.z == 0) {
+            int preset = MATH_Rand16(&gRandom, 7);
+            Camera *const camera = &gCamera;
+            Camera_Reset(camera);
+            camera->mPosition = sSongCameraPresets[preset].mPosition;
+            camera->mTarget = sSongCameraPresets[preset].mTarget;
+            camera->mAngleX = 0;
+            camera->mAngleY = 0;
+            camera->mAngleZ = 0;
+        } else {
+            Camera *const camera = &gCamera;
+            Camera_Reset(camera);
+            camera->mPosition = sSongPreviewSteps[mSlot][step].mPosition;
+            camera->mTarget = sSongPreviewSteps[mSlot][step].mTarget;
+            camera->mAngleX = 0;
+            camera->mAngleY = 0;
+            camera->mAngleZ = 0;
+        }
+    }
 }
 
 void WriteSongScene::SetTitle(const wchar_t *title) {
@@ -1212,12 +1474,31 @@ extern const char gStr_TBC_ov092_2[];
 extern const char gStr_BAL_ov092_2[];
 extern const char gStr_KBD_ov092_2[];
 extern const char gStr_M01_ov092_2[];
+extern const VecFx32 sSongLayout0CameraPosition;
+extern const VecFx32 sSongLayout0CameraTarget;
+extern const VecFx32 sSongLayout0ModelPosition;
+extern const VecFx32 sSongLayout0FaceOffset;
+extern const VecFx32 sSongLayout0ItemPosition;
+extern const VecFx32 sSongLayout1CameraPosition;
+extern const VecFx32 sSongLayout1CameraTarget;
+extern const VecFx32 sSongLayout1ModelPosition;
+extern const VecFx32 sSongLayout1FaceOffset;
+extern const VecFx32 sSongLayout1ItemPosition;
+extern const VecFx32 sSongLayout2CameraPosition;
+extern const VecFx32 sSongLayout2CameraTarget;
+extern const VecFx32 sSongLayout2ModelPosition;
+extern const VecFx32 sSongLayout2FaceOffset;
+extern const VecFx32 sSongLayout2ItemPosition;
+extern const VecFx32 sSongLayout3CameraPosition;
+extern const VecFx32 sSongLayout3CameraTarget;
+extern const VecFx32 sSongLayout3ModelPosition;
+extern const VecFx32 sSongLayout3FaceOffset;
+extern const VecFx32 sSongLayout3ItemPosition;
 extern const VecFx32 sSongLayoutCameraPosition;
 extern const VecFx32 sSongLayoutCameraTarget;
 extern const VecFx32 sSongLayoutModelPosition;
 extern const VecFx32 sSongLayoutFaceOffset;
 extern const VecFx32 sSongLayoutItemPosition;
-extern const int sWriteSongConstants[];
 extern const VecFx32 sSongPreviewCameraPosition;
 extern const VecFx32 sSongPreviewCameraTarget;
 }
@@ -1258,7 +1539,7 @@ void WriteSongScene::StartLoading() {
         gSoundManager.LoadGroup(0x5A);
     }
     ArchiveManager_MountCompressed(&gArchiveManager, gStr_M01_ov092, gStr_Mdl_Spl_SplNgEffect_LZ_bin_ov092, 0);
-    GetReturnButton(mButtons4)->MountArchive();
+    GetReturnButton(mReturnButton)->MountArchive();
 }
 
 void WriteSongScene::Exit() {
@@ -1279,7 +1560,108 @@ void WriteSongScene::Exit() {
     ArchiveManager_Unmount(&gArchiveManager, gStr_KBD_ov092_2);
     DestroyMainFrameHeap();
     ArchiveManager_Unmount(&gArchiveManager, gStr_M01_ov092_2);
-    GetReturnButton(mButtons4)->UnmountArchive();
+    GetReturnButton(mReturnButton)->UnmountArchive();
+}
+
+// Each preset pairs the camera with the character and item placement. The model position and head angles
+// pass through stack locals in the original.
+void SongPreview::RandomizeLayout() {
+    VecFx32 modelPosition;
+    VecFx32 itemPosition;
+    VecFx32 position;
+    VecFx32 target;
+    VecFx32 faceOffset;
+    int pitch;
+    int yaw;
+    switch (MATH_Rand16(&gRandom, 4)) {
+    case 0: {
+        VecFx32 positionValue = sSongLayout0CameraPosition;
+        VecFx32 targetValue = sSongLayout0CameraTarget;
+        volatile VecFx32 modelPositionValue = sSongLayout0ModelPosition;
+        volatile SongHeadAngles head = sWriteSongConstants.mLayout0Angles;
+        VecFx32 faceOffsetValue = sSongLayout0FaceOffset;
+        VecFx32 itemPositionValue = sSongLayout0ItemPosition;
+        position = positionValue;
+        target = targetValue;
+        modelPosition.x = modelPositionValue.x;
+        modelPosition.y = modelPositionValue.y;
+        modelPosition.z = modelPositionValue.z;
+        faceOffset = faceOffsetValue;
+        itemPosition = itemPositionValue;
+        pitch = head.pitch;
+        yaw = head.yaw;
+        break;
+    }
+    case 1: {
+        VecFx32 positionValue = sSongLayout1CameraPosition;
+        VecFx32 targetValue = sSongLayout1CameraTarget;
+        volatile VecFx32 modelPositionValue = sSongLayout1ModelPosition;
+        volatile SongHeadAngles head = sWriteSongConstants.mLayout1Angles;
+        VecFx32 faceOffsetValue = sSongLayout1FaceOffset;
+        VecFx32 itemPositionValue = sSongLayout1ItemPosition;
+        position = positionValue;
+        target = targetValue;
+        modelPosition.x = modelPositionValue.x;
+        modelPosition.y = modelPositionValue.y;
+        modelPosition.z = modelPositionValue.z;
+        faceOffset = faceOffsetValue;
+        itemPosition = itemPositionValue;
+        pitch = head.pitch;
+        yaw = head.yaw;
+        break;
+    }
+    case 2: {
+        VecFx32 positionValue = sSongLayout2CameraPosition;
+        VecFx32 targetValue = sSongLayout2CameraTarget;
+        volatile VecFx32 modelPositionValue = sSongLayout2ModelPosition;
+        volatile SongHeadAngles head = sWriteSongConstants.mLayout2Angles;
+        VecFx32 faceOffsetValue = sSongLayout2FaceOffset;
+        VecFx32 itemPositionValue = sSongLayout2ItemPosition;
+        position = positionValue;
+        target = targetValue;
+        modelPosition.x = modelPositionValue.x;
+        modelPosition.y = modelPositionValue.y;
+        modelPosition.z = modelPositionValue.z;
+        faceOffset = faceOffsetValue;
+        itemPosition = itemPositionValue;
+        pitch = head.pitch;
+        yaw = head.yaw;
+        break;
+    }
+    case 3: {
+        VecFx32 positionValue = sSongLayout3CameraPosition;
+        VecFx32 targetValue = sSongLayout3CameraTarget;
+        volatile VecFx32 modelPositionValue = sSongLayout3ModelPosition;
+        volatile SongHeadAngles head = sWriteSongConstants.mLayout3Angles;
+        VecFx32 faceOffsetValue = sSongLayout3FaceOffset;
+        VecFx32 itemPositionValue = sSongLayout3ItemPosition;
+        position = positionValue;
+        target = targetValue;
+        modelPosition.x = modelPositionValue.x;
+        modelPosition.y = modelPositionValue.y;
+        modelPosition.z = modelPositionValue.z;
+        faceOffset = faceOffsetValue;
+        itemPosition = itemPositionValue;
+        pitch = head.pitch;
+        yaw = head.yaw;
+        break;
+    }
+    }
+
+    Camera_Reset(&gCamera);
+    gCamera.mPosition = position;
+    gCamera.mTarget = target;
+    gCamera.mAngleX = 0;
+    gCamera.mAngleY = 0;
+    gCamera.mAngleZ = 0;
+
+    mModel->SetPosition(modelPosition);
+    mModel->mCharacters[0].mFaceOffset.x = faceOffset.x * 2;
+    mModel->mCharacters[0].mFaceOffset.y = faceOffset.y * 2;
+    mModel->mCharacters[0].mFaceOffset.z = faceOffset.z * 2;
+    mModel->mCharacters[0].mHeadPitchNow = pitch;
+    mModel->mCharacters[0].mHeadYawNow = yaw;
+    mModel->mItemModels[0].SetPosition(itemPosition);
 }
 
 void SongPreview::ResetLayout() {
@@ -1288,16 +1670,11 @@ void SongPreview::ResetLayout() {
     VecFx32 position = sSongLayoutCameraPosition;
     VecFx32 target = sSongLayoutCameraTarget;
     volatile VecFx32 model = sSongLayoutModelPosition;
-    struct {
-        int pitch;
-        int yaw;
-    } volatile headAngles;
-    headAngles.pitch = sWriteSongConstants[0xB8 / 4];
+    SongHeadAngles headAngles = sWriteSongConstants.mDefaultAngles;
     modelPosition.x = model.x;
     modelPosition.y = model.y;
     modelPosition.z = model.z;
     VecFx32 faceOffset = sSongLayoutFaceOffset;
-    headAngles.yaw = sWriteSongConstants[0xBC / 4];
     VecFx32 item = sSongLayoutItemPosition;
     itemPosition = item;
 
@@ -1483,6 +1860,61 @@ void WriteSongScene::UpdateTitleInput() {
             mKeyboard.mButtons[0].SetVisible(FALSE);
         } else {
             mKeyboard.mButtons[0].SetVisible(TRUE);
+        }
+    }
+}
+
+extern "C" {
+extern const wchar_t gText_RYU2[];
+extern const wchar_t gText_ShiiBaKun[];
+extern const wchar_t gText_RyonRyon[];
+}
+
+// The first four messages show the current lyrics. The other five show the title and names.
+void WriteSongScene::DrawNameMessages(BOOL show) {
+    if (show) {
+        for (int i = 4; i <= 8; i++) {
+            wchar_t name[11];
+            MI_CpuClear16(name, sizeof(name));
+            switch (i) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                break;
+            case 4:
+                mTexts[4].SetStringArg(mPart.mSong.mTitle, 0);
+                break;
+            case 5:
+                if (mPart.mHasSong) {
+                    MiiData_GetName(&mCharacters[0], name);
+                    mTexts[5].SetStringArg(name, 0);
+                } else {
+                    mTexts[5].SetStringArg(gText_RYU2, 0);
+                }
+                break;
+            case 6:
+                mTexts[6].SetStringArg(gText_ShiiBaKun, 0);
+                break;
+            case 7:
+                mTexts[7].SetStringArg(gText_RyonRyon, 0);
+                break;
+            case 8:
+                MiiData_GetName(&mCharacters[0], name);
+                mTexts[8].SetStringArg(name, 0);
+                break;
+            }
+            mTexts[i].mSprite.mVisible = TRUE;
+            NNS_G2dCharCanvasClear(&mTexts[i].mCanvas, 0);
+            mTexts[i].ExpandMessage();
+            mTexts[i].DrawAll();
+        }
+        for (u16 i = 0; i <= 3; i++) {
+            mTexts[i].mSprite.mVisible = FALSE;
+        }
+    } else {
+        for (int i = 4; i <= 8; i++) {
+            mTexts[i].mSprite.mVisible = FALSE;
         }
     }
 }

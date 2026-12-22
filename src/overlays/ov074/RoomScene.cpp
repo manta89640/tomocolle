@@ -12179,15 +12179,14 @@ void ApartmentFront::ClampScrollTarget() {
     }
 }
 
-// Not matching yet: same instructions, another order (11 of 25 differ): the original loads mScroll before the
-// column, and stores each of the two locals as soon as it is computed. Tried: plain statements, the scroll in a
-// local, compound assignments, the arithmetic in an inline function taking pointers (CellToPosition, kept).
 // @0x0216c08c
 void ApartmentFront::UpdateCursorTarget() {
     int x;
     int y;
     GetRoomCell(mSelectedRoom, &x, &y);
-    CellToPosition(&x, &y, mScroll >> FX32_SHIFT);
+    int scroll = mScroll >> FX32_SHIFT;
+    y = 176 - ((72 - scroll) + y * 32);
+    x = x * 32 + 16;
     mCursor.SetTarget(x << FX32_SHIFT, y << FX32_SHIFT);
 }
 
