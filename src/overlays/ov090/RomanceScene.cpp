@@ -1445,13 +1445,16 @@ void RomanceScene::Speak(u32 message) {
 // In the classroom: the second's clothes to go with the first's
 void RomanceScene::ChooseSecondClothes(int clothes, int sex, int *second) {
     if (sex == 0) {
-        if (clothes == 0x96) {
+        switch ((u32)clothes) {
+        case 0x96:
             *second = 3;
-        } else if (clothes == 0xCD) {
+            break;
+        case 0xCD:
             *second = 0xCE;
+            break;
         }
     } else {
-        switch (clothes) {
+        switch ((u32)clothes) {
         case 3:
         case 0x86:
             *second = 0x96;
