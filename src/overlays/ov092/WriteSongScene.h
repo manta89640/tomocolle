@@ -128,6 +128,9 @@ struct LyricPicker {
 class WriteSongScene : public Scene {
 public:
     WriteSongScene(int sceneId);
+    enum { TITLE_LENGTH = 10 };
+    void SetState(int state);
+    void UpdateTitleInput();
     void SetTitle(const wchar_t *title);
     void NearestVoicePreset(int voice, int *value, int *index);
 
@@ -145,7 +148,10 @@ public:
     /* 0x049E4 */ WriteSongModel mSongModel;
     /* 0x071E4 */ u8 mUnknown071E4[0xC];
     /* 0x071F0 */ Room mRoom;
-    /* 0x07AF8 */ u8 mUnknown07AF8[0x20];
+    /* 0x07AF8 */ u8 mUnknown07AF8[8];
+    /* 0x07B00 */ int mState;
+    /* 0x07B04 */ int mStateFrame;
+    /* 0x07B08 */ u8 mUnknown07B08[0x10];
     /* 0x07B18 */ SpriteButton mButtons[1];
     /* 0x07C0C */ TextButton mTextButtons[8];
     /* 0x0B38C */ TextButton mTextButtons2[32];
@@ -161,10 +167,10 @@ public:
     /* 0x65038 */ SongPreview mPreview;
     /* 0x6503C */ WriteSongPart mPart;
     /* 0x7A858 */ SoftKeyboard mKeyboard;
-    /* 0x80850 */ u8 mUnknown80850[0x4];
+    /* 0x80850 */ int mUnknown80850; // Cleared when the keyboard returns a character
     /* 0x80854 */ ObjCharBox mCharBox;
     /* 0x80A10 */ int mTitleLength;
-    /* 0x80A14 */ wchar_t mTitle[11];
+    /* 0x80A14 */ wchar_t mTitle[TITLE_LENGTH + 1];
     /* 0x80A2C */ SpriteButton mButton80A2C;
     /* 0x80B20 */ MessageText mText;
     /* 0x81110 */ u8 mUnknown81110[0x14];

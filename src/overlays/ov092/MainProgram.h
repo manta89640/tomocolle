@@ -11,6 +11,7 @@
 #include "../../scene/SceneCast.h"
 
 extern "C" {
+u16 KeyboardCore_GetChar(void);
 BOOL GameData_CharacterExists(GameData *game, int index);
 void GameData_ReadCharacter(GameData *game, int index, SavedCharacter *character);
 void GameData_WriteCharacter(GameData *game, int index, SavedCharacter *character);

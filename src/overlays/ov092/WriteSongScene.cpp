@@ -1137,7 +1137,7 @@ void WriteSongScene::SetTitle(const wchar_t *title) {
     MI_CpuClear16(mTitle, sizeof(mTitle));
     mTitleLength = 0;
     NNS_G2dCharCanvasClear(&mCharBox.mCanvas, 0);
-    while (mTitleLength < 10) {
+    while (mTitleLength < TITLE_LENGTH) {
         u16 c = title[mTitleLength];
         if (c == 0) {
             return;
@@ -1254,4 +1254,161 @@ void SongPreview::ResetCamera() {
     camera->mAngleX = 0;
     camera->mAngleY = 0;
     camera->mAngleZ = 0;
+}
+
+void WriteSongScene::UpdateTitleInput() {
+    // Each edit uses a different slice of scratch space. The slices share a boundary
+    // character so a full ten-character title still has room for its terminator.
+    enum {
+        SMALL_KANA = TITLE_LENGTH + 1,
+        SEMI_VOICED = SMALL_KANA + TITLE_LENGTH,
+        VOICED = SEMI_VOICED + TITLE_LENGTH,
+        BACKSPACE = VOICED + TITLE_LENGTH
+    };
+    wchar_t scratch[BACKSPACE + TITLE_LENGTH + 1];
+    mKeyboard.Update(0, gTouchInput.mTp);
+    if (mKeyboard.mButtons[0].Update()) {
+        mPart.SetTitle(mTitle);
+        SetState(12);
+        return;
+    } else if (gTouchInput.mTouched) {
+        int x;
+        u16 c = KeyboardCore_GetChar();
+        if (c != 0) {
+            mUnknown80850 = 0;
+            if (c >= 0x20) {
+                if (mTitleLength < TITLE_LENGTH) {
+                    mTitle[mTitleLength] = c;
+                    x = mTitleLength * 13 + 5;
+                    const NNSG2dFont *font = mCharBox.mFont;
+                    mCharBox.mCharX = x - (NNS_G2dFontGetCharWidths(font, c)->charWidth >> 1);
+                    mCharBox.SetChar(c);
+                    mCharBox.Redraw();
+                    mTitleLength++;
+                    if (mTitleLength < TITLE_LENGTH) {
+                        mKeyboard.mLayoutSprite.mPosition.x += 0xD000;
+                    }
+                }
+            } else if (c == 8) {
+                if (mTitleLength > 0) {
+                    if (mTitleLength < TITLE_LENGTH) {
+                        mKeyboard.mLayoutSprite.mPosition.x -= 0xD000;
+                    }
+                    mTitleLength--;
+                    mTitle[mTitleLength] = 0;
+                    wcscpy(scratch + BACKSPACE, mTitle);
+                    SetTitle(scratch + BACKSPACE);
+                }
+            } else if (c == 7) {
+                int last = mTitleLength - 1;
+                if (last < 0) {
+                    return;
+                }
+                u16 ch = mTitle[last];
+                BOOL changed = FALSE;
+                // ka ki ku ke ko, KA to KO, sa to so, SA to SO, ta chi tsu te to, TA to TO, ha to ho, HA to HO
+                if (ch == 0x304B || ch == 0x304D || ch == 0x304F || ch == 0x3051 || ch == 0x3053 || ch == 0x30AB ||
+                    ch == 0x30AD || ch == 0x30AF || ch == 0x30B1 || ch == 0x30B3 || ch == 0x3055 || ch == 0x3057 ||
+                    ch == 0x3059 || ch == 0x305B || ch == 0x305D || ch == 0x30B5 || ch == 0x30B7 || ch == 0x30B9 ||
+                    ch == 0x30BB || ch == 0x30BD || ch == 0x305F || ch == 0x3061 || ch == 0x3064 || ch == 0x3066 ||
+                    ch == 0x3068 || ch == 0x30BF || ch == 0x30C1 || ch == 0x30C4 || ch == 0x30C6 || ch == 0x30C8 ||
+                    ch == 0x306F || ch == 0x3072 || ch == 0x3075 || ch == 0x3078 || ch == 0x307B || ch == 0x30CF ||
+                    ch == 0x30D2 || ch == 0x30D5 || ch == 0x30D8 || ch == 0x30DB) {
+                    mTitle[last] = ch + 1;
+                    changed = TRUE;
+                } else if (ch == 0x304C || ch == 0x304E || ch == 0x3050 || ch == 0x3052 || ch == 0x3054 ||
+                           ch == 0x30AC || ch == 0x30AE || ch == 0x30B0 || ch == 0x30B2 || ch == 0x30B4 ||
+                           ch == 0x3056 || ch == 0x3058 || ch == 0x305A || ch == 0x305C || ch == 0x305E ||
+                           ch == 0x30B6 || ch == 0x30B8 || ch == 0x30BA || ch == 0x30BC || ch == 0x30BE ||
+                           ch == 0x3060 || ch == 0x3062 || ch == 0x3065 || ch == 0x3067 || ch == 0x3069 ||
+                           ch == 0x30C0 || ch == 0x30C2 || ch == 0x30C5 || ch == 0x30C7 || ch == 0x30C9 ||
+                           ch == 0x3070 || ch == 0x3073 || ch == 0x3076 || ch == 0x3079 || ch == 0x307C ||
+                           ch == 0x30D0 || ch == 0x30D3 || ch == 0x30D6 || ch == 0x30D9 || ch == 0x30DC) {
+                    mTitle[last] = ch - 1;
+                    changed = TRUE;
+                } else if (ch == 0x30A6) { // U, VU
+                    mTitle[last] = 0x30F4;
+                    changed = TRUE;
+                } else if (ch == 0x30F4) {
+                    mTitle[last] = 0x30A6;
+                    changed = TRUE;
+                }
+                if (changed) {
+                    wcscpy(scratch + VOICED, mTitle);
+                    SetTitle(scratch + VOICED);
+                }
+            } else if (c == 9) {
+                int last = mTitleLength - 1;
+                if (last < 0) {
+                    return;
+                }
+                u16 ch = mTitle[last];
+                BOOL changed = FALSE;
+                // ha hi fu he ho, HA to HO
+                if (ch == 0x306F || ch == 0x3072 || ch == 0x3075 || ch == 0x3078 || ch == 0x307B || ch == 0x30CF ||
+                    ch == 0x30D2 || ch == 0x30D5 || ch == 0x30D8 || ch == 0x30DB) {
+                    mTitle[last] = ch + 2;
+                    changed = TRUE;
+                } else if (ch == 0x3071 || ch == 0x3074 || ch == 0x3077 || ch == 0x307A || ch == 0x307D ||
+                           ch == 0x30D1 || ch == 0x30D4 || ch == 0x30D7 || ch == 0x30DA || ch == 0x30DD) {
+                    mTitle[last] = ch - 2;
+                    changed = TRUE;
+                }
+                if (changed) {
+                    wcscpy(scratch + SEMI_VOICED, mTitle);
+                    SetTitle(scratch + SEMI_VOICED);
+                }
+            } else if (c == 11) {
+                int last = mTitleLength - 1;
+                if (last < 0) {
+                    return;
+                }
+                u16 ch = mTitle[last];
+                BOOL changed = FALSE;
+                // a i u e o, A to O, tsu, TSU, ya, YA, yu, YU, yo, YO, wa, WA
+                if (ch == 0x3042 || ch == 0x3044 || ch == 0x3046 || ch == 0x3048 || ch == 0x304A || ch == 0x30A2 ||
+                    ch == 0x30A4 || ch == 0x30A6 || ch == 0x30A8 || ch == 0x30AA || ch == 0x3064 || ch == 0x30C4 ||
+                    ch == 0x3084 || ch == 0x30E4 || ch == 0x3086 || ch == 0x30E6 || ch == 0x3088 || ch == 0x30E8 ||
+                    ch == 0x308F || ch == 0x30EF) {
+                    mTitle[last] = ch - 1;
+                    changed = TRUE;
+                } else if (ch == 0x3041 || ch == 0x3043 || ch == 0x3045 || ch == 0x3047 || ch == 0x3049 ||
+                           ch == 0x30A1 || ch == 0x30A3 || ch == 0x30A5 || ch == 0x30A7 || ch == 0x30A9 ||
+                           ch == 0x3063 || ch == 0x30C3 || ch == 0x3083 || ch == 0x30E3 || ch == 0x3085 ||
+                           ch == 0x30E5 || ch == 0x3087 || ch == 0x30E7 || ch == 0x308E || ch == 0x30EE) {
+                    mTitle[last] = ch + 1;
+                    changed = TRUE;
+                } else if (ch == 0x30F5) { // Small KA, KA
+                    mTitle[last] = 0x30AB;
+                    changed = TRUE;
+                } else if (ch == 0x30AB) {
+                    mTitle[last] = 0x30F5;
+                    changed = TRUE;
+                } else if (ch == 0x30F6) { // Small KE, KE
+                    mTitle[last] = 0x30B1;
+                    changed = TRUE;
+                } else if (ch == 0x30B1) {
+                    mTitle[last] = 0x30F6;
+                    changed = TRUE;
+                }
+                if (changed) {
+                    wcscpy(scratch + SMALL_KANA, mTitle);
+                    SetTitle(scratch + SMALL_KANA);
+                }
+            }
+        }
+    } else if (gTouchInput.mTp.touch != 0 || gTouchInput.mReleased != 0 || gPadInput.mActive == 0) {
+        mKeyboard.TransferCharData();
+    }
+    if (gTouchInput.mTp.touch != 0) {
+        // The OK button shows once the title has more than spaces
+        wchar_t *title = scratch;
+        wcsncpy(title, mTitle, TITLE_LENGTH + 1);
+        CharacterSort::RemoveSpaces(title);
+        if (wcslen(title) == 0) {
+            mKeyboard.mButtons[0].SetVisible(FALSE);
+        } else {
+            mKeyboard.mButtons[0].SetVisible(TRUE);
+        }
+    }
 }

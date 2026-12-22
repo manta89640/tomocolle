@@ -1000,6 +1000,62 @@ BOOL ResidentInteractionScene::CameFromSceneOfPresentTable(int sceneId) {
     return found;
 }
 
+// Expire last hour's touch news and choose residents for the current hour.
+// The pool stays fixed throughout the draw, so a resident can be chosen more than once.
+void ResidentInteractionScene::ChooseTouchTalkers(RTCDate *date, RTCTime *time) {
+    int month = date->month;
+    int day = date->day;
+    int hour = time->hour;
+    int residents = 0;
+    int current = 0;
+    int count = 0;
+    int candidates[100];
+    for (int i = 0; i < 100; i++) {
+        if (GameData_CharacterExists(&gGameData, i)) {
+            residents++;
+            if (GameData_GetCharacterTouchNewsKind(&gGameData, i)) {
+                SavedCharacter saved;
+                GameData_ReadCharacter(&gGameData, i, &saved);
+                int lastMonth = saved.mTouchTalkMonth;
+                int lastDay = saved.mTouchTalkDay;
+                int lastHour = saved.mTouchTalkHour;
+                if (lastMonth == month && lastDay == day && lastHour == hour) {
+                    current++;
+                } else {
+                    saved.ResetTouchTalk();
+                    GameData_WriteCharacter(&gGameData, i, &saved);
+                }
+            }
+            if (!GameData_GetCharacterTouchNewsKind(&gGameData, i)) {
+                candidates[count] = i;
+                count++;
+            }
+        }
+    }
+    int limit = MATH_CLAMP(residents + 1, 0, residents);
+    for (int i = current; i < limit; i++) {
+        int index = candidates[MATH_Rand16(&gRandom, count)];
+        SavedCharacter saved;
+        GameData_ReadCharacter(&gGameData, index, &saved);
+        int year = saved.mBirthYear;
+        int birthMonth = saved.GetParameter(PARAM_BIRTH_MONTH);
+        int birthDay = saved.GetParameter(PARAM_BIRTH_DAY);
+        int kind;
+        if ((!birthMonth || !birthDay) && (int)MATH_Rand16(&gRandom, 2000) < 100) {
+            kind = 2;
+        } else if (birthMonth == month && birthDay == day && year != saved.mBirthdayNewsYear) {
+            kind = 1;
+        } else {
+            kind = 0xFE;
+        }
+        saved.mTouchNewsKind = kind;
+        saved.mTouchTalkMonth = month;
+        saved.mTouchTalkDay = day;
+        saved.mTouchTalkHour = hour;
+        GameData_WriteCharacter(&gGameData, index, &saved);
+    }
+}
+
 // Does nothing
 void ResidentInteractionScene::Unused0214ca80() {}
 
