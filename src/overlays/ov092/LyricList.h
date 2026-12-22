@@ -129,11 +129,11 @@ struct LyricWordTabs {
 
 // The list
 struct LyricWordList {
-    static void MountArchives();
+    void MountArchives();
     void Init(LyricWordPanel *panel, LyricWordTabs *tabs);
     void Update();
     void Draw();
-    static void UnmountArchives();
+    void UnmountArchives();
     void Load();
     void AddSongWords();
     void AddCharacterNames();

@@ -1283,10 +1283,10 @@ GameData_GetSong kind:function(arm,size=0x14) addr:0x0202c920
 GameData_SetSong kind:function(arm,size=0x14) addr:0x0202c934
 func_0202c948 kind:function(arm,size=0x1c) addr:0x0202c948
 func_0202c964 kind:function(arm,size=0x1c) addr:0x0202c964
-func_0202c980 kind:function(arm,size=0xb4) addr:0x0202c980
+GameData_BuildSongOwnerTable kind:function(arm,size=0xb4) addr:0x0202c980
 func_0202ca34 kind:function(arm,size=0x3c) addr:0x0202ca34
 GameData_FindFreeSong kind:function(arm,size=0x48) addr:0x0202ca70
-func_0202cab8 kind:function(arm,size=0x50) addr:0x0202cab8
+GameData_CountUsedSongs kind:function(arm,size=0x50) addr:0x0202cab8
 GameData_IsNewDay kind:function(arm,size=0xf0) addr:0x0202cb08
 func_0202cbf8 kind:function(arm,size=0xb4) addr:0x0202cbf8
 func_0202ccac kind:function(arm,size=0x54) addr:0x0202ccac
@@ -4554,10 +4554,10 @@ data_020f8f08 kind:data(any) addr:0x020f8f08
 data_020f8f5c kind:data(any) addr:0x020f8f5c
 data_020f8fc4 kind:data(any) addr:0x020f8fc4
 data_020f9138 kind:data(any) addr:0x020f9138
-data_020f9408 kind:data(any) addr:0x020f9408
+gFallbackSongWordValues kind:data(any) addr:0x020f9408
 gSongSlotTables kind:data(any) addr:0x020f9414
 data_020f9418 kind:data(any) addr:0x020f9418
-data_020f9419 kind:data(any) addr:0x020f9419
+gSongWordGroups kind:data(any) addr:0x020f9419
 data_020f9954 kind:data(any) addr:0x020f9954
 data_020f995c kind:data(any) addr:0x020f995c
 data_020f9964 kind:data(any) addr:0x020f9964

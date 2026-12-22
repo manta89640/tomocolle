@@ -63,8 +63,8 @@ sHelpPositions kind:data(any) addr:0x0214da04
 sLightDirections kind:data(any) addr:0x0214da1c
 sHelpTexts kind:data(any) addr:0x0214da34
 sScript kind:data(any) addr:0x0214da94
-__sinit_ov103_0214dd64 kind:function(arm,size=0x1c) addr:0x0214dd64
-.p__sinit_ov103_0214dd64 kind:data(word) addr:0x0214dd80
+__sinit_DivorceScene.cpp kind:function(arm,size=0x1c) addr:0x0214dd64
+.p__sinit_DivorceScene.cpp kind:data(word) addr:0x0214dd80
 sMapScale kind:data(any) addr:0x0214dda0
 _ZTV12DivorceScene kind:data(any) addr:0x0214dda4
 gStr_3H0_ov103 kind:data(any) addr:0x0214ddc8

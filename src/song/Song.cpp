@@ -3,19 +3,8 @@
 #include "GameData.h"
 #include "song/Song.h"
 
-// The parts of a slot's table (gSongSlotTables: 0xE0 bytes a slot, eight parts of 0x1C)
-struct SongPart {
-    /* 0x00 */ u8 mUnknown00[4];
-    /* 0x04 */ u8 mLength;
-    /* 0x05 */ u8 mValues[0x17];
-}; // 0x1C
-
-struct SongSlotTable {
-    SongPart mParts[8];
-}; // 0xE0
-
 extern "C" {
-extern const u16 data_020f9408[];
+extern const u16 gFallbackSongWordValues[];
 extern const SongSlotTable gSongSlotTables[];
 void GameData_GetSong(GameData *game, u8 song, SongEntry *entry);
 void GameData_SetSong(GameData *game, u8 song, SongEntry *entry);
@@ -46,7 +35,7 @@ BOOL SongEntry::SetNotesFromSlot(int value, int slot) {
             int part;
             int offset;
             FindPart(slot, i, &part, &offset);
-            u16 newValue = data_020f9408[gSongSlotTables[slot].mParts[part].mValues[offset]];
+            u16 newValue = gFallbackSongWordValues[gSongSlotTables[slot].mParts[part].mValues[offset]];
             note->mKind = 0;
             note->mValue = newValue;
             changed = TRUE;

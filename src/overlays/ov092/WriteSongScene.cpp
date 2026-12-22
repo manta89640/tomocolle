@@ -6,6 +6,20 @@
 
 #include "text/TextUtil.h"
 
+extern "C" {
+extern const char gStr_WLS_ov092[];
+extern const char gStr_Msg_TmdSongMsgJP_LZ_bin_ov092[];
+extern const char gStr_WLI_ov092[];
+extern const char gStr_Msg_TmdItemMsgJP_LZ_bin_ov092[];
+extern const char gStr_WLS_ov092_2[];
+extern const char gStr_WLI_ov092_2[];
+extern const char gStr_WLS_tmd_song_msg_JP_bmg_ov092[];
+extern const char gStr_WLI_tmd_item_msg_JP_bmg_ov092[];
+extern const char gStr_MLT_ov092[];
+extern const char gStr_Scn_List_List_WriteSongList_LZ_bin[];
+extern const char gStr_MLT_ov092_2[];
+}
+
 // --- The words ---
 
 void LyricWord::Clear() {
@@ -96,8 +110,8 @@ LyricWord &LyricWord::operator=(const LyricWord &other) {
 // --- The list ---
 
 void LyricWordList::MountArchives() {
-    ArchiveManager_MountCompressed(&gArchiveManager, "WLS", "Msg/TmdSongMsgJP_LZ.bin", 0);
-    ArchiveManager_MountCompressed(&gArchiveManager, "WLI", "Msg/TmdItemMsgJP_LZ.bin", 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_WLS_ov092, gStr_Msg_TmdSongMsgJP_LZ_bin_ov092, 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_WLI_ov092, gStr_Msg_TmdItemMsgJP_LZ_bin_ov092, 0);
 }
 
 void LyricWordList::Init(LyricWordPanel *panel, LyricWordTabs *tabs) {
@@ -131,8 +145,8 @@ void LyricWordList::Draw() {
 }
 
 void LyricWordList::UnmountArchives() {
-    ArchiveManager_Unmount(&gArchiveManager, "WLS");
-    ArchiveManager_Unmount(&gArchiveManager, "WLI");
+    ArchiveManager_Unmount(&gArchiveManager, gStr_WLS_ov092_2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_WLI_ov092_2);
 }
 
 #define SORT_BUFFER_SIZE 200
@@ -173,7 +187,7 @@ void LyricWordList::Load() {
 
 void LyricWordList::AddSongWords() {
     MessageFile file;
-    file.Open("WLS:tmd_song_msg_JP.bmg");
+    file.Open(gStr_WLS_tmd_song_msg_JP_bmg_ov092);
     for (int i = 0; i < 0x40F; i++) {
         if (mCount >= LYRIC_LIST_SIZE) {
             break;
@@ -226,7 +240,7 @@ void LyricWordList::AddItems() {
     int count;
     inventory.Load();
     inventory.GetListed(items, &count);
-    file.Open("WLI:tmd_item_msg_JP.bmg");
+    file.Open(gStr_WLI_tmd_item_msg_JP_bmg_ov092);
     for (int i = 0; i < count; i++) {
         if (mCount >= LYRIC_LIST_SIZE) {
             break;
@@ -662,4 +676,493 @@ void LyricWordTabs::Select(int button) {
     mSelected = button;
     SpriteButton_SetSelected(&mButtons[mSelected], TRUE);
     mButtons[mSelected].mUnknown5E = 1;
+}
+
+// --- Song preview and word selection ---
+
+extern "C" {
+extern const char *sPreviewItemArchiveNames[];
+extern const u16 sDefaultSongTitleMessages[];
+extern const u16 sSongLightColors[][2];
+extern const u32 sSongVoiceParam3[];
+extern const SongSlotTable gSongSlotTables[];
+extern const u16 gFallbackSongWordValues[];
+extern const u8 gSongWordGroups[][8][0x1C];
+extern Light gLight2;
+extern MATHRandContext16 gRandom;
+int GameData_CountUsedSongs(GameData *game);
+u8 GameData_FindFreeSong(GameData *game);
+}
+
+void WriteSongModel::Draw() {
+    mCharacters[0].Draw();
+    mItemModels[0].Draw();
+    AnimModel::Draw();
+}
+
+struct LyricPicker {
+    WriteSongModel *mModel;
+    int mCharOffset;
+    LyricWordList mList;
+    LyricWordPanel mPanel;
+    LyricWordTabs mTabs;
+    LyricWord *mSelected;
+
+    void MountArchives();
+    void Filter(int syllables);
+    void Update();
+    void Draw();
+    void UnmountArchives();
+};
+
+void LyricPicker::MountArchives() {
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_MLT_ov092, gStr_Scn_List_List_WriteSongList_LZ_bin, 0);
+    mList.MountArchives();
+}
+
+void LyricPicker::Filter(int syllables) {
+    mList.Filter(syllables);
+    mList.ShowFirstGroup();
+    mSelected = NULL;
+}
+
+void LyricPicker::Draw() {
+    mList.Draw();
+}
+
+void LyricPicker::UnmountArchives() {
+    ArchiveManager_Unmount(&gArchiveManager, gStr_MLT_ov092_2);
+    mList.UnmountArchives();
+}
+
+void WriteSongModel::Update() {}
+void WriteSongPart::StartLoading() {}
+void WriteSongPart::Exit() {}
+
+// --- Song editing ---
+
+void WriteSongPart::Init(Character *character, SongPreview *preview, WriteSongModel *model, MessageFile *messages,
+                         MessageFile *file) {
+    mCharacter = character;
+    mPreview = preview;
+    mSongModel = model;
+    mFile = file;
+    mText0040.mMessageFile = messages;
+    mText0630.mMessageFile = messages;
+    mTtsPlayer.InitEngine();
+}
+
+void WriteSongPart::SelectSlot(int slot) {
+    mSlot = slot;
+    mVoiceParam3 = sSongVoiceParam3[mSlot];
+    mPartCount = 8;
+    mUnknown15770 = 0;
+    mUnknown15774 = 0;
+    mUnknown15778 = TRUE;
+}
+
+void WriteSongPart::SetDefaultWords(int slot) {
+    for (int i = 0; i < 8; i++) {
+        const SongPart &part = gSongSlotTables[slot].mParts[i];
+        for (int j = 0; j < part.mLength; j++) {
+            SetWord(i, j, part.mWords[j], 0);
+        }
+    }
+    mText0040.mMessage = sDefaultSongTitleMessages[slot];
+    mText0040.ExpandMessage();
+    SetTitle(mText0040.mText);
+    SetHasSong(FALSE);
+}
+
+void WriteSongPart::SetRandomWords(int slot, int chance) {
+    for (int i = 0; i < 8; i++) {
+        const SongPart &part = gSongSlotTables[slot].mParts[i];
+        for (int j = 0; j < part.mLength; j++) {
+            if (chance > MATH_Rand16(&gRandom, 100)) {
+                SetNote(i, j, gFallbackSongWordValues[part.mValues[j]], 0, TRUE);
+            } else {
+                SetWord(i, j, part.mWords[j], 0);
+            }
+        }
+    }
+    mText0040.mMessage = sDefaultSongTitleMessages[slot];
+    mText0040.ExpandMessage();
+    SetTitle(mText0040.mText);
+    SetHasSong(FALSE);
+}
+
+void WriteSongPart::Load(int slot) {
+    u8 song = mCharacter->GetSongSlot(slot);
+    if (song == 0xFF) {
+        SetDefaultWords(slot);
+        mHasSong = FALSE;
+    } else {
+        mSong.mSong = song;
+        mSong.Load(mSong.mSong);
+        CheckWords(slot);
+        mHasSong = TRUE;
+    }
+}
+
+void WriteSongPart::Load(int slot, int chance) {
+    u8 song = mCharacter->GetSongSlot(slot);
+    if (song == 0xFF) {
+        SetRandomWords(slot, chance);
+        mHasSong = FALSE;
+    } else {
+        mSong.mSong = song;
+        mSong.Load(mSong.mSong);
+        CheckWords(slot);
+        mHasSong = TRUE;
+    }
+}
+
+void WriteSongPart::Save() {
+    u8 song = mCharacter->GetSongSlot(mSlot);
+    if (song == 0xFF) {
+        GameData_CountUsedSongs(&gGameData);
+        song = GameData_FindFreeSong(&gGameData);
+        mCharacter->SetSongSlot(mSlot, song);
+        int index = mCharacter->mIndex;
+        SavedCharacter saved;
+        GameData_ReadCharacter(&gGameData, index, &saved);
+        s16 voice = saved.mVoice[5];
+        mCharacter->SetVoice(3, saved.mVoice[3]);
+        mCharacter->SetVoice(5, voice);
+        GameData_WriteCharacter(&gGameData, index, mCharacter);
+        mSong.mSong = song;
+        mSong.Save(mSong.mSong);
+    } else {
+        mSong.mSong = song;
+        mSong.Save(mSong.mSong);
+    }
+}
+
+void WriteSongPart::ClearSlot() {
+    if (mCharacter->GetSongSlot(mSlot) != 0xFF) {
+        mCharacter->SetSongSlot(mSlot, 0xFF);
+    }
+}
+
+int WriteSongPart::NoteIndex(int slot, int part, int offset) {
+    int index = 0;
+    for (int i = 0; i < part; i++) {
+        index += gSongSlotTables[slot].mParts[i].mLength;
+    }
+    return index + offset;
+}
+
+void WriteSongPart::SetNote(int part, int offset, u16 value, u8 kind, BOOL hasSong) {
+    SongNote &note = mSong.mNotes[NoteIndex(mSlot, part, offset)];
+    note.mValue = value;
+    note.mKind = kind;
+    SetHasSong(hasSong);
+}
+
+void WriteSongPart::GetNote(int part, int offset, u16 *value, u8 *kind) {
+    SongNote &note = mSong.mNotes[NoteIndex(mSlot, part, offset)];
+    *value = note.mValue;
+    *kind = note.mKind;
+}
+
+void WriteSongPart::SetWord(int part, int offset, u16 word, u8 kind) {
+    SetNote(part, offset, WordValue(word, gSongWordGroups[mSlot][part][offset]), kind, TRUE);
+}
+
+void WriteSongPart::SetTitle(const wchar_t *title) {
+    wcslen(title);
+    wcscpy(mSong.mTitle, title);
+    SetHasSong(TRUE);
+}
+
+void WriteSongPart::SetHasSong(BOOL hasSong) {
+    mHasSong = hasSong;
+}
+
+u16 WriteSongPart::WordValue(u16 word, int group) {
+    int result;
+    switch (group) {
+    case 0:
+        result = word - 0x58;
+        break;
+    case 1:
+        result = word - 0x69;
+        break;
+    case 2:
+        result = word - 0x119;
+        break;
+    case 3:
+        result = word - 0x242;
+        break;
+    case 4:
+        result = word - 0x384;
+        break;
+    case 5:
+        result = word - 0x415;
+        break;
+    case 6:
+        break;
+    }
+    return result;
+}
+
+u16 WriteSongPart::WordId(u16 word, int group) {
+    int result;
+    switch (group) {
+    case 0:
+        result = word + 0x58;
+        break;
+    case 1:
+        result = word + 0x69;
+        break;
+    case 2:
+        result = word + 0x119;
+        break;
+    case 3:
+        result = word + 0x242;
+        break;
+    case 4:
+        result = word + 0x384;
+        break;
+    case 5:
+        result = word + 0x415;
+        break;
+    case 6:
+        break;
+    }
+    return result;
+}
+
+void WriteSongPart::SetLightColor(int frame) {
+    gLight2.mColor = sSongLightColors[mSlot][frame % 2];
+}
+
+void WriteSongPart::SetVoiceParams() {
+    mTtsPlayer.SetEngineParam(8, 3000);
+    mTtsPlayer.SetEngineParam(9, 70);
+}
+
+extern "C" {
+extern const VecFx32 sPreviewItemPosition;
+extern const char *sPreviewItemModelPaths[];
+void Model_SetEmission(Model *model, int color);
+}
+
+void WriteSongModel::SetCharacter(u16 index) {
+    GameData_ReadCharacter(&gGameData, index, &mCharacters[0]);
+    mCharacters[0].MakeFace();
+    mCharacters[0].mFaceOffset.x = -0x2D70;
+    mCharacters[0].mFaceOffset.y = 0x4800;
+    mCharacters[0].mFaceOffset.z = 0;
+    mCharacters[0].mFaceDrawParam.emission = 0x5294;
+    mCharacters[0].mFaceVisible = FALSE;
+}
+
+void WriteSongModel::SetItem(u16 item) {
+    ModelResources_ReleaseModel(gModelResources, 3);
+    ArchiveManager_Unmount(&gArchiveManager, sPreviewItemArchiveNames[0]);
+    mItem = item;
+    mItemModels[0].SetItem(sPreviewItemArchiveNames[0], mItem);
+    ArchiveManager_MountCompressed(&gArchiveManager, mItemModels[0].mArchiveName, mItemModels[0].mArchivePath, 1);
+    ModelResources_SetModel(gModelResources, 3, sPreviewItemModelPaths[0]);
+    mItemModels[0].LoadModel(3);
+    Model_SetEmission(&mItemModels[0], 0x5294);
+    mItemModels[0].SetScale(0x7800);
+    VecFx32 position = sPreviewItemPosition;
+    mItemModels[0].mPosition = position;
+}
+
+void WriteSongModel::MountItem() {
+    mItem = 0;
+    mItemModels[0].SetItem(sPreviewItemArchiveNames[0], mItem);
+    ArchiveManager_MountCompressed(&gArchiveManager, mItemModels[0].mArchiveName, mItemModels[0].mArchivePath, 0);
+}
+
+void WriteSongModel::InitPreview() {
+    mCharacters[0].InitFace(0);
+    mCharacters[0].mFaceScale.x = mCharacters[0].mFaceScale.y = mCharacters[0].mFaceScale.z = 0x800;
+    mCharacters[0].mHeadPitchNow = 0;
+    mCharacters[0].mHeadYawNow = 0x71C;
+    ModelResources_SetModel(gModelResources, 3, sPreviewItemModelPaths[0]);
+    VecFx32 position = sPreviewItemPosition;
+    mItemModels[0].Load(3, 0);
+    mItemModels[0].mPosition = position;
+    mItemModels[0].mVisible = FALSE;
+    SetPreview(0);
+}
+
+void WriteSongModel::SetPreview(int preview) {
+    switch (preview) {
+    case 0:
+        mVisible = FALSE;
+        mCharacters[0].mFaceVisible = FALSE;
+        mItemModels[0].mVisible = FALSE;
+        break;
+    case 1:
+        mVisible = TRUE;
+        SetAnimation(RESOURCE_BTP0, 0);
+        SetCharacter(mSource);
+        mCharacters[0].mFaceVisible = TRUE;
+        mItemModels[0].mVisible = FALSE;
+        break;
+    case 2:
+        mVisible = TRUE;
+        SetAnimation(RESOURCE_BTP0, 0);
+        SetItem(mSource);
+        mCharacters[0].mFaceVisible = FALSE;
+        mItemModels[0].mVisible = TRUE;
+        break;
+    }
+    mPreview = preview;
+}
+
+void WriteSongModel::ReleaseItem() {
+    ModelResources_ReleaseModel(gModelResources, 3);
+    ArchiveManager_Unmount(&gArchiveManager, sPreviewItemArchiveNames[0]);
+}
+
+void LyricPicker::Update() {
+    mList.Update();
+    if (!mList.mChanged || mList.mSelected == -1) {
+        return;
+    }
+    mSelected = mList.mShown[mList.mSelected];
+    wchar_t text[9], reading[9];
+    wcsncpy(text, mSelected->mText, 9);
+    wcsncpy(reading, mSelected->mReading, 9);
+    int source = mSelected->mSource;
+    switch (mSelected->mKind) {
+    case LYRIC_WORD_SONG:
+        mModel->SetPreview(0);
+        break;
+    case LYRIC_WORD_FAMILY_NAME:
+    case LYRIC_WORD_NAME:
+    case LYRIC_WORD_MII_NAME:
+    case LYRIC_WORD_MOTTO:
+        mModel->mSource = source;
+        mModel->SetPreview(1);
+        break;
+    case LYRIC_WORD_ITEM:
+        mModel->mSource = source;
+        mModel->SetPreview(2);
+        break;
+    }
+}
+
+void WriteSongPart::CheckWords(int slot) {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < gSongSlotTables[slot].mParts[i].mLength; j++) {
+            int length = gSongSlotTables[mSlot].mParts[i].mValues[j];
+            u16 value;
+            u8 kind;
+            GetNote(i, j, &value, &kind);
+            wchar_t text[11];
+            MI_CpuClear16(text, sizeof(text));
+            switch (kind) {
+            case LYRIC_WORD_SONG:
+                break;
+            case LYRIC_WORD_FAMILY_NAME:
+            case LYRIC_WORD_NAME:
+            case LYRIC_WORD_MII_NAME:
+            case LYRIC_WORD_MOTTO: {
+                SavedCharacter saved;
+                GameData_ReadCharacter(&gGameData, value, &saved);
+                switch (kind) {
+                case LYRIC_WORD_SONG:
+                    break;
+                case LYRIC_WORD_FAMILY_NAME:
+                    wcscpy(text, saved.mFamilyName);
+                    break;
+                case LYRIC_WORD_NAME:
+                    wcscpy(text, saved.mName);
+                    break;
+                case LYRIC_WORD_MII_NAME:
+                    MiiData_GetName(&saved, text);
+                    break;
+                case LYRIC_WORD_MOTTO:
+                    wcscpy(text, saved.mMotto);
+                    break;
+                }
+                MakeSpeechTextInPlace(text, sizeof(text));
+                CharacterSort::ExpandLongVowelMarks(text);
+                RemoveSpeechSymbols(text);
+                if (SplitSyllables(text, mSyllables, 10) != length + 1) {
+                    SetNote(i, j, gFallbackSongWordValues[length], 0, TRUE);
+                }
+                break;
+            }
+            }
+        }
+    }
+}
+
+extern "C" int sSongVoicePresets[];
+
+void WriteSongScene::NearestVoicePreset(int voice, int *value, int *index) {
+    int distance = MATH_ABS(voice - 0xFAC);
+    int nearest = 0;
+    for (int i = 0; i < 4; i++) {
+        int delta = MATH_ABS(voice - sSongVoicePresets[i]);
+        if (distance > delta) {
+            nearest = i;
+            distance = delta;
+        }
+    }
+    *index = nearest;
+    *value = sSongVoicePresets[nearest];
+}
+
+void SongPreview::SetModel(WriteSongModel *model) {
+    mModel = model;
+}
+
+struct SongAnimationStep {
+    u16 mAnimation;
+    u16 mUnknown02;
+};
+
+extern "C" {
+extern const SongAnimationStep *sSongAnimationSteps[];
+void AnimModel_SetAnimationFrame(AnimModel *model, fx32 frame, u32 resType, int id);
+}
+
+static inline void ResetSongAnimation(CharacterModel &body) {
+    AnimModel_SetAnimationFrame(&body.mAnim, 0, RESOURCE_BCA0, body.mAnimId);
+}
+
+static inline ModelAnimation *SongAnimation(CharacterModel &body) {
+    return AnimModel_FindAnimation(&body.mAnim, RESOURCE_BCA0, body.mAnimId);
+}
+
+void WriteSongPart::PlayAnimation(int step) {
+    int id = sSongAnimationSteps[mSlot][step].mAnimation;
+    mCharacter->BlendToAnimation(RESOURCE_BCA0, id);
+    ResetSongAnimation(*mCharacter);
+    SongAnimation(*mCharacter)->mFinished = FALSE;
+    // The original loop test checks animations 8 and 1 twice.
+    if (id != 0 && id != 3 && id != 4 && id != 8 && id != 11 && id != 1 && id != 9 && id != 8 && id != 12 &&
+        id != 1 && id != 5 && id != 6) {
+        SongAnimation(*mCharacter)->mPlayOnce = TRUE;
+    }
+    mAnimation = id;
+}
+
+void WriteSongScene::SetTitle(const wchar_t *title) {
+    MI_CpuClear16(mTitle, sizeof(mTitle));
+    mTitleLength = 0;
+    NNS_G2dCharCanvasClear(&mCharBox.mCanvas, 0);
+    while (mTitleLength < 10) {
+        u16 c = title[mTitleLength];
+        if (c == 0) {
+            return;
+        }
+        mTitle[mTitleLength] = c;
+        int x = mTitleLength * 13 + 5;
+        const NNSG2dFont *font = mCharBox.mFont;
+        mCharBox.mCharX = x - (NNS_G2dFontGetCharWidths(font, c)->charWidth >> 1);
+        mCharBox.SetChar(c);
+        mCharBox.Redraw();
+        mCharBox.Transfer();
+        mTitleLength++;
+    }
 }

@@ -18,7 +18,7 @@
 #include "text/TextCanvas.h"
 #include "voice/TtsPlayer.h"
 
-// Overlay 92, scenes 0x5B, 0x5C and 0xB0 (not decompiled). The scene factory (CreateScene) loads overlay 92 and
+// Overlay 92, scenes 0x5B, 0x5C and 0xB0. The scene factory (CreateScene) loads overlay 92 and
 // allocates 0x81224 bytes; the constructor is the main program's (0x02044C80, src/scene/SceneManager.cpp), which
 // stores the overlay's virtual table (0x02154F54). The members are as the constructor constructs them, by their
 // classes; what lies between is not known. The scene mounts "Scn/Scene/SceneWriteSong_LZ.bin",
@@ -35,27 +35,83 @@ class WriteSongModel : public AnimModel {
 public:
     virtual void Draw();
 
-    /* 0x00E0 */ u8 mUnknown00E0[0xC];
+    void Update();
+    void SetCharacter(u16 index);
+    void SetItem(u16 item);
+    void MountItem();
+    void InitPreview();
+    void SetPreview(int preview);
+    void ReleaseItem();
+
+    /* 0x00E0 */ int mUnknownE0;
+    /* 0x00E4 */ int mPreview;
+    /* 0x00E8 */ int mSource;
     /* 0x00EC */ CharacterBase mCharacters[1];
     /* 0x26D0 */ ItemModel mItemModels[1];
-}; // 0x27FC
+    /* 0x27FC */ int mItem;
+}; // 0x2800
+
+struct SongPreview {
+    void SetModel(WriteSongModel *model);
+    WriteSongModel *mModel;
+};
 
 // A part of the scene that the constructor builds from its own address: two texts, the speech player and a song
 // player. Constructed inline; the name is descriptive, not the original.
 struct WriteSongPart {
-    /* 0x0000 */ u8 mUnknown0000[0x40];
+    void StartLoading();
+    void Exit();
+    void Init(Character *character, SongPreview *preview, WriteSongModel *model, MessageFile *messages,
+              MessageFile *file);
+    void SelectSlot(int slot);
+    void SetDefaultWords(int slot);
+    void SetRandomWords(int slot, int chance);
+    void Load(int slot);
+    void Load(int slot, int chance);
+    void Save();
+    void ClearSlot();
+    int NoteIndex(int slot, int part, int offset);
+    void SetNote(int part, int offset, u16 value, u8 kind, BOOL hasSong);
+    void GetNote(int part, int offset, u16 *value, u8 *kind);
+    void SetWord(int part, int offset, u16 word, u8 kind);
+    void SetTitle(const wchar_t *title);
+    void SetHasSong(BOOL hasSong);
+    u16 WordValue(u16 word, int group);
+    u16 WordId(u16 word, int group);
+    void PlayAnimation(int step);
+    void SetLightColor(int frame);
+    void SetVoiceParams();
+    void CheckWords(int slot);
+
+    /* 0x0000 */ int mVoicePreset;
+    /* 0x0004 */ SongPreview *mPreview;
+    /* 0x0008 */ WriteSongModel *mSongModel;
+    /* 0x000C */ u8 mUnknown0C[8];
+    /* 0x0014 */ int mSlot;
+    /* 0x0018 */ int mAnimation;
+    /* 0x001C */ u8 mUnknown1C[0x20];
+    /* 0x003C */ MessageFile *mFile;
     /* 0x0040 */ MessageText mText0040;
     /* 0x0630 */ MessageText mText0630;
     /* 0x0C20 */ u8 mUnknown0C20[0x204];
     /* 0x0E24 */ TtsPlayer mTtsPlayer;
-    /* 0x15768 */ u8 mUnknown15768[0x6C];
+    /* 0x15768 */ u32 mVoiceParam3;
+    /* 0x1576C */ int mPartCount;
+    /* 0x15770 */ int mUnknown15770;
+    /* 0x15774 */ int mUnknown15774;
+    /* 0x15778 */ BOOL mUnknown15778;
+    /* 0x1577C */ u8 mUnknown1577C[4];
+    /* 0x15780 */ wchar_t mSyllables[10][4];
+    /* 0x157D0 */ Character *mCharacter;
     /* 0x157D4 */ SongEntry mSong;
-    /* 0x15818 */ u8 mUnknown15818[0x4];
+    /* 0x15818 */ BOOL mHasSong;
 }; // 0x1581C
 
 class WriteSongScene : public Scene {
 public:
     WriteSongScene(int sceneId);
+    void SetTitle(const wchar_t *title);
+    void NearestVoicePreset(int voice, int *value, int *index);
 
     virtual void StartLoading();
     virtual void Init();
@@ -69,7 +125,7 @@ public:
     /* 0x04824 */ AnimModel mModel;
     /* 0x04904 */ AnimModel mModel2;
     /* 0x049E4 */ WriteSongModel mSongModel;
-    /* 0x071E0 */ u8 mUnknown071E0[0x10];
+    /* 0x071E4 */ u8 mUnknown071E4[0xC];
     /* 0x071F0 */ Room mRoom;
     /* 0x07AF8 */ u8 mUnknown07AF8[0x20];
     /* 0x07B18 */ SpriteButton mButtons[1];
@@ -90,12 +146,14 @@ public:
     /* 0x4D6B8 */ ObjTextBox mTextBoxes[7];
     /* 0x4E2DC */ u8 mUnknown4E2DC[0x15E0C];
     /* 0x640E8 */ SpriteButton mButtons3[16];
-    /* 0x65028 */ u8 mUnknown65028[0x14];
+    /* 0x65028 */ u8 mUnknown65028[0x10];
+    /* 0x65038 */ SongPreview mPreview;
     /* 0x6503C */ WriteSongPart mPart;
     /* 0x7A858 */ SoftKeyboard mKeyboard;
     /* 0x80850 */ u8 mUnknown80850[0x4];
     /* 0x80854 */ ObjCharBox mCharBox;
-    /* 0x80A10 */ u8 mUnknown80A10[0x1C];
+    /* 0x80A10 */ int mTitleLength;
+    /* 0x80A14 */ wchar_t mTitle[11];
     /* 0x80A2C */ SpriteButton mButton80A2C;
     /* 0x80B20 */ MessageText mText;
     /* 0x81110 */ u8 mUnknown81110[0x14];
