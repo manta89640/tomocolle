@@ -184,7 +184,7 @@ struct ReactionInfo {
     u8 moods;
 };
 extern const TalkReactionInfo gTalkReactions[12];
-extern const s8 *const data_021135f0[];    // By relation: the weights of the reactions by the partner's reaction
+extern const s8 *const gTalkReactionWeights[];    // By relation: the weights of the reactions by the partner's reaction
 extern const ReactionInfo gReactions[15];
 extern const u8 gReactionTransitionWeights[][15];       // By the reaction before: the weights of the next
 int GameData_GetCharacterMood(GameData *game, int index);
@@ -3066,7 +3066,7 @@ int SavedCharacter::ScaleTalkWeightByPersonalities(int kind, int weight, SavedCh
 // reaction, for the character's kind of personality and mood only, plus its scalings
 int SavedCharacter::GetTalkReactionWeight(s8 relation, s8 partnerReaction, s8 reaction, SavedCharacter *partner) {
     const TalkReactionInfo *info = &gTalkReactions[reaction];
-    int weight = data_021135f0[relation][partnerReaction * 12 + reaction];
+    int weight = gTalkReactionWeights[relation][partnerReaction * 12 + reaction];
     if ((info->personalities & (1 << gPersonalityKinds[mPersonality])) && (info->moods & (1 << mMood)) && weight != 0) {
         int byAnswers = ScaleTalkWeightByAnswers(info->answerScaling, weight);
         weight += byAnswers + ScaleTalkWeightByPersonalities(info->pairScaling, weight, partner);

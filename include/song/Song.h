@@ -12,7 +12,7 @@
 struct SongPart {
     /* 0x00 */ u8 mUnknown00[4];
     /* 0x04 */ u8 mLength;
-    /* 0x05 */ u8 mValues[7];
+    /* 0x05 */ u8 mWordGroups[7];
     /* 0x0C */ u32 mWords[4];
 }; // 0x1C
 

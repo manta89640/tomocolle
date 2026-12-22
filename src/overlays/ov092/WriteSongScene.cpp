@@ -760,12 +760,44 @@ void WriteSongPart::SetDefaultWords(int slot) {
     SetHasSong(FALSE);
 }
 
+void WriteSongPart::RandomizeLyrics() {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < gSongSlotTables[mSlot].mParts[i].mLength; j++) {
+            // Active notes use groups 0 through 5. Group 6 only pads unused slots.
+            int word;
+            switch (gSongSlotTables[mSlot].mParts[i].mWordGroups[j]) {
+            case 0:
+                word = 88 + MATH_Rand16(&gRandom, 17);
+                break;
+            case 1:
+                word = 105 + MATH_Rand16(&gRandom, 176);
+                break;
+            case 2:
+                word = 281 + MATH_Rand16(&gRandom, 297);
+                break;
+            case 3:
+                word = 578 + MATH_Rand16(&gRandom, 322);
+                break;
+            case 4:
+                word = 900 + MATH_Rand16(&gRandom, 145);
+                break;
+            case 5:
+                word = 1045 + MATH_Rand16(&gRandom, 82);
+                break;
+            case 6:
+                break;
+            }
+            SetWord(i, j, word, LYRIC_WORD_SONG);
+        }
+    }
+}
+
 void WriteSongPart::SetRandomWords(int slot, int chance) {
     for (int i = 0; i < 8; i++) {
         const SongPart &part = gSongSlotTables[slot].mParts[i];
         for (int j = 0; j < part.mLength; j++) {
             if (chance > MATH_Rand16(&gRandom, 100)) {
-                SetNote(i, j, gFallbackSongWordValues[part.mValues[j]], 0, TRUE);
+                SetNote(i, j, gFallbackSongWordValues[part.mWordGroups[j]], 0, TRUE);
             } else {
                 SetWord(i, j, part.mWords[j], 0);
             }
@@ -1038,7 +1070,7 @@ void LyricPicker::Update() {
 void WriteSongPart::CheckWords(int slot) {
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < gSongSlotTables[slot].mParts[i].mLength; j++) {
-            int length = gSongSlotTables[mSlot].mParts[i].mValues[j];
+            int length = gSongSlotTables[mSlot].mParts[i].mWordGroups[j];
             u16 value;
             u8 kind;
             GetNote(i, j, &value, &kind);
@@ -1180,6 +1212,12 @@ extern const char gStr_TBC_ov092_2[];
 extern const char gStr_BAL_ov092_2[];
 extern const char gStr_KBD_ov092_2[];
 extern const char gStr_M01_ov092_2[];
+extern const VecFx32 sSongLayoutCameraPosition;
+extern const VecFx32 sSongLayoutCameraTarget;
+extern const VecFx32 sSongLayoutModelPosition;
+extern const VecFx32 sSongLayoutFaceOffset;
+extern const VecFx32 sSongLayoutItemPosition;
+extern const int sWriteSongConstants[];
 extern const VecFx32 sSongPreviewCameraPosition;
 extern const VecFx32 sSongPreviewCameraTarget;
 }
@@ -1242,6 +1280,42 @@ void WriteSongScene::Exit() {
     DestroyMainFrameHeap();
     ArchiveManager_Unmount(&gArchiveManager, gStr_M01_ov092_2);
     GetReturnButton(mButtons4)->UnmountArchive();
+}
+
+void SongPreview::ResetLayout() {
+    VecFx32 modelPosition;
+    VecFx32 itemPosition;
+    VecFx32 position = sSongLayoutCameraPosition;
+    VecFx32 target = sSongLayoutCameraTarget;
+    volatile VecFx32 model = sSongLayoutModelPosition;
+    struct {
+        int pitch;
+        int yaw;
+    } volatile headAngles;
+    headAngles.pitch = sWriteSongConstants[0xB8 / 4];
+    modelPosition.x = model.x;
+    modelPosition.y = model.y;
+    modelPosition.z = model.z;
+    VecFx32 faceOffset = sSongLayoutFaceOffset;
+    headAngles.yaw = sWriteSongConstants[0xBC / 4];
+    VecFx32 item = sSongLayoutItemPosition;
+    itemPosition = item;
+
+    Camera *const camera = &gCamera;
+    Camera_Reset(camera);
+    camera->mPosition = position;
+    camera->mTarget = target;
+    camera->mAngleX = 0;
+    camera->mAngleY = 0;
+    camera->mAngleZ = 0;
+
+    mModel->SetPosition(modelPosition);
+    mModel->mCharacters[0].mFaceOffset.x = faceOffset.x * 2;
+    mModel->mCharacters[0].mFaceOffset.y = faceOffset.y * 2;
+    mModel->mCharacters[0].mFaceOffset.z = faceOffset.z * 2;
+    mModel->mCharacters[0].mHeadPitchNow = headAngles.pitch;
+    mModel->mCharacters[0].mHeadYawNow = headAngles.yaw;
+    mModel->mItemModels[0].SetPosition(itemPosition);
 }
 
 void SongPreview::ResetCamera() {

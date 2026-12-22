@@ -4556,7 +4556,7 @@ data_020f8fc4 kind:data(any) addr:0x020f8fc4
 data_020f9138 kind:data(any) addr:0x020f9138
 gFallbackSongWordValues kind:data(any) addr:0x020f9408
 gSongSlotTables kind:data(any) addr:0x020f9414
-data_020f9418 kind:data(any) addr:0x020f9418
+gSongPartLengths kind:data(any) addr:0x020f9418
 gSongWordGroups kind:data(any) addr:0x020f9419
 data_020f9954 kind:data(any) addr:0x020f9954
 data_020f995c kind:data(any) addr:0x020f995c
@@ -5877,7 +5877,7 @@ gStr_dy kind:data(any) addr:0x021133f0
 gStr_kw kind:data(any) addr:0x021133f4
 data_021135a0 kind:data(any) addr:0x021135a0
 data_021135c8 kind:data(any) addr:0x021135c8
-data_021135f0 kind:data(any) addr:0x021135f0
+gTalkReactionWeights kind:data(any) addr:0x021135f0
 data_02113618 kind:data(any) addr:0x02113618
 data_0211361c kind:data(any) addr:0x0211361c
 data_02113620 kind:data(any) addr:0x02113620

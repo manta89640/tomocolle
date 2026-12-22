@@ -35,7 +35,7 @@ BOOL SongEntry::SetNotesFromSlot(int value, int slot) {
             int part;
             int offset;
             FindPart(slot, i, &part, &offset);
-            u16 newValue = gFallbackSongWordValues[gSongSlotTables[slot].mParts[part].mValues[offset]];
+            u16 newValue = gFallbackSongWordValues[gSongSlotTables[slot].mParts[part].mWordGroups[offset]];
             note->mKind = 0;
             note->mValue = newValue;
             changed = TRUE;

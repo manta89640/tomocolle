@@ -54,6 +54,7 @@ public:
 }; // 0x2800
 
 struct SongPreview {
+    void ResetLayout();
     void ResetCamera();
     void SetModel(WriteSongModel *model);
     WriteSongModel *mModel;
@@ -68,6 +69,7 @@ struct WriteSongPart {
               MessageFile *file);
     void SelectSlot(int slot);
     void SetDefaultWords(int slot);
+    void RandomizeLyrics();
     void SetRandomWords(int slot, int chance);
     void Load(int slot);
     void Load(int slot, int chance);
