@@ -54,7 +54,7 @@ _ZN14WriteSongScene18NearestVoicePresetEiPiS0_ kind:function(arm,size=0x5c) addr
 _ZN11SongPreview8SetModelEP14WriteSongModel kind:function(arm,size=0x8) addr:0x0214f91c
 func_ov092_0214f924 kind:function(arm,size=0x1cc) addr:0x0214f924
 func_ov092_0214faf0 kind:function(arm,size=0x4cc) addr:0x0214faf0
-func_ov092_0214ffbc kind:function(arm,size=0x88) addr:0x0214ffbc
+_ZN11SongPreview11ResetCameraEv kind:function(arm,size=0x88) addr:0x0214ffbc
 _ZN14WriteSongModel9MountItemEv kind:function(arm,size=0x50) addr:0x02150044
 _ZN14WriteSongModel11InitPreviewEv kind:function(arm,size=0xc0) addr:0x02150094
 _ZN14WriteSongModel6UpdateEv kind:function(arm,size=0x4) addr:0x02150154
@@ -130,10 +130,10 @@ data_ov092_0215381c kind:data(any) addr:0x0215381c
 sPreviewItemPosition kind:data(any) addr:0x02153828
 data_ov092_02153834 kind:data(any) addr:0x02153834
 data_ov092_02153840 kind:data(any) addr:0x02153840
-gStr_f6 kind:data(any) addr:0x0215384c
+sSongPreviewCameraPosition kind:data(any) addr:0x0215384c
 data_ov092_02153858 kind:data(any) addr:0x02153858
 data_ov092_02153864 kind:data(any) addr:0x02153864
-data_ov092_02153870 kind:data(any) addr:0x02153870
+sSongPreviewCameraTarget kind:data(any) addr:0x02153870
 data_ov092_0215387c kind:data(any) addr:0x0215387c
 data_ov092_02153888 kind:data(any) addr:0x02153888
 data_ov092_02153894 kind:data(any) addr:0x02153894

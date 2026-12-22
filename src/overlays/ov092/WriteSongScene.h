@@ -3,6 +3,7 @@
 
 #include <nitro.h>
 
+#include "../../scene/SceneCast.h"
 #include "MessageWindow.h"
 #include "Model.h"
 #include "Scene.h"
@@ -17,6 +18,7 @@
 #include "text/MessageText.h"
 #include "text/TextCanvas.h"
 #include "voice/TtsPlayer.h"
+#include "LyricList.h"
 
 // Overlay 92, scenes 0x5B, 0x5C and 0xB0. The scene factory (CreateScene) loads overlay 92 and
 // allocates 0x81224 bytes; the constructor is the main program's (0x02044C80, src/scene/SceneManager.cpp), which
@@ -52,6 +54,7 @@ public:
 }; // 0x2800
 
 struct SongPreview {
+    void ResetCamera();
     void SetModel(WriteSongModel *model);
     WriteSongModel *mModel;
 };
@@ -107,6 +110,21 @@ struct WriteSongPart {
     /* 0x15818 */ BOOL mHasSong;
 }; // 0x1581C
 
+struct LyricPicker {
+    WriteSongModel *mModel;
+    int mCharOffset;
+    LyricWordList mList;
+    LyricWordPanel mPanel;
+    LyricWordTabs mTabs;
+    LyricWord *mSelected;
+
+    void MountArchives();
+    void Filter(int syllables);
+    void Update();
+    void Draw();
+    void UnmountArchives();
+};
+
 class WriteSongScene : public Scene {
 public:
     WriteSongScene(int sceneId);
@@ -121,7 +139,7 @@ public:
 
     /* 0x00010 */ u8 mUnknown00010[0x140];
     /* 0x00150 */ SceneCharacter mCharacters[1];
-    /* 0x02C68 */ u8 mUnknown02C68[0x1BBC];
+    /* 0x02C68 */ SceneCast mCast;
     /* 0x04824 */ AnimModel mModel;
     /* 0x04904 */ AnimModel mModel2;
     /* 0x049E4 */ WriteSongModel mSongModel;
@@ -138,15 +156,8 @@ public:
     /* 0x276B4 */ u8 mUnknown276B4[0x5C];
     /* 0x27710 */ MessageText mTexts2[32];
     /* 0x33510 */ MessageFile mMessageFiles[3];
-    /* 0x33558 */ u8 mUnknown33558[0x196FC];
-    /* 0x4CC54 */ SpriteButton mButton4CC54;
-    /* 0x4CD48 */ SpriteButton mButton4CD48;
-    /* 0x4CE3C */ u8 mUnknown4CE3C[0x1D0];
-    /* 0x4D00C */ SpriteButton mButtons2[7];
-    /* 0x4D6B8 */ ObjTextBox mTextBoxes[7];
-    /* 0x4E2DC */ u8 mUnknown4E2DC[0x15E0C];
-    /* 0x640E8 */ SpriteButton mButtons3[16];
-    /* 0x65028 */ u8 mUnknown65028[0x10];
+    /* 0x33558 */ LyricPicker mPicker;
+    /* 0x65030 */ u8 mUnknown65030[8];
     /* 0x65038 */ SongPreview mPreview;
     /* 0x6503C */ WriteSongPart mPart;
     /* 0x7A858 */ SoftKeyboard mKeyboard;

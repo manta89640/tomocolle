@@ -2090,6 +2090,8 @@ BOOL SavedCharacter::StartRandomTrouble(s64 now, int force, SavedCharacter *part
     return StartTrouble(category, ChooseTrouble(category), now, force, partner, unused);
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 BOOL SavedCharacter::StartTrouble(int category, int id, s64 now, BOOL shortened, SavedCharacter *partner,
                                   BOOL allowFight) {
     const TroubleInfo *info = &gTroubleInfoTables[category][id];
@@ -2152,10 +2154,10 @@ BOOL SavedCharacter::StartTrouble(int category, int id, s64 now, BOOL shortened,
             ok = FALSE;
         } else {
             int clothes = ChooseWantedClothes(now);
-            if (clothes != -1) {
-                target = clothes;
-            } else {
+            if (clothes == -1) {
                 ok = FALSE;
+            } else {
+                target = clothes;
             }
         }
     } else if (kind == 4) {
@@ -2215,6 +2217,7 @@ BOOL SavedCharacter::StartTrouble(int category, int id, s64 now, BOOL shortened,
     }
     return FALSE;
 }
+#pragma pop
 
 // How long a new trouble lasts: from a half (or, shortened, a quarter) of its table time to all of it, at random
 s64 SavedCharacter::GetTroubleDuration(BOOL shortened) {

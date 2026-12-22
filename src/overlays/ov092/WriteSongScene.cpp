@@ -1,5 +1,6 @@
 #include "WriteSongScene.h"
-#include "LyricList.h"
+#include "../../scene/SceneHelpers.h"
+#include "MainHeap.h"
 #include "MainProgram.h"
 
 #include <wchar.h>
@@ -700,21 +701,6 @@ void WriteSongModel::Draw() {
     AnimModel::Draw();
 }
 
-struct LyricPicker {
-    WriteSongModel *mModel;
-    int mCharOffset;
-    LyricWordList mList;
-    LyricWordPanel mPanel;
-    LyricWordTabs mTabs;
-    LyricWord *mSelected;
-
-    void MountArchives();
-    void Filter(int syllables);
-    void Update();
-    void Draw();
-    void UnmountArchives();
-};
-
 void LyricPicker::MountArchives() {
     ArchiveManager_MountCompressed(&gArchiveManager, gStr_MLT_ov092, gStr_Scn_List_List_WriteSongList_LZ_bin, 0);
     mList.MountArchives();
@@ -1165,4 +1151,107 @@ void WriteSongScene::SetTitle(const wchar_t *title) {
         mCharBox.Transfer();
         mTitleLength++;
     }
+}
+
+// --- Scene loading and cleanup ---
+
+extern "C" {
+extern const char gStr_SWS_ov092[];
+extern const char gStr_Scn_Scene_SceneWriteSong_LZ_bin[];
+extern const char gStr_TBS_ov092[];
+extern const char gStr_Msg_TmdSongMsgJP_LZ_bin_ov092_2[];
+extern const char gStr_TBI_ov092[];
+extern const char gStr_Msg_TmdItemMsgJP_LZ_bin_ov092_2[];
+extern const char gStr_TBC_ov092[];
+extern const char gStr_Msg_TmdCommonMsgJP_LZ_bin_ov092[];
+extern const char gStr_Mdl_Ica_ica_mii_song_enka_LZ_bin_ov092_3[];
+extern const char gStr_BAL_ov092[];
+extern const char gStr_Mdl_Misc_write_song_3D_LZ_bin[];
+extern const char gStr_CO0_ov092[];
+extern const char gStr_RM_ov092[];
+extern const char gStr_KBD_ov092[];
+extern const char gStr_Cmn_Kbd_SoftKeyboard_LZ_bin_ov092[];
+extern const char gStr_M01_ov092[];
+extern const char gStr_Mdl_Spl_SplNgEffect_LZ_bin_ov092[];
+extern const char gStr_SWS_ov092_2[];
+extern const char gStr_TBI_ov092_2[];
+extern const char gStr_TBS_ov092_2[];
+extern const char gStr_TBC_ov092_2[];
+extern const char gStr_BAL_ov092_2[];
+extern const char gStr_KBD_ov092_2[];
+extern const char gStr_M01_ov092_2[];
+extern const VecFx32 sSongPreviewCameraPosition;
+extern const VecFx32 sSongPreviewCameraTarget;
+}
+
+static inline ReturnButton *GetReturnButton(SpriteButton *button) {
+    return reinterpret_cast<ReturnButton *>(button);
+}
+
+void WriteSongScene::StartLoading() {
+    mPicker.MountArchives();
+    mPart.StartLoading();
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_SWS_ov092, gStr_Scn_Scene_SceneWriteSong_LZ_bin, 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_TBS_ov092, gStr_Msg_TmdSongMsgJP_LZ_bin_ov092_2, 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_TBI_ov092, gStr_Msg_TmdItemMsgJP_LZ_bin_ov092_2, 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_TBC_ov092, gStr_Msg_TmdCommonMsgJP_LZ_bin_ov092, 0);
+    if (!mCast.Choose(1)) {
+        return;
+    }
+    mCast.SetCharacters(mCharacters);
+    if (mSceneId == 0xB0) {
+        mCharacters[0].mClothesId = 0x91;
+    }
+    mCast.MountArchives(gStr_Mdl_Ica_ica_mii_song_enka_LZ_bin_ov092_3);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_BAL_ov092, gStr_Mdl_Misc_write_song_3D_LZ_bin, 0);
+    mSongModel.MountItem();
+    if (mSceneId == 0xB0) {
+        mRoom.mId = 0x44;
+    } else {
+        mRoom.mId = mCharacters[0].mInterior;
+    }
+    mRoom.Mount(gStr_CO0_ov092, 0);
+    mRoom.MountAll(gStr_RM_ov092, 0);
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_KBD_ov092, gStr_Cmn_Kbd_SoftKeyboard_LZ_bin_ov092, 0);
+    if (mSceneId != 0xB0) {
+        gSoundManager.StartSeqIfNotPlaying(0, 11);
+        gSoundManager.SetSeqTrackMuteOnly(0, 0x1FC, TRUE);
+        gSoundManager.SetSeqTrackModDepth(0, 0xFF, 0);
+        gSoundManager.LoadGroup(0x5A);
+    }
+    ArchiveManager_MountCompressed(&gArchiveManager, gStr_M01_ov092, gStr_Mdl_Spl_SplNgEffect_LZ_bin_ov092, 0);
+    GetReturnButton(mButtons4)->MountArchive();
+}
+
+void WriteSongScene::Exit() {
+    gModelResources[0x408 / 4] = 0;
+    gModelResources[0x414 / 4] = 0;
+    mRoom.ReleaseAll();
+    mPicker.UnmountArchives();
+    mPart.Exit();
+    MessageWindow_Release(&mWindow);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_SWS_ov092_2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_TBI_ov092_2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_TBS_ov092_2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_TBC_ov092_2);
+    mCast.Release();
+    ModelResources_ReleaseModel(gModelResources, 2);
+    ArchiveManager_Unmount(&gArchiveManager, gStr_BAL_ov092_2);
+    mSongModel.ReleaseItem();
+    ArchiveManager_Unmount(&gArchiveManager, gStr_KBD_ov092_2);
+    DestroyMainFrameHeap();
+    ArchiveManager_Unmount(&gArchiveManager, gStr_M01_ov092_2);
+    GetReturnButton(mButtons4)->UnmountArchive();
+}
+
+void SongPreview::ResetCamera() {
+    VecFx32 position = sSongPreviewCameraPosition;
+    VecFx32 target = sSongPreviewCameraTarget;
+    Camera *const camera = &gCamera;
+    Camera_Reset(camera);
+    camera->mPosition = position;
+    camera->mTarget = target;
+    camera->mAngleX = 0;
+    camera->mAngleY = 0;
+    camera->mAngleZ = 0;
 }
